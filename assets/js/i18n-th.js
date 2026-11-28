@@ -869,6 +869,7 @@ Object.assign(window.RUBY_TH, {
   "Chief Executive Officer": "ประธานเจ้าหน้าที่บริหาร",
   "Chief Technology Officer": "ประธานเจ้าหน้าที่ฝ่ายเทคโนโลยี",
   "Chief Financial Officer": "ประธานเจ้าหน้าที่ฝ่ายการเงิน",
+  "Chief Design Officer": "ประธานเจ้าหน้าที่ฝ่ายออกแบบ",
   "Operations Team": "ทีมงานหลังบ้าน",
   "C · Advisors": "C · ที่ปรึกษา",
   "Our": "ที่ปรึกษา",
