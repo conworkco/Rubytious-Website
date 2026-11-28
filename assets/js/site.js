@@ -22,8 +22,7 @@
     description: 'Rubytious is a product-driven technology startup founded by undergraduate students, building digital products of our own.',
     tagline: 'Ideas into Products. Ambition into Reality.',
     social: [
-      // Replace the Facebook URL with the exact Con-Work page link.
-      { name: 'Facebook', label: 'Con-Work', url: 'https://www.facebook.com/search/top?q=Con-Work', icon: 'fb' },
+      { name: 'Facebook', label: 'Con-Work', url: 'https://www.facebook.com/profile.php?id=61591436266944', icon: 'fb' },
       { name: 'Instagram', label: '@conwork.platform', url: 'https://www.instagram.com/conwork.platform/', icon: 'ig' }
     ]
   };
