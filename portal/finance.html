@@ -6,6 +6,8 @@
 <title>Company Finance — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
+<script src="../assets/js/i18n-th.js"></script>
+<script src="../assets/js/i18n.js"></script>
 <link rel="icon" href="../assets/img/rubytious-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,7 +33,7 @@
     <template id="finance-template">
       <div style="display:flex;flex-direction:column;gap:24px">
         <div class="sample-banner" role="note">
-          <span class="sample" style="background:#FFFCF5">Sample data</span>
+          <span class="sample" style="background:var(--paper)">Sample data</span>
           <span><strong>Development only.</strong> Every figure on this page is illustrative and is not Rubytious financial data.</span>
           <span style="margin-left:auto" class="badge b-mute" id="access-label"></span>
         </div>
@@ -39,8 +41,8 @@
         <div class="grid-4" style="gap:16px">
           <div class="panel" style="padding:20px"><p class="stat-label">Total revenue · 6 mo</p><p class="stat-val">฿2,915,000</p><p class="micro" style="margin-top:6px">Jun – Nov 2026</p></div>
           <div class="panel" style="padding:20px"><p class="stat-label">Total expenses · 6 mo</p><p class="stat-val">฿2,150,000</p><p class="micro" style="margin-top:6px">Jun – Nov 2026</p></div>
-          <div class="panel" style="padding:20px;background:#292526;color:#F9F4E8;border-color:#292526"><p class="stat-label" style="color:rgba(249,244,232,.75)">Current cash balance</p><p class="stat-val" style="color:#FFFCF5">฿1,965,000</p><p class="micro" style="margin-top:6px;color:rgba(249,244,232,.65)">As of 28 Nov 2026</p></div>
-          <div class="panel" style="padding:20px"><p class="stat-label">Net cash flow · 6 mo</p><p class="stat-val" style="color:#2F6B4F">+฿765,000</p><p class="micro" style="margin-top:6px">Revenue − expenses</p></div>
+          <div class="panel" style="padding:20px;background:var(--surface-dark);color:#F9F4E8;border-color:var(--ink)"><p class="stat-label" style="color:rgba(249,244,232,.75)">Current cash balance</p><p class="stat-val" style="color:#FFFCF5">฿1,965,000</p><p class="micro" style="margin-top:6px;color:rgba(249,244,232,.65)">As of 28 Nov 2026</p></div>
+          <div class="panel" style="padding:20px"><p class="stat-label">Net cash flow · 6 mo</p><p class="stat-val" style="color:var(--ok)">+฿765,000</p><p class="micro" style="margin-top:6px">Revenue − expenses</p></div>
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px">
@@ -53,7 +55,7 @@
           </section>
           <section class="panel" aria-labelledby="ch2" style="padding:24px">
             <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="ch2" class="h4">Cash balance trend</h2><span class="micro">฿ thousands</span></div>
-            <svg viewBox="0 0 600 240" role="img" aria-label="Sample cash balance rising from 1,310 thousand baht in June to 1,965 thousand in November" style="width:100%;height:auto;margin-top:16px;overflow:visible">
+            <svg class="chart" viewBox="0 0 600 240" role="img" aria-label="Sample cash balance rising from 1,310 thousand baht in June to 1,965 thousand in November" style="width:100%;height:auto;margin-top:16px;overflow:visible">
               <g stroke="rgba(41,37,38,.1)" stroke-width="1"><line x1="40" y1="20" x2="590" y2="20"/><line x1="40" y1="90" x2="590" y2="90"/><line x1="40" y1="160" x2="590" y2="160"/><line x1="40" y1="220" x2="590" y2="220" stroke="rgba(41,37,38,.25)"/></g>
               <g font-family="Inter, sans-serif" font-size="11" fill="#7A7072"><text x="0" y="24">2,000</text><text x="0" y="94">1,700</text><text x="0" y="164">1,400</text></g>
               <path d="M60 197 L162 189 L264 154 L366 122 L468 89 L570 44 L570 220 L60 220 Z" fill="rgba(185,35,43,.08)"/>
@@ -73,9 +75,9 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 id="add-t" class="h4">Record a transaction</h2><span class="micro">Every change is written to the audit log with your name and time.</span></div>
           <form id="tx-form" novalidate style="display:flex;flex-direction:column;gap:14px">
             <div class="add-grid">
-              <div class="field"><label class="label" for="t-type">Type</label><select id="t-type" class="r-input"><option>Expense</option><option>Income</option></select></div>
+              <div class="field"><label class="label" for="t-type">Type</label><select id="t-type" class="r-input"><option value="Expense">Expense</option><option value="Income">Income</option></select></div>
               <div class="field"><label class="label" for="t-date">Date</label><input id="t-date" type="date" class="r-input"></div>
-              <div class="field"><label class="label" for="t-cat">Category</label><select id="t-cat" class="r-input"><option>Client project</option><option>Salaries</option><option selected>Software &amp; tools</option><option>Office &amp; rent</option><option>Marketing</option><option>Other</option></select></div>
+              <div class="field"><label class="label" for="t-cat">Category</label><select id="t-cat" class="r-input"><option value="Client project">Client project</option><option value="Salaries">Salaries</option><option value="Software &amp; tools" selected>Software &amp; tools</option><option value="Office &amp; rent">Office &amp; rent</option><option value="Marketing">Marketing</option><option value="Other">Other</option></select></div>
               <div class="field"><label class="label" for="t-desc">Description</label><input id="t-desc" class="r-input" placeholder="What is this for?" aria-describedby="t-desc-e"><p id="t-desc-e" class="err" hidden></p></div>
               <div class="field"><label class="label" for="t-amt">Amount (฿)</label><input id="t-amt" type="number" min="0" step="0.01" inputmode="decimal" class="r-input" placeholder="0.00" aria-describedby="t-amt-e"><p id="t-amt-e" class="err" hidden></p></div>
               <div class="field"><label class="label" for="t-file">Receipt (PDF, JPG, PNG · max 10 MB)</label><input id="t-file" type="file" accept=".pdf,.jpg,.jpeg,.png" class="r-input" style="padding:10px 12px" aria-describedby="t-file-e"><p id="t-file-e" class="err" hidden></p></div>

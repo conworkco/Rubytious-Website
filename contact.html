@@ -6,6 +6,8 @@
 <title>Contact Us — Rubytious</title>
 <meta name="description" content="Contact Rubytious — start a project, propose a partnership or say hello.">
 <meta name="theme-color" content="#B9232B">
+<script src="assets/js/i18n-th.js"></script>
+<script src="assets/js/i18n.js"></script>
 <link rel="icon" href="assets/img/rubytious-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +22,7 @@
 <main id="main">
   <!-- A · INTRO -->
   <section aria-labelledby="c-title" style="position:relative;overflow:hidden">
-    <div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(50% 60% at 85% 20%,rgba(247,220,214,.9),transparent 70%)"></div>
+    <div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(50% 60% at 85% 20%,var(--glow-rose),transparent 70%)"></div>
     <svg aria-hidden="true" class="obj float-a" style="--rot:-10deg;right:9%;top:70px;width:150px;transform:rotate(-10deg);filter:drop-shadow(0 24px 24px rgba(109,23,32,.3))" viewBox="0 0 200 200"><defs><radialGradient id="cc1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFE7E3"/><stop offset=".28" stop-color="#E4525A"/><stop offset=".62" stop-color="#B9232B"/><stop offset="1" stop-color="#5A0F17"/></radialGradient></defs><path d="M100 0C108 62 138 92 200 100C138 108 108 138 100 200C92 138 62 108 0 100C62 92 92 62 100 0Z" fill="url(#cc1)"/></svg>
     <div aria-hidden="true" class="obj orb float-b" style="width:64px;height:64px;right:22%;top:210px"></div>
     <div class="wrap" style="position:relative;padding-top:clamp(64px,9vw,128px);padding-bottom:56px;display:flex;flex-direction:column;gap:28px">
@@ -102,8 +104,8 @@
               <p id="msg-count" class="micro" style="margin-left:auto">0 / 2000</p>
             </div>
           </div>
-          <label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#5E5557;cursor:pointer">
-            <input type="checkbox" name="consent" value="yes" aria-describedby="e-consent" style="width:20px;height:20px;accent-color:#B9232B;margin-top:1px;flex:none">
+          <label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--ink-2);cursor:pointer">
+            <input type="checkbox" name="consent" value="yes" aria-describedby="e-consent" style="width:20px;height:20px;accent-color:var(--ruby-text);margin-top:1px;flex:none">
             <span>I agree that Rubytious may use these details to reply to my enquiry, as described in the <a href="#">Privacy Policy</a>. *</span>
           </label>
           <p id="e-consent" class="err" hidden></p>

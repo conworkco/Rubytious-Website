@@ -33,7 +33,7 @@
   function hm(ts) { if (!ts) return '—'; var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function dur(mins) { return Math.floor(mins / 60) + 'h ' + pad(mins % 60) + 'm'; }
   function todayKey() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function baht(n) { return '฿' + Number(n).toLocaleString('en-US'); }
+  function baht(n) { return '฿' + Number(n).toLocaleString(RubyPrefs.locale()); }
 
   /* ------------------------------------------------------------------ roles & permissions */
   var ROLES = {
@@ -78,7 +78,7 @@
   function audit(what, area) {
     var log = store('ruby.audit') || SEED_LOG.slice();
     var d = new Date();
-    log.unshift({ t: d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'short' }) + ' ' + hm(d), who: (session() || {}).name || 'Demo user', what: what, area: area });
+    log.unshift({ t: d.getDate() + ' ' + d.toLocaleString(RubyPrefs.locale(), { month: 'short' }) + ' ' + hm(d), who: (session() || {}).name || 'Demo user', what: what, area: area });
     store('ruby.audit', log.slice(0, 50));
   }
 
@@ -116,9 +116,9 @@
     var n = unreadCount();
     var html =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 12px">' +
-        '<a href="dashboard.html" aria-label="Rubytious Team Portal — dashboard" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#292526">' +
+        '<a href="dashboard.html" aria-label="Rubytious Team Portal — dashboard" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">' +
           '<img class="logo-blend" src="../assets/img/rubytious-mark.png" alt="" width="40" height="40">' +
-          '<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:var(--f-head);font-weight:800;font-size:15px">Rubytious</span><span style="font-size:12px;color:#5E5557;font-weight:550">Team Portal</span></span>' +
+          '<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:var(--f-head);font-weight:800;font-size:15px">Rubytious</span><span style="font-size:12px;color:var(--ink-2);font-weight:550">Team Portal</span></span>' +
         '</a>' +
         '<button type="button" class="icon-btn side-toggle" aria-label="Toggle menu" aria-expanded="true" style="width:40px;height:40px">' + I.menu + '</button>' +
       '</div>' +
@@ -142,6 +142,7 @@
         link('notifications', 'dashboard.html#notifications', 'bell', 'Notifications', n ? '<span class="badge b-ruby" style="margin-left:auto;height:20px;font-size:11px;padding:0 7px">' + n + '</span>' : '') +
         link('settings', 'resume.html#personal', 'sliders', 'Settings') +
         '<a href="login.html" class="side-link" data-logout>' + I.out + '<span>Log out</span></a>' +
+        (window.RubyPrefs ? RubyPrefs.controlsHTML() : '') +
       '</nav>';
     el.className = 'sidebar';
     el.innerHTML = html;
@@ -242,7 +243,7 @@
     $$('[data-initials]').forEach(function (e) { e.textContent = initials; });
     $('#user-name').textContent = s.name;
     var now = new Date(), h = now.getHours();
-    $('#today').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('#today').textContent = now.toLocaleDateString(RubyPrefs.locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     $('#greeting').textContent = h < 12 ? 'Good morning' : (h < 18 ? 'Good afternoon' : 'Good evening');
 
     function paintRole() {
@@ -277,7 +278,7 @@
     setInterval(paintAtt, 30000);
 
     /* notifications */
-    var colors = { warn: '#8A5A12', ruby: '#B9232B', info: '#2D4E7A', mute: '#7A7072' };
+    var colors = { warn: 'var(--warn)', ruby: 'var(--ruby-text)', info: 'var(--info)', mute: 'var(--ink-3)' };
     function notes() { return store('ruby.notes') || NOTES.map(function (n) { return Object.assign({}, n); }); }
     function paintNotes() {
       var list = notes();
@@ -343,7 +344,7 @@
     function paintMine() {
       var y = view.getFullYear(), m = view.getMonth();
       var hrs = sampleMonth(y, m);
-      $('#cal-title').textContent = view.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      $('#cal-title').textContent = view.toLocaleDateString(RubyPrefs.locale(), { month: 'long', year: 'numeric' });
       var first = (new Date(y, m, 1).getDay() + 6) % 7; // Monday-first
       var days = new Date(y, m + 1, 0).getDate();
       var cells = '', present = 0, total = 0, leave = 0;
@@ -359,7 +360,7 @@
       $('#stat-days').textContent = present;
       $('#stat-hours').textContent = dur(Math.round(total * 60));
       $('#stat-avg').textContent = present ? dur(Math.round(total * 60 / present)) : '—';
-      $$('[data-month]').forEach(function (e) { e.textContent = view.toLocaleDateString('en-GB', { month: 'long' }); });
+      $$('[data-month]').forEach(function (e) { e.textContent = view.toLocaleDateString(RubyPrefs.locale(), { month: 'long' }); });
 
       var r = attToday();
       var st = !r.in ? 'none' : (r.out ? 'out' : 'working');
@@ -369,7 +370,7 @@
       var rows = [];
       for (var dd = days; dd >= 1 && rows.length < 10; dd--) {
         var hv = hrs[dd]; if (hv === undefined) continue;
-        var date = new Date(y, m, dd).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+        var date = new Date(y, m, dd).toLocaleDateString(RubyPrefs.locale(), { weekday: 'short', day: 'numeric', month: 'short' });
         if (hv === -1) rows.push([date, '—', '—', '—', 'On leave', 'b-warn']);
         else {
           var inH = 8 + ((dd * 7) % 3), inM = (dd * 13) % 60, mins = Math.round(hv * 60);
@@ -484,7 +485,7 @@
       var list = txs().filter(function (t) { return filter === 'all' || (filter === 'inc' ? t.type === 'Income' : t.type === 'Expense'); });
       $('#tx-body').innerHTML = list.map(function (t) {
         var isInc = t.type === 'Income';
-        return '<tr><td>' + esc(t.date) + '</td><td style="font-weight:600">' + esc(t.desc) + '</td><td>' + esc(t.cat) + '</td><td><span class="badge ' + (isInc ? 'b-ok' : 'b-mute') + '">' + t.type + '</span></td><td>' + (t.rc ? esc(t.rc) : '<span class="badge b-warn">Missing</span>') + '</td><td class="r num" style="color:' + (isInc ? '#2F6B4F' : '#292526') + '">' + (isInc ? '+' : '−') + '฿' + Number(t.amt).toLocaleString('en-US', { minimumFractionDigits: 2 }) + '</td></tr>';
+        return '<tr><td>' + esc(t.date) + '</td><td style="font-weight:600">' + esc(t.desc) + '</td><td>' + esc(t.cat) + '</td><td><span class="badge ' + (isInc ? 'b-ok' : 'b-mute') + '">' + t.type + '</span></td><td>' + (t.rc ? esc(t.rc) : '<span class="badge b-warn">Missing</span>') + '</td><td class="r num" style="color:' + (isInc ? 'var(--ok)' : 'var(--ink)') + '">' + (isInc ? '+' : '−') + '฿' + Number(t.amt).toLocaleString(RubyPrefs.locale(), { minimumFractionDigits: 2 }) + '</td></tr>';
       }).join('') || '<tr><td colspan="6" class="small" style="text-align:center;padding:28px">No transactions.</td></tr>';
     }
 
@@ -648,7 +649,7 @@
       var names = ['Administrator', 'Executive', 'Finance Team', 'Team Member'];
       $('#mx-body').innerHTML = GROUPS.map(function (g) {
         return '<tr class="grp"><td colspan="5">' + g[0] + '</td></tr>' + g[1].map(function (p) {
-          return '<tr><td><div style="display:flex;flex-direction:column"><span style="font-weight:600">' + p[1] + '</span><span class="mono" style="color:#7A7072;font-size:11px">' + p[0] + '</span></div></td>' +
+          return '<tr><td><div style="display:flex;flex-direction:column"><span style="font-weight:600">' + p[1] + '</span><span class="mono" style="color:var(--ink-3);font-size:11px">' + p[0] + '</span></div></td>' +
             working[p[0]].map(function (v, ri) {
               var locked = p[0] === 'roles.manage' && ri === 0;
               return '<td><input type="checkbox" data-perm="' + p[0] + '" data-ri="' + ri + '"' + (v ? ' checked' : '') + (locked ? ' disabled' : '') + ' aria-label="' + esc(p[1]) + ' — ' + names[ri] + '"></td>';
@@ -667,7 +668,7 @@
     function paintLog() {
       var colors = { Roles: 'b-ruby', Finance: 'b-warn', Attendance: 'b-info', Security: 'b-mute' };
       $('#log-list').innerHTML = (store('ruby.audit') || SEED_LOG).map(function (l) {
-        return '<div class="log"><span class="mono" style="color:#7A7072;flex:none;width:92px">' + esc(l.t) + '</span><span style="flex:1"><strong>' + esc(l.who) + '</strong> ' + esc(l.what) + '</span><span class="badge ' + (colors[l.area] || 'b-mute') + '">' + esc(l.area) + '</span></div>';
+        return '<div class="log"><span class="mono" style="color:var(--ink-3);flex:none;width:92px">' + esc(l.t) + '</span><span style="flex:1"><strong>' + esc(l.who) + '</strong> ' + esc(l.what) + '</span><span class="badge ' + (colors[l.area] || 'b-mute') + '">' + esc(l.area) + '</span></div>';
       }).join('');
     }
     function bind() {

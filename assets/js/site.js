@@ -55,11 +55,13 @@
         '<a href="index.html" aria-label="Rubytious — home" style="display:flex;align-items:center;flex:none">' +
           '<img class="logo-blend" src="assets/img/rubytious-logo.png" alt="Rubytious" width="83" height="62" style="height:62px;width:auto">' +
         '</a>' +
-        '<div class="nav-desktop" style="align-items:center;gap:34px">' + navLinks(active) +
-          '<span aria-hidden="true" style="width:1px;height:22px;background:rgba(41,37,38,.15)"></span>' +
+        '<div class="nav-desktop" style="align-items:center;gap:34px;margin-left:auto">' + navLinks(active) +
+          '<span aria-hidden="true" style="width:1px;height:22px;background:var(--line-2)"></span>' +
           '<a href="portal/login.html" class="btn btn-dark btn-sm">' + ICON.lock + ' Team Login</a>' +
         '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px">' + (window.RubyPrefs ? RubyPrefs.controlsHTML() : '') +
         '<button class="icon-btn nav-mobile-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" style="border-radius:999px">' + ICON.menu + '</button>' +
+      '</div>' +
       '</nav>' +
       '<div id="mobile-menu" class="wrap mobile-menu" hidden>' + navLinks(active) +
         '<a href="portal/login.html" class="btn btn-dark" style="margin-top:12px">Team Login</a>' +

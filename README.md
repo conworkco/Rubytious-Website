@@ -32,3 +32,9 @@ This lets every screen be clicked through, but it is **not secure**. Before real
 - PDF export. The current Download PDF button uses print-to-PDF with A4 print CSS.
 
 All finance figures are sample data and are labeled as such in the UI.
+
+## Language (TH / EN) and theme (light / dark)
+- The switch buttons are in the top nav, the portal sidebar and the corner of the login page. The choice is remembered in the browser.
+- The first visit follows the visitor's system settings: Thai for a Thai browser, and dark mode if the device uses it.
+- Thai text lives in `assets/js/i18n-th.js` as `"English text": "ข้อความไทย"`. When you change English copy in the HTML, update the matching key, or that text stays English in Thai mode.
+- Theme colors are CSS variables in `assets/css/rubytious.css`, in `:root` for light and `html[data-theme="dark"]` for dark.

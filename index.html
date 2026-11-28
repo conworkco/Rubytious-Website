@@ -9,6 +9,8 @@
 <meta property="og:description" content="[Short description of Rubytious for social sharing.]">
 <meta property="og:image" content="assets/img/rubytious-logo.png">
 <meta name="theme-color" content="#B9232B">
+<script src="assets/js/i18n-th.js"></script>
+<script src="assets/js/i18n.js"></script>
 <link rel="icon" href="assets/img/rubytious-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,11 +25,11 @@
 <main id="main">
   <!-- A · HERO -->
   <section aria-labelledby="hero-title" style="position:relative;overflow:hidden">
-    <div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(60% 55% at 78% 40%,rgba(247,220,214,.85),transparent 70%),radial-gradient(40% 40% at 10% 90%,rgba(232,220,208,.9),transparent 70%)"></div>
+    <div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(60% 55% at 78% 40%,var(--glow-rose),transparent 70%),radial-gradient(40% 40% at 10% 90%,var(--glow-beige),transparent 70%)"></div>
     <div class="wrap hero-grid" style="position:relative;padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(48px,6vw,80px)">
       <div style="display:flex;flex-direction:column;gap:28px">
         <p class="eyebrow enter">Rubytious · <span class="ph">[One-line descriptor]</span></p>
-        <h1 id="hero-title" class="display enter-2">Brilliant ideas,<br><span class="serif ruby" style="font-size:1.08em">cut</span> with care.</h1>
+        <h1 id="hero-title" class="display enter-2" data-i18n="hero">Brilliant ideas,<br><span class="serif ruby" style="font-size:1.08em">cut</span> with care.</h1>
         <p class="lead enter-3"><span class="ph">[Company introduction — who Rubytious is and what it does, in two short sentences.]</span></p>
         <div class="enter-4" style="display:flex;gap:14px;flex-wrap:wrap">
           <a href="work.html" class="btn btn-primary">Explore Our Work <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -60,7 +62,7 @@
     </div>
 
     <div class="wrap" style="position:relative;padding-bottom:56px">
-      <nav aria-label="Rubytious at a glance" class="card q-strip" style="border-radius:22px;overflow:hidden;background:rgba(255,252,245,.7)">
+      <nav aria-label="Rubytious at a glance" class="card q-strip" style="border-radius:22px;overflow:hidden;background:var(--glass-paper)">
         <a href="#who"><p class="micro mono">01 · Who we are</p><p class="h4" style="margin-top:8px"><span class="ph">[Short answer]</span></p></a>
         <a href="#what"><p class="micro mono">02 · What we do</p><p class="h4" style="margin-top:8px"><span class="ph">[Short answer]</span></p></a>
         <a href="#what"><p class="micro mono">03 · What we offer</p><p class="h4" style="margin-top:8px"><span class="ph">[Products / services]</span></p></a>
@@ -71,7 +73,7 @@
   </section>
 
   <!-- B · COMPANY INTRODUCTION -->
-  <section id="who" class="section" aria-labelledby="intro-title" style="background:#FFFCF5;border-block:1px solid rgba(41,37,38,.08)">
+  <section id="who" class="section" aria-labelledby="intro-title" style="background:var(--paper);border-block:1px solid var(--line)">
     <div class="wrap" style="display:flex;flex-direction:column;gap:64px">
       <div class="split reveal">
         <div style="display:flex;flex-direction:column;gap:20px">
@@ -102,28 +104,28 @@
       <div class="grid-4">
         <article class="card card-lift reveal service-card">
           <div aria-hidden="true" class="service-art"><div class="orb" style="position:absolute;width:70px;height:70px;left:0;top:8px"></div><div class="orb-ivory" style="position:absolute;width:34px;height:34px;left:56px;top:50px"></div></div>
-          <p class="mono" style="margin:0;color:#7A7072">01</p>
+          <p class="mono" style="margin:0;color:var(--ink-3)">01</p>
           <h3 class="h3"><span class="ph">[Service / product name]</span></h3>
           <p class="small" style="flex:1"><span class="ph">[What it is and who it helps — one or two sentences.]</span></p>
           <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">[Capability]</span><span class="chip">[Capability]</span></div>
         </article>
         <article class="card card-lift reveal service-card">
           <div aria-hidden="true" class="service-art"><svg style="position:absolute;left:0;top:0;width:84px;filter:drop-shadow(0 14px 14px rgba(109,23,32,.3))" viewBox="0 0 200 200"><defs><radialGradient id="cs1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFE7E3"/><stop offset=".3" stop-color="#E4525A"/><stop offset=".65" stop-color="#B9232B"/><stop offset="1" stop-color="#5A0F17"/></radialGradient></defs><path d="M100 0C108 62 138 92 200 100C138 108 108 138 100 200C92 138 62 108 0 100C62 92 92 62 100 0Z" fill="url(#cs1)"/></svg></div>
-          <p class="mono" style="margin:0;color:#7A7072">02</p>
+          <p class="mono" style="margin:0;color:var(--ink-3)">02</p>
           <h3 class="h3"><span class="ph">[Service / product name]</span></h3>
           <p class="small" style="flex:1"><span class="ph">[What it is and who it helps — one or two sentences.]</span></p>
           <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">[Capability]</span><span class="chip">[Capability]</span></div>
         </article>
         <article class="card card-lift reveal service-card">
           <div aria-hidden="true" class="service-art"><div class="ear" style="position:absolute;width:30px;height:88px;left:8px;top:0;transform:rotate(-14deg)"></div><div class="ear" style="position:absolute;width:30px;height:92px;left:44px;top:-4px;transform:rotate(8deg)"></div></div>
-          <p class="mono" style="margin:0;color:#7A7072">03</p>
+          <p class="mono" style="margin:0;color:var(--ink-3)">03</p>
           <h3 class="h3"><span class="ph">[Service / product name]</span></h3>
           <p class="small" style="flex:1"><span class="ph">[What it is and who it helps — one or two sentences.]</span></p>
           <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">[Capability]</span><span class="chip">[Capability]</span></div>
         </article>
         <article class="card card-lift reveal service-card">
           <div aria-hidden="true" class="service-art"><div class="ring" style="position:absolute;width:84px;height:84px;left:0;top:4px;border-width:14px"></div><div class="orb" style="position:absolute;width:26px;height:26px;left:70px;top:0"></div></div>
-          <p class="mono" style="margin:0;color:#7A7072">04</p>
+          <p class="mono" style="margin:0;color:var(--ink-3)">04</p>
           <h3 class="h3"><span class="ph">[Service / product name]</span></h3>
           <p class="small" style="flex:1"><span class="ph">[What it is and who it helps — one or two sentences.]</span></p>
           <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">[Capability]</span><span class="chip">[Capability]</span></div>
@@ -133,20 +135,20 @@
   </section>
 
   <!-- D · WHY RUBYTIOUS -->
-  <section id="why" class="section" aria-labelledby="why-title" style="background:#E8DCD0;position:relative;overflow:hidden">
+  <section id="why" class="section" aria-labelledby="why-title" style="background:var(--beige);position:relative;overflow:hidden">
     <svg aria-hidden="true" class="float-a" style="position:absolute;right:-60px;top:60px;width:280px;opacity:.55" viewBox="0 0 200 200"><path d="M100 0C108 62 138 92 200 100C138 108 108 138 100 200C92 138 62 108 0 100C62 92 92 62 100 0Z" fill="#F9F4E8"/></svg>
     <div class="wrap" style="position:relative;display:flex;flex-direction:column;gap:48px">
       <div style="display:flex;flex-direction:column;gap:18px;max-width:760px">
-        <p class="eyebrow" style="color:#6D1720">Why Rubytious</p>
+        <p class="eyebrow" style="color:var(--ruby-deep-text)">Why Rubytious</p>
         <h2 id="why-title" class="h1">Five reasons to build <span class="serif">with us.</span></h2>
-        <p class="body" style="color:#4C4446">Each reason below needs one concrete piece of evidence before launch — a project, a process or a fact.</p>
+        <p class="body" style="color:var(--ink-2)">Each reason below needs one concrete piece of evidence before launch — a project, a process or a fact.</p>
       </div>
       <div>
-        <div class="why-row reveal"><span class="why-n num">01</span><h3 class="h3" style="font-size:clamp(22px,2.4vw,32px)">Innovation &amp; creative thinking</h3><p class="body" style="color:#4C4446"><span class="ph">[Proof: a project or practice that shows it.]</span></p></div>
-        <div class="why-row reveal"><span class="why-n num">02</span><h3 class="h3" style="font-size:clamp(22px,2.4vw,32px)">Technology-driven solutions</h3><p class="body" style="color:#4C4446"><span class="ph">[Proof: the technologies and tools the team uses.]</span></p></div>
-        <div class="why-row reveal"><span class="why-n num">03</span><h3 class="h3" style="font-size:clamp(22px,2.4vw,32px)">Collaborative teamwork</h3><p class="body" style="color:#4C4446"><span class="ph">[Proof: how the team works with clients and partners.]</span></p></div>
-        <div class="why-row reveal"><span class="why-n num">04</span><h3 class="h3" style="font-size:clamp(22px,2.4vw,32px)">Problem-solving mindset</h3><p class="body" style="color:#4C4446"><span class="ph">[Proof: a challenge solved, briefly.]</span></p></div>
-        <div class="why-row reveal" style="border-bottom:1px solid rgba(41,37,38,.12)"><span class="why-n num">05</span><h3 class="h3" style="font-size:clamp(22px,2.4vw,32px)">Meaningful value</h3><p class="body" style="color:#4C4446"><span class="ph">[Proof: the outcome a client or user received.]</span></p></div>
+        <div class="why-row reveal"><span class="why-n num">01</span><h3 class="h3" style="font-size:clamp(22px,2.4vw,32px)">Innovation &amp; creative thinking</h3><p class="body" style="color:var(--ink-2)"><span class="ph">[Proof: a project or practice that shows it.]</span></p></div>
+        <div class="why-row reveal"><span class="why-n num">02</span><h3 class="h3" style="font-size:clamp(22px,2.4vw,32px)">Technology-driven solutions</h3><p class="body" style="color:var(--ink-2)"><span class="ph">[Proof: the technologies and tools the team uses.]</span></p></div>
+        <div class="why-row reveal"><span class="why-n num">03</span><h3 class="h3" style="font-size:clamp(22px,2.4vw,32px)">Collaborative teamwork</h3><p class="body" style="color:var(--ink-2)"><span class="ph">[Proof: how the team works with clients and partners.]</span></p></div>
+        <div class="why-row reveal"><span class="why-n num">04</span><h3 class="h3" style="font-size:clamp(22px,2.4vw,32px)">Problem-solving mindset</h3><p class="body" style="color:var(--ink-2)"><span class="ph">[Proof: a challenge solved, briefly.]</span></p></div>
+        <div class="why-row reveal" style="border-bottom:1px solid var(--line)"><span class="why-n num">05</span><h3 class="h3" style="font-size:clamp(22px,2.4vw,32px)">Meaningful value</h3><p class="body" style="color:var(--ink-2)"><span class="ph">[Proof: the outcome a client or user received.]</span></p></div>
       </div>
     </div>
   </section>
@@ -182,10 +184,10 @@
   </section>
 
   <!-- F · TEAM PREVIEW -->
-  <section class="section" aria-labelledby="team-title" style="background:#FFFCF5;border-top:1px solid rgba(41,37,38,.08)">
+  <section class="section" aria-labelledby="team-title" style="background:var(--paper);border-top:1px solid var(--line)">
     <div class="wrap" style="display:flex;flex-direction:column;gap:48px">
       <div class="split">
-        <div style="display:flex;flex-direction:column;gap:18px"><p class="eyebrow">The people</p><h2 id="team-title" class="h1">Behind <span class="serif ruby">every</span> spark.</h2></div>
+        <div style="display:flex;flex-direction:column;gap:18px"><p class="eyebrow">The people</p><h2 id="team-title" class="h1" data-i18n="home-team">Behind <span class="serif ruby">every</span> spark.</h2></div>
         <div style="display:flex;flex-direction:column;gap:24px;align-items:start;padding-top:12px">
           <p class="lead"><span class="ph">[One or two sentences introducing the team — size, mix of disciplines, how they work together.]</span></p>
           <a href="team.html" class="btn btn-primary">Meet the whole team <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>

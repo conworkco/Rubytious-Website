@@ -6,6 +6,8 @@
 <title>Team Login — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
+<script src="../assets/js/i18n-th.js"></script>
+<script src="../assets/js/i18n.js"></script>
 <link rel="icon" href="../assets/img/rubytious-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +15,7 @@
 <link rel="stylesheet" href="../assets/css/rubytious.css">
 <script src="../assets/js/portal.js" defer></script>
 </head>
-<body class="r-page" data-page="login">
+<body class="r-page" data-page="login" data-floating-prefs>
 <div class="login">
   <section class="brand-side" aria-label="Rubytious Team Portal">
     <a href="../index.html" class="link-arrow" style="color:#FFFCF5!important;border-color:rgba(255,252,245,.4);width:fit-content;position:relative;z-index:2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to website</a>
@@ -97,7 +99,7 @@
         </div>
       </div>
 
-      <div style="display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#EFE7DA;font-size:13px;color:#5E5557">
+      <div style="display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--beige-2);font-size:13px;color:var(--ink-2)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/></svg>
         <span>Prototype: any valid email and an 8+ character password sign in. Real sign-in must be handled by the backend — nothing here is a real security check.</span>
       </div>

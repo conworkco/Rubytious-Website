@@ -6,6 +6,8 @@
 <title>CV / Resume Builder — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
+<script src="../assets/js/i18n-th.js"></script>
+<script src="../assets/js/i18n.js"></script>
 <link rel="icon" href="../assets/img/rubytious-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,9 +73,9 @@
             <button type="button" role="radio" class="vis" data-vis="company">Company only<br><span style="font-weight:500;font-size:12px;opacity:.8">Signed-in members</span></button>
             <button type="button" role="radio" class="vis" data-vis="public">Public<br><span style="font-weight:500;font-size:12px;opacity:.8">Anyone with the link</span></button>
           </div>
-          <div id="public-box" hidden style="padding:12px 14px;border-radius:12px;background:#F7DCD6;color:#6D1720;font-size:13.5px;display:flex;flex-direction:column;gap:6px">
+          <div id="public-box" hidden style="padding:12px 14px;border-radius:12px;background:var(--rose);color:var(--ruby-deep-text);font-size:13.5px;display:flex;flex-direction:column;gap:6px">
             <span>Shareable link: <strong class="mono" id="share-link"></strong></span>
-            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="consent" style="width:18px;height:18px;accent-color:#B9232B"> I consent to publishing this profile publicly.</label>
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="consent" style="width:18px;height:18px;accent-color:var(--ruby-text)"> I consent to publishing this profile publicly.</label>
             <span id="need-consent" style="font-weight:650">Not published until you give consent. Phone and email stay hidden on public pages.</span>
           </div>
         </section>
@@ -81,7 +83,7 @@
 
       <div class="preview-wrap">
         <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><p class="micro mono">LIVE PREVIEW · A4</p><p class="micro" id="tpl-name"></p></div>
-        <div class="paper" aria-label="CV preview"><div id="cv" class="cv"></div></div>
+        <div class="paper" aria-label="CV preview" data-no-i18n><div id="cv" class="cv"></div></div>
       </div>
     </div>
   </main>
