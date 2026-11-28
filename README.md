@@ -38,3 +38,11 @@ All finance figures are sample data and are labeled as such in the UI.
 - First visit opens in Thai; theme follows the device (dark mode if the device uses it). A visitor’s own choice is remembered.
 - Thai text lives in `assets/js/i18n-th.js` as `"English text": "ข้อความไทย"`. When you change English copy in the HTML, update the matching key, or that text stays English in Thai mode.
 - Theme colors are CSS variables in `assets/css/rubytious.css`, in `:root` for light and `html[data-theme="dark"]` for dark.
+
+## After changing CSS or JS: bump the version
+Every page loads its CSS and JS as `…rubytious.css?v=20261128a`. When you change a CSS or JS file,
+change that version so browsers download the new file instead of a cached copy.
+Run this in the project folder with a new value:
+```
+perl -pi -e 's/\?v=[0-9a-z]+/?v=NEWVERSION/g' *.html portal/*.html
+```
