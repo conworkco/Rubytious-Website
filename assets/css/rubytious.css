@@ -512,3 +512,21 @@ html[lang="th"]:not(.i18n-ready) body{visibility:hidden}
 .lead-body{padding:22px;display:flex;flex-direction:column;gap:6px}
 html[data-theme="dark"] .sample{background:#3A2C12!important;color:#F0C47A;border-color:#6B5320}
 @media (min-width:861px){.tl.tl-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* team photo cards */
+.lead-photo{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--beige-2)}
+.lead-photo img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;transition:transform 1s var(--ease)}
+.lead-card:hover .lead-photo img{transform:scale(1.04)}
+.lead-photo::after{content:"";position:absolute;inset:auto 0 0 0;height:42%;background:linear-gradient(180deg,rgba(109,23,32,0),rgba(109,23,32,.82));pointer-events:none}
+.role-badge{position:absolute;left:18px;bottom:14px;z-index:1;font-family:var(--f-head);font-weight:800;font-size:34px;letter-spacing:-.02em;line-height:1;color:#FFFCF5}
+.role-badge.sm{font-size:15px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+@media (min-width:1100px){.lead-grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}.lead-grid.five .role-badge{font-size:28px}}
+/* team member: cut-out portrait standing behind an info card */
+.member{position:relative;display:flex;flex-direction:column}
+.member-figure{position:relative;aspect-ratio:4/5;z-index:1}
+.member-figure::before{content:"";position:absolute;left:8%;right:8%;bottom:4%;height:62%;border-radius:999px 999px 40% 40%;background:radial-gradient(60% 60% at 50% 60%,rgba(185,35,43,.22),rgba(185,35,43,0) 70%);filter:blur(6px);transition:opacity .5s}
+html[data-theme="dark"] .member-figure::before{background:radial-gradient(60% 60% at 50% 60%,rgba(242,115,122,.28),rgba(242,115,122,0) 70%)}
+.member-figure img{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;transition:transform .7s var(--ease);filter:drop-shadow(0 18px 24px rgba(41,37,38,.16))}
+.member:hover .member-figure img{transform:translateY(-8px)}
+.member-info{position:relative;z-index:2;margin-top:-30px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:var(--sh-1);display:flex;flex-direction:column;gap:4px;transition:box-shadow .5s var(--ease)}
+.member:hover .member-info{box-shadow:var(--sh-2)}
+.member-info .role-tag{font-size:13px}
