@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attendance — Rubytious Team Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#B9232B">
+<link rel="icon" href="../assets/img/rubytious-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/css/rubytious.css">
+<script src="../assets/js/portal.js" defer></script>
+</head>
+<body class="portal" data-page="attendance">
+<div class="shell">
+  <div class="side"><aside id="portal-sidebar" data-active="attendance" aria-label="Portal navigation"></aside></div>
+  <main class="content">
+    <div class="page-head">
+      <div style="display:flex;flex-direction:column;gap:6px"><p class="eyebrow">Workspace</p><h1 class="h2" style="font-size:clamp(28px,3vw,40px)">Attendance</h1></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span class="sample">Sample data</span>
+        <label class="role-pick">Preview as
+          <select class="r-input" data-role-switch><option value="admin">Administrator</option><option value="exec">Executive</option><option value="finance">Finance Team</option><option value="member">Team Member</option></select>
+        </label>
+      </div>
+    </div>
+
+    <div class="seg" role="tablist" aria-label="Attendance views" style="width:fit-content">
+      <button type="button" role="tab" id="tab-mine" aria-controls="mine-view" class="on" aria-selected="true">My attendance</button>
+      <button type="button" role="tab" id="tab-team" aria-controls="team-view" aria-selected="false" tabindex="-1">Team (management)</button>
+    </div>
+
+    <!-- My attendance -->
+    <div id="mine-view" role="tabpanel" aria-labelledby="tab-mine" style="display:flex;flex-direction:column;gap:20px">
+      <div class="grid-4" style="gap:16px">
+        <div class="panel" style="padding:20px"><p class="stat-label">Today</p><p style="margin:8px 0 0" id="today-status"></p><p class="micro" style="margin-top:8px" id="today-times"></p></div>
+        <div class="panel" style="padding:20px"><p class="stat-label">Days present · <span data-month></span></p><p class="stat-val" id="stat-days">—</p></div>
+        <div class="panel" style="padding:20px"><p class="stat-label">Total hours · <span data-month></span></p><p class="stat-val" id="stat-hours">—</p></div>
+        <div class="panel" style="padding:20px"><p class="stat-label">Average per day</p><p class="stat-val" id="stat-avg">—</p></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px">
+        <section class="panel" aria-labelledby="cal-title" style="padding:24px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="cal-title" class="h4"></h2>
+            <div style="display:flex;gap:6px"><button type="button" id="prev-month" class="icon-btn" aria-label="Previous month" style="width:40px;height:40px">‹</button><button type="button" id="next-month" class="icon-btn" aria-label="Next month" style="width:40px;height:40px">›</button></div>
+          </div>
+          <div class="cal" aria-hidden="true" style="font-size:11px;color:#7A7072;font-weight:600"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="cal" id="cal" role="img"></div>
+          <div class="legend"><span><i class="lv1"></i>&lt; 7h</span><span><i class="lv2"></i>7–8.5h</span><span><i class="lv3"></i>&gt; 8.5h</span><span><i class="lvl"></i>On leave</span></div>
+        </section>
+        <section class="panel" aria-labelledby="log-t" style="padding-top:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px"><h2 id="log-t" class="h4">Daily records</h2><span class="micro">Corrections are logged for audit</span></div>
+          <div class="scroll-x"><table class="tbl"><thead><tr><th scope="col">Date</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col" class="r">Hours</th><th scope="col">Status</th></tr></thead><tbody id="log-body"></tbody></table></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Team view (rendered only when permitted) -->
+    <div id="team-view" role="tabpanel" aria-labelledby="tab-team" hidden></div>
+    <template id="team-template">
+      <section class="panel" aria-labelledby="team-t" style="padding:24px;display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <h2 id="team-t" class="h4">Team attendance</h2>
+          <button type="button" id="export-btn" class="btn btn-dark btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export report (CSV)</button>
+        </div>
+        <div id="export-ok" class="alert alert-ok" role="status" hidden></div>
+        <div class="filters">
+          <div class="field"><label class="label" for="f-member">Member</label><select id="f-member" class="r-input"><option value="all">All members</option><option value="A">[Member A]</option><option value="B">[Member B]</option><option value="C">[Member C]</option><option value="D">[Member D]</option></select></div>
+          <div class="field"><label class="label" for="f-dept">Department</label><select id="f-dept" class="r-input"><option value="all">All departments</option><option value="x">[Department X]</option><option value="y">[Department Y]</option></select></div>
+          <div class="field"><label class="label" for="f-from">From</label><input id="f-from" type="date" class="r-input"></div>
+          <div class="field"><label class="label" for="f-to">To</label><input id="f-to" type="date" class="r-input"></div>
+        </div>
+        <div class="scroll-x"><table class="tbl"><thead><tr><th scope="col">Member</th><th scope="col">Department</th><th scope="col" class="r">Days present</th><th scope="col" class="r">Total hours</th><th scope="col" class="r">Leave</th><th scope="col">Today</th></tr></thead><tbody id="team-body"></tbody></table></div>
+        <p id="no-rows" class="small" style="text-align:center;padding:24px" hidden>No records match these filters.</p>
+      </section>
+    </template>
+  </main>
+</div>
+</body>
+</html>

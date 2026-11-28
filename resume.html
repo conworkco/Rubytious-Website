@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV / Resume Builder — Rubytious Team Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#B9232B">
+<link rel="icon" href="../assets/img/rubytious-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/css/rubytious.css">
+<script src="../assets/js/portal.js" defer></script>
+</head>
+<body class="portal" data-page="resume">
+<div class="shell">
+  <div class="side"><aside id="portal-sidebar" data-active="resume" aria-label="Portal navigation"></aside></div>
+  <main class="content">
+    <div class="page-head">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <p class="eyebrow">My professional profile</p>
+        <h1 class="h2" style="font-size:clamp(28px,3vw,40px)">CV / Resume builder</h1>
+        <p class="small" id="save-state" aria-live="polite">All changes saved</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" id="save-draft" class="btn btn-ghost btn-sm">Save draft</button>
+        <button type="button" id="download-pdf" class="btn btn-primary btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download PDF</button>
+      </div>
+    </div>
+
+    <div class="builder">
+      <div class="editor">
+        <section class="panel" aria-labelledby="tpl-t" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+          <h2 id="tpl-t" class="h4">Template</h2>
+          <div id="tpls" role="radiogroup" aria-label="CV template" style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" role="radio" class="tplbtn" data-tpl="minimal"><span class="tpl-n">Minimal Professional</span><span class="micro">Clean, ATS-friendly</span></button>
+            <button type="button" role="radio" class="tplbtn" data-tpl="corporate"><span class="tpl-n">Modern Corporate</span><span class="micro">Charcoal header</span></button>
+            <button type="button" role="radio" class="tplbtn" data-tpl="creative"><span class="tpl-n">Creative Portfolio</span><span class="micro">Ruby, expressive</span></button>
+            <button type="button" role="radio" class="tplbtn" data-tpl="exec"><span class="tpl-n">Executive Profile</span><span class="micro">Serif, centred</span></button>
+          </div>
+        </section>
+
+        <section id="personal" class="panel" aria-labelledby="pi-t" style="padding:20px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="pi-t" class="h4">A · Personal information</h2><span class="sample">Demo profile</span></div>
+          <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+            <span class="avatar" style="width:64px;height:64px;font-size:20px">DM</span>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer;position:relative">Upload photo<input id="photo" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only"></label>
+            <p id="photo-msg" class="micro">JPG, PNG or WebP · max 5 MB</p>
+          </div>
+          <div class="field"><label class="label" for="cv-name">Full name</label><input id="cv-name" data-p="name" class="r-input" autocomplete="name"></div>
+          <div class="field"><label class="label" for="cv-head">Professional headline</label><input id="cv-head" data-p="headline" class="r-input"></div>
+          <div class="f-row" style="gap:12px">
+            <div class="field"><label class="label" for="cv-email">Contact email</label><input id="cv-email" data-p="email" type="email" class="r-input" autocomplete="email"></div>
+            <div class="field"><label class="label" for="cv-phone">Phone (optional)</label><input id="cv-phone" data-p="phone" type="tel" class="r-input" autocomplete="tel"></div>
+          </div>
+          <div class="field"><label class="label" for="cv-sum">Personal summary</label><textarea id="cv-sum" data-p="summary" class="r-input" style="min-height:100px"></textarea></div>
+          <div class="field"><label class="label" for="cv-li">LinkedIn / website</label><input id="cv-li" data-p="link" class="r-input" type="url"></div>
+        </section>
+
+        <section id="sections" class="panel" aria-labelledby="sec-t" style="padding:20px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px">
+          <h2 id="sec-t" class="h4">Sections &amp; order</h2>
+          <p class="small">Reorder or hide sections: education, work experience, skills, projects, certificates and activities.</p>
+          <div id="sec-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        </section>
+
+        <section id="visibility" class="panel" aria-labelledby="vis-t" style="padding:20px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px">
+          <h2 id="vis-t" class="h4">J · Public portfolio visibility</h2>
+          <div id="vis" role="radiogroup" aria-label="Portfolio visibility" style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" role="radio" class="vis" data-vis="private">Private<br><span style="font-weight:500;font-size:12px;opacity:.8">Only you</span></button>
+            <button type="button" role="radio" class="vis" data-vis="company">Company only<br><span style="font-weight:500;font-size:12px;opacity:.8">Signed-in members</span></button>
+            <button type="button" role="radio" class="vis" data-vis="public">Public<br><span style="font-weight:500;font-size:12px;opacity:.8">Anyone with the link</span></button>
+          </div>
+          <div id="public-box" hidden style="padding:12px 14px;border-radius:12px;background:#F7DCD6;color:#6D1720;font-size:13.5px;display:flex;flex-direction:column;gap:6px">
+            <span>Shareable link: <strong class="mono" id="share-link"></strong></span>
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="consent" style="width:18px;height:18px;accent-color:#B9232B"> I consent to publishing this profile publicly.</label>
+            <span id="need-consent" style="font-weight:650">Not published until you give consent. Phone and email stay hidden on public pages.</span>
+          </div>
+        </section>
+      </div>
+
+      <div class="preview-wrap">
+        <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><p class="micro mono">LIVE PREVIEW · A4</p><p class="micro" id="tpl-name"></p></div>
+        <div class="paper" aria-label="CV preview"><div id="cv" class="cv"></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

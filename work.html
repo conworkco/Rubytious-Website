@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Work — Rubytious</title>
+<meta name="description" content="Selected projects and case studies by Rubytious.">
+<meta name="theme-color" content="#B9232B">
+<link rel="icon" href="assets/img/rubytious-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/rubytious.css">
+<script src="assets/js/site.js" defer></script>
+</head>
+<body class="r-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header id="site-header" data-active="work"></header>
+
+<main id="main">
+  <!-- A · OVERVIEW -->
+  <section aria-labelledby="work-title" style="position:relative;overflow:hidden">
+    <svg aria-hidden="true" class="obj float-a" style="--rot:14deg;right:6%;top:60px;width:200px;transform:rotate(14deg);filter:drop-shadow(0 30px 30px rgba(109,23,32,.3))" viewBox="0 0 200 200"><defs><radialGradient id="ws1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFE7E3"/><stop offset=".28" stop-color="#E4525A"/><stop offset=".62" stop-color="#B9232B"/><stop offset="1" stop-color="#5A0F17"/></radialGradient></defs><path d="M100 0C108 62 138 92 200 100C138 108 108 138 100 200C92 138 62 108 0 100C62 92 92 62 100 0Z" fill="url(#ws1)"/></svg>
+    <div aria-hidden="true" class="obj orb-ivory float-b" style="width:90px;height:90px;right:20%;top:240px"></div>
+    <div class="wrap" style="position:relative;padding-top:clamp(64px,9vw,128px);padding-bottom:56px;display:flex;flex-direction:column;gap:28px">
+      <p class="eyebrow enter">Our work</p>
+      <h1 id="work-title" class="display enter-2" style="max-width:980px">Real projects. <span class="serif ruby">Real</span> evidence.</h1>
+      <p class="lead enter-3"><span class="ph">[Portfolio overview — the kinds of problems Rubytious solves and the creative and technical capabilities on show.]</span></p>
+    </div>
+  </section>
+
+  <!-- B + C · CATEGORIES & PROJECTS -->
+  <section aria-labelledby="proj-list" style="padding-bottom:clamp(72px,10vw,140px)">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:48px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid rgba(41,37,38,.12)">
+        <h2 id="proj-list" class="h4">Browse by category</h2>
+        <div role="group" aria-label="Filter projects by category" data-filter-group style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="filter on" data-filter="all" aria-pressed="true">All work</button>
+          <button type="button" class="filter" data-filter="a" aria-pressed="false">[Category A]</button>
+          <button type="button" class="filter" data-filter="b" aria-pressed="false">[Category B]</button>
+          <button type="button" class="filter" data-filter="c" aria-pressed="false">[Category C]</button>
+        </div>
+        <p class="small" aria-live="polite" data-filter-count>5 projects</p>
+      </div>
+
+      <!-- Project cards: duplicate one <a> per real project. data-category must match a filter button. -->
+      <div class="pgrid">
+        <a href="case-study.html" class="proj reveal s7" data-category="a" style="display:flex;flex-direction:column;gap:20px">
+          <div class="zoom" style="border-radius:28px"><div class="ph-img cover t-ivory"><span>Project cover image</span></div></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;align-items:start">
+            <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip chip-ruby">[Category A]</span><span class="chip">[Year]</span></div><h3 class="h3" style="font-size:28px">[Project name 01]</h3><p class="small" style="max-width:520px">[Short project description — what was made and for whom.]</p></div>
+            <span class="proj-arrow arrow-btn" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </div>
+        </a>
+        <a href="case-study.html" class="proj reveal s5 drop" data-category="b" style="display:flex;flex-direction:column;gap:20px">
+          <div class="zoom" style="border-radius:28px"><div class="ph-img cover t-rose"><span>Project cover image</span></div></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;align-items:start">
+            <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip chip-ruby">[Category B]</span><span class="chip">[Year]</span></div><h3 class="h3" style="font-size:28px">[Project name 02]</h3><p class="small" style="max-width:520px">[Short project description — what was made and for whom.]</p></div>
+            <span class="proj-arrow arrow-btn" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </div>
+        </a>
+        <a href="case-study.html" class="proj reveal s12" data-category="c" style="display:flex;flex-direction:column;gap:20px">
+          <div class="zoom" style="border-radius:28px"><div class="ph-img cover t-ink"><span>Project cover image</span></div></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;align-items:start">
+            <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip chip-ruby">[Category C]</span><span class="chip">[In progress]</span></div><h3 class="h3" style="font-size:28px">[Project name 03]</h3><p class="small" style="max-width:520px">[Short project description — what was made and for whom.]</p></div>
+            <span class="proj-arrow arrow-btn" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </div>
+        </a>
+        <a href="case-study.html" class="proj reveal s5" data-category="a" style="display:flex;flex-direction:column;gap:20px">
+          <div class="zoom" style="border-radius:28px"><div class="ph-img cover t-rose"><span>Project cover image</span></div></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;align-items:start">
+            <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip chip-ruby">[Category A]</span><span class="chip">[Year]</span></div><h3 class="h3" style="font-size:28px">[Project name 04]</h3><p class="small" style="max-width:520px">[Short project description — what was made and for whom.]</p></div>
+            <span class="proj-arrow arrow-btn" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </div>
+        </a>
+        <a href="case-study.html" class="proj reveal s7" data-category="b" style="display:flex;flex-direction:column;gap:20px">
+          <div class="zoom" style="border-radius:28px"><div class="ph-img cover t-ruby"><span>Project cover image</span></div></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;align-items:start">
+            <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip chip-ruby">[Category B]</span><span class="chip">[Year]</span></div><h3 class="h3" style="font-size:28px">[Project name 05]</h3><p class="small" style="max-width:520px">[Short project description — what was made and for whom.]</p></div>
+            <span class="proj-arrow arrow-btn" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </div>
+        </a>
+      </div>
+
+      <div class="card" style="padding:28px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#FFFCF5;border-style:dashed">
+        <div style="display:flex;flex-direction:column;gap:6px"><span class="ph-tag" style="width:fit-content">Content note</span><p class="small" style="max-width:640px">Every card here is a template slot. Replace with actual projects only — cover image, name, category, one-line description and year or status.</p></div>
+        <a href="contact.html" class="btn btn-primary">Start a project with us</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

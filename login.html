@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Login — Rubytious Team Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#B9232B">
+<link rel="icon" href="../assets/img/rubytious-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/css/rubytious.css">
+<script src="../assets/js/portal.js" defer></script>
+</head>
+<body class="r-page" data-page="login">
+<div class="login">
+  <section class="brand-side" aria-label="Rubytious Team Portal">
+    <a href="../index.html" class="link-arrow" style="color:#FFFCF5!important;border-color:rgba(255,252,245,.4);width:fit-content;position:relative;z-index:2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to website</a>
+    <div aria-hidden="true" style="position:absolute;inset:0">
+      <div class="obj ear float-a" style="--rot:-18deg;width:90px;height:260px;left:52%;top:12%;transform:rotate(-18deg)"></div>
+      <div class="obj ear float-b" style="--rot:10deg;width:90px;height:280px;left:66%;top:8%;transform:rotate(10deg)"></div>
+      <div class="obj orb-ivory float-a" style="width:120px;height:120px;left:46%;top:50%"></div>
+      <div class="obj glass" style="width:300px;height:190px;right:-40px;top:40%;border-radius:32px;opacity:.8"></div>
+      <svg class="obj float-b" style="width:90px;right:12%;bottom:14%" viewBox="0 0 200 200"><path d="M100 0C108 62 138 92 200 100C138 108 108 138 100 200C92 138 62 108 0 100C62 92 92 62 100 0Z" fill="#F7DCD6"/></svg>
+    </div>
+    <div style="position:relative;z-index:2;display:flex;flex-direction:column;gap:22px;max-width:460px">
+      <span style="display:inline-flex;width:fit-content;background:#FDF7E8;border-radius:22px;padding:10px 16px;box-shadow:0 20px 40px -20px rgba(40,4,8,.5)"><img class="logo-blend" src="../assets/img/rubytious-logo.png" alt="Rubytious" style="height:84px;width:auto"></span>
+      <h1 class="h1" style="color:#FFFCF5">Team <span class="serif">Portal</span></h1>
+      <p style="margin:0;font-size:17px;color:rgba(255,252,245,.85)">Attendance, company finance (by permission) and your professional profile — in one private workspace for the Rubytious team.</p>
+      <p class="mono" style="margin:0;color:#F7DCD6">ONE BRAND · TWO EXPERIENCES · BUILT FOR GROWTH</p>
+    </div>
+  </section>
+
+  <main class="form-side">
+    <div style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:28px">
+      <!-- Sign in -->
+      <div id="view-login">
+        <form id="login-form" novalidate style="display:flex;flex-direction:column;gap:20px">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <p class="eyebrow">Members only</p>
+            <h2 class="h2" tabindex="-1">Welcome back</h2>
+            <p class="small">Sign in with your individual Rubytious account.</p>
+          </div>
+          <div id="login-alert" class="alert alert-err" role="alert" hidden></div>
+          <div class="field">
+            <label class="label" for="l-email">Work email</label>
+            <input id="l-email" name="email" type="email" autocomplete="username" class="r-input" placeholder="name@company-email" aria-describedby="le" required>
+            <p id="le" class="err" hidden></p>
+          </div>
+          <div class="field">
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><label class="label" for="l-pw">Password</label><button type="button" id="go-forgot" class="text-btn">Forgot password?</button></div>
+            <div class="pw">
+              <input id="l-pw" name="password" type="password" autocomplete="current-password" class="r-input" placeholder="••••••••" aria-describedby="lp" style="padding-right:72px" required>
+              <button type="button" id="pw-toggle" aria-label="Show password">Show</button>
+            </div>
+            <p id="lp" class="err" hidden></p>
+          </div>
+          <div class="field">
+            <label class="label" for="l-role">Demo role <span class="sample" style="margin-left:6px;height:22px;font-size:10px">Prototype only</span></label>
+            <select id="l-role" class="r-input">
+              <option value="member">Team Member</option>
+              <option value="finance">Finance Team</option>
+              <option value="exec">Executive / Management</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+          <p class="micro" style="text-align:center">Sessions expire after 30 minutes of inactivity. Accounts are created by an administrator.</p>
+        </form>
+      </div>
+
+      <!-- Forgot password -->
+      <div id="view-forgot" hidden>
+        <form id="forgot-form" novalidate style="display:flex;flex-direction:column;gap:20px">
+          <button type="button" class="text-btn" data-go-login style="width:fit-content">← Back to sign in</button>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <h2 class="h2" tabindex="-1">Reset password</h2>
+            <p class="small">Enter your work email. If it matches an account, we’ll send a single-use reset link that expires in 30 minutes.</p>
+          </div>
+          <div class="field">
+            <label class="label" for="f-email">Work email</label>
+            <input id="f-email" type="email" autocomplete="username" class="r-input" aria-describedby="fe">
+            <p id="fe" class="err" hidden></p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Send reset link</button>
+        </form>
+      </div>
+
+      <!-- Reset sent -->
+      <div id="view-sent" role="status" hidden>
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="orb" aria-hidden="true" style="width:64px;height:64px"></div>
+          <h2 class="h2" tabindex="-1">Check your inbox</h2>
+          <p class="small">If <strong id="sent-email"></strong> belongs to a Rubytious account, a reset link is on its way. For security we show this message either way.</p>
+          <button type="button" class="btn btn-ghost" data-go-login>Back to sign in</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#EFE7DA;font-size:13px;color:#5E5557">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/></svg>
+        <span>Prototype: any valid email and an 8+ character password sign in. Real sign-in must be handled by the backend — nothing here is a real security check.</span>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
