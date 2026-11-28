@@ -18,15 +18,13 @@
 
   /* ---- Site config: replace the bracketed values before launch ---- */
   var SITE = {
-    email: '[hello@company-email]',
-    phone: '[+66 XX XXX XXXX]',
-    address: '[Office address, if available]',
-    description: '[Short company description — one or two sentences on who Rubytious is and what it does.]',
+    email: 'conwork.co@gmail.com',
+    description: 'Rubytious is a product-driven technology startup founded by undergraduate students, building digital products of our own.',
+    tagline: 'Ideas into Products. Ambition into Reality.',
     social: [
-      { name: 'Facebook', url: '#', icon: 'fb' },
-      { name: 'Instagram', url: '#', icon: 'ig' },
-      { name: 'LinkedIn', url: '#', icon: 'li' },
-      { name: 'Line', url: '#', icon: 'line' }
+      // Replace the Facebook URL with the exact Con-Work page link.
+      { name: 'Facebook', label: 'Con-Work', url: 'https://www.facebook.com/search/top?q=Con-Work', icon: 'fb' },
+      { name: 'Instagram', label: '@conwork.platform', url: 'https://www.instagram.com/conwork.platform/', icon: 'ig' }
     ]
   };
 
@@ -86,7 +84,7 @@
     if (!el) return;
     el.className = 'site-footer';
     var social = SITE.social.map(function (s) {
-      return '<a href="' + s.url + '" class="soc-ic" aria-label="Rubytious on ' + s.name + '">' + ICON[s.icon] + '</a>';
+      return '<a href="' + s.url + '" class="soc-ic" target="_blank" rel="noopener" aria-label="Rubytious on ' + s.name + '">' + ICON[s.icon] + '</a>';
     }).join('');
     el.innerHTML =
       '<div aria-hidden="true" style="position:absolute;right:-120px;top:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(185,35,43,.35),transparent 65%)"></div>' +
@@ -96,14 +94,14 @@
             '<a href="index.html" aria-label="Rubytious — home" style="display:inline-flex;width:fit-content;background:#FDF7E8;border-radius:20px;padding:10px 16px">' +
               '<img class="logo-blend" src="assets/img/rubytious-logo.png" alt="Rubytious" style="height:76px;width:auto"></a>' +
             '<p style="margin:0;color:rgba(249,244,232,.72);font-size:15px">' + SITE.description + '</p>' +
+            '<p style="margin:0;color:#F3A7A1;font-family:var(--f-head);font-weight:700;font-size:14px">' + SITE.tagline + '</p>' +
           '</div>' +
           '<nav aria-label="Footer" style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="color:#F3A7A1">Explore</p>' +
             PAGES.map(function (p) { return '<a href="' + p.href + '">' + p.label + '</a>'; }).join('') +
             '<a href="portal/login.html" style="color:rgba(249,244,232,.7)">Team Login</a></nav>' +
           '<div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="color:#F3A7A1">Contact</p>' +
-            '<p style="margin:0;color:rgba(249,244,232,.85)">' + SITE.email + '</p>' +
-            '<p style="margin:0;color:rgba(249,244,232,.85)">' + SITE.phone + '</p>' +
-            '<p style="margin:0;color:rgba(249,244,232,.85)">' + SITE.address + '</p></div>' +
+            '<a href="mailto:' + SITE.email + '" style="color:rgba(249,244,232,.85)">' + SITE.email + '</a>' +
+            SITE.social.map(function (s) { return '<a href="' + s.url + '" target="_blank" rel="noopener" style="color:rgba(249,244,232,.85)">' + s.name + ': ' + s.label + '</a>'; }).join('') + '</div>' +
           '<div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="color:#F3A7A1">Follow</p>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap">' + social + '</div></div>' +
         '</div>' +
@@ -125,11 +123,11 @@
     function apply(cat) {
       var shown = cards.filter(function (c) { return cat === 'all' || c.getAttribute('data-category') === cat; });
       cards.forEach(function (c) { c.hidden = shown.indexOf(c) === -1; });
-      shown.forEach(function (c, i) {
+      if (!group.hasAttribute('data-keep-layout'))       shown.forEach(function (c, i) {
         c.classList.remove('s7', 's5', 's12', 'drop');
         (shown.length === 1 ? 's12' : pattern[i % pattern.length]).split(' ').forEach(function (k) { c.classList.add(k); });
       });
-      if (count) count.textContent = shown.length + (shown.length === 1 ? ' project' : ' projects');
+      if (count) { var noun = count.getAttribute('data-noun') || 'project'; count.textContent = shown.length + ' ' + noun + (shown.length === 1 ? '' : 's'); }
       group.querySelectorAll('button').forEach(function (b) {
         var on = b.getAttribute('data-filter') === cat;
         b.classList.toggle('on', on);

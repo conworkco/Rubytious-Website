@@ -37,8 +37,9 @@
   }
 
   /* ---------------- language ---------------- */
-  var lang = get(KEY_LANG) || ((navigator.language || '').toLowerCase().indexOf('th') === 0 ? 'th' : 'en');
+  var lang = get(KEY_LANG) || 'th';   // Thai by default; a visitor's own choice (TH/EN button) is remembered
   doc.setAttribute('lang', lang);
+  setTimeout(function () { doc.classList.add('i18n-ready'); }, 1500); // safety: never leave the page hidden
 
   var TH = window.RUBY_TH || {};
   var TH_HTML = window.RUBY_TH_HTML || {};
@@ -226,6 +227,7 @@
       paintControls();
       translateHead();
       translate(document.body);
+      doc.classList.add('i18n-ready');
       new MutationObserver(function (list) {
         for (var i = 0; i < list.length; i++) {
           var m = list[i];

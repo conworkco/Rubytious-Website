@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Our Team — Rubytious</title>
-<meta name="description" content="Meet the people behind Rubytious — the core team and the operations team.">
+<meta name="description" content="Meet the people behind Rubytious — core team, operations team and advisors.">
 <meta name="theme-color" content="#B9232B">
 <script src="assets/js/i18n-th.js"></script>
 <script src="assets/js/i18n.js"></script>
@@ -14,6 +14,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/css/rubytious.css">
 <script src="assets/js/site.js" defer></script>
+<style>
+.lead-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.lead-card{position:relative;border-radius:28px;overflow:hidden;background:var(--paper);border:1px solid var(--line);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.lead-card:hover{transform:translateY(-6px);box-shadow:var(--sh-2)}
+.lead-top{aspect-ratio:4/3;display:flex;align-items:flex-end;justify-content:space-between;padding:22px;position:relative;overflow:hidden;background:radial-gradient(100% 120% at 90% 0%,#D5373F,#B9232B 45%,#6D1720);color:#FFFCF5}
+.lead-top .big{font-family:var(--f-head);font-weight:800;font-size:56px;letter-spacing:-.03em;line-height:1;position:relative;z-index:1}
+.lead-top .ini{font-family:"IBM Plex Sans Thai",sans-serif;font-weight:700;font-size:28px;width:56px;height:56px;border-radius:18px;background:rgba(255,252,245,.16);border:1px solid rgba(255,252,245,.35);display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.lead-body{padding:22px;display:flex;flex-direction:column;gap:6px}
+</style>
 </head>
 <body class="r-page">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -27,95 +36,75 @@
     <div class="wrap" style="position:relative;padding-top:clamp(64px,9vw,128px);padding-bottom:clamp(40px,6vw,80px);display:flex;flex-direction:column;gap:28px">
       <p class="eyebrow enter">Our team</p>
       <h1 id="team-title" class="display enter-2" style="max-width:940px">The people who make it <span class="serif ruby">shine.</span></h1>
-      <p class="lead enter-3"><span class="ph">[Introduce the team in two sentences — who they are and what they share.]</span></p>
+      <p class="lead enter-3">Rubytious brings together young people with diverse skills and interests, working together to drive product development and the company’s growth.</p>
       <div class="enter-4" style="display:flex;gap:10px;flex-wrap:wrap">
         <a href="#core" class="chip" style="height:40px;padding:0 16px;text-decoration:none">Core Team · ทีมงานหลัก</a>
         <a href="#ops" class="chip" style="height:40px;padding:0 16px;text-decoration:none">Operations Team · ทีมงานหลังบ้าน</a>
-        <a href="#culture" class="chip" style="height:40px;padding:0 16px;text-decoration:none">Our culture</a>
+        <a href="#advisors" class="chip" style="height:40px;padding:0 16px;text-decoration:none">Advisors</a>
       </div>
     </div>
   </section>
 
-  <!-- A · CORE TEAM (duplicate one <article class="leader"> per person; alternate "flip") -->
-  <section id="core" aria-labelledby="core-title" style="padding-bottom:clamp(56px,8vw,112px)">
-    <div class="wrap">
-      <div style="display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:24px">
-        <div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow">A · Leadership</p><h2 id="core-title" class="h1" data-i18n="team-core">Core Team <span class="serif ruby" style="font-size:.7em">ทีมงานหลัก</span></h2></div>
-        <p class="small" style="max-width:360px">Leadership and management. Profiles are template slots — add real people only, with their consent.</p>
+  <!-- A · CORE TEAM -->
+  <section id="core" aria-labelledby="core-title" style="padding-bottom:clamp(56px,8vw,112px);scroll-margin-top:90px">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:32px">
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow">A · Leadership</p><h2 id="core-title" class="h1" data-i18n="team-core">Core Team <span class="serif ruby" style="font-size:.7em">ทีมงานหลัก</span></h2></div>
+      <div class="lead-grid">
+        <article class="lead-card reveal"><div class="lead-top"><div aria-hidden="true" class="obj orb-ivory" style="width:60px;height:60px;right:-10px;top:-10px;opacity:.9"></div><span class="big">CEO</span><span class="ini" aria-hidden="true">ฑ</span></div><div class="lead-body"><h3 class="h3" lang="th">ฑิตยา แดงโชติ</h3><p class="small">Chief Executive Officer</p></div></article>
+        <article class="lead-card reveal"><div class="lead-top"><div aria-hidden="true" class="obj orb-ivory" style="width:60px;height:60px;right:-10px;top:-10px;opacity:.9"></div><span class="big">CTO</span><span class="ini" aria-hidden="true">ธ</span></div><div class="lead-body"><h3 class="h3" lang="th">ธนโชติ เทแก้ว</h3><p class="small">Chief Technology Officer</p></div></article>
+        <article class="lead-card reveal"><div class="lead-top"><div aria-hidden="true" class="obj orb-ivory" style="width:60px;height:60px;right:-10px;top:-10px;opacity:.9"></div><span class="big">CFO</span><span class="ini" aria-hidden="true">น</span></div><div class="lead-body"><h3 class="h3" lang="th">นันท์นภัส หีบแก้ว</h3><p class="small">Chief Financial Officer</p></div></article>
+        <article class="lead-card reveal"><div class="lead-top"><div aria-hidden="true" class="obj orb-ivory" style="width:60px;height:60px;right:-10px;top:-10px;opacity:.9"></div><span class="big">CDO</span><span class="ini" aria-hidden="true">พ</span></div><div class="lead-body"><h3 class="h3" lang="th">พิมพ์ชนก เย็นขัน</h3><p class="small">CDO</p></div></article>
+        <article class="lead-card reveal"><div class="lead-top"><div aria-hidden="true" class="obj orb-ivory" style="width:60px;height:60px;right:-10px;top:-10px;opacity:.9"></div><span class="big">CDO</span><span class="ini" aria-hidden="true">ณ</span></div><div class="lead-body"><h3 class="h3" lang="th">ณัฐชา คงความเจริญ</h3><p class="small">CDO</p></div></article>
       </div>
-
-      <article class="leader reveal">
-        <div class="l-img"><div class="ph-img" style="position:relative"><span>Professional portrait</span></div></div>
-        <div style="display:flex;flex-direction:column;gap:18px">
-          <p class="mono" style="margin:0;color:var(--ruby-text)">01</p>
-          <h3 class="h2">[Full name]</h3>
-          <p class="h4" style="color:var(--ruby-deep-text)">[Position] · [Area of responsibility]</p>
-          <p class="lead" style="font-size:17px">[Short professional introduction — background, focus and what they lead at Rubytious.]</p>
-          <div style="display:flex;flex-direction:column;gap:10px"><p class="micro mono">EXPERTISE</p><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">[Expertise]</span><span class="chip">[Expertise]</span><span class="chip">[Expertise]</span></div></div>
-          <a href="#" class="icon-btn" aria-label="LinkedIn profile of [Full name]" style="border-radius:999px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5M11.5 13a2.5 2.5 0 0 1 5 0v3"/></svg></a>
-        </div>
-      </article>
-      <article class="leader flip reveal">
-        <div class="l-img"><div class="ph-img t-rose" style="position:relative"><span>Professional portrait</span></div></div>
-        <div style="display:flex;flex-direction:column;gap:18px">
-          <p class="mono" style="margin:0;color:var(--ruby-text)">02</p>
-          <h3 class="h2">[Full name]</h3>
-          <p class="h4" style="color:var(--ruby-deep-text)">[Position] · [Area of responsibility]</p>
-          <p class="lead" style="font-size:17px">[Short professional introduction — background, focus and what they lead at Rubytious.]</p>
-          <div style="display:flex;flex-direction:column;gap:10px"><p class="micro mono">EXPERTISE</p><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">[Expertise]</span><span class="chip">[Expertise]</span><span class="chip">[Expertise]</span></div></div>
-          <a href="#" class="icon-btn" aria-label="LinkedIn profile of [Full name]" style="border-radius:999px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5M11.5 13a2.5 2.5 0 0 1 5 0v3"/></svg></a>
-        </div>
-      </article>
-      <article class="leader reveal">
-        <div class="l-img"><div class="ph-img" style="position:relative"><span>Professional portrait</span></div></div>
-        <div style="display:flex;flex-direction:column;gap:18px">
-          <p class="mono" style="margin:0;color:var(--ruby-text)">03</p>
-          <h3 class="h2">[Full name]</h3>
-          <p class="h4" style="color:var(--ruby-deep-text)">[Position] · [Area of responsibility]</p>
-          <p class="lead" style="font-size:17px">[Short professional introduction — background, focus and what they lead at Rubytious.]</p>
-          <div style="display:flex;flex-direction:column;gap:10px"><p class="micro mono">EXPERTISE</p><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">[Expertise]</span><span class="chip">[Expertise]</span><span class="chip">[Expertise]</span></div></div>
-          <a href="#" class="icon-btn" aria-label="LinkedIn profile of [Full name]" style="border-radius:999px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5M11.5 13a2.5 2.5 0 0 1 5 0v3"/></svg></a>
-        </div>
-      </article>
     </div>
   </section>
 
   <!-- B · OPERATIONS TEAM -->
-  <section id="ops" class="section" aria-labelledby="ops-title" style="background:var(--beige)">
+  <section id="ops" class="section" aria-labelledby="ops-title" style="background:var(--beige);scroll-margin-top:90px">
     <div class="wrap" style="display:flex;flex-direction:column;gap:40px">
-      <div style="display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap">
-        <div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="color:var(--ruby-deep-text)">B · Operations</p><h2 id="ops-title" class="h1" data-i18n="team-ops">Operations Team <span class="serif" style="font-size:.7em;color:var(--ruby-deep-text)">ทีมงานหลังบ้าน</span></h2></div>
-        <p class="body" style="max-width:380px;color:var(--ink-2)">The people who keep Rubytious running every day. Hover or focus a card to see key responsibilities.</p>
-      </div>
-      <div class="grid-4">
-        <article class="ops" tabindex="0" aria-label="Operations team member: [Full name]"><div class="ph-img" style="aspect-ratio:1/1"><span>Portrait</span></div><div style="padding:22px;display:flex;flex-direction:column;gap:6px"><span class="chip chip-ruby" style="width:fit-content">[Department]</span><h3 class="h3" style="margin-top:8px">[Full name]</h3><p class="small">[Position]</p><div class="resp"><p class="micro mono" style="margin-top:14px">KEY RESPONSIBILITIES</p><ul class="small" style="margin:8px 0 0;padding-left:18px"><li>[Responsibility]</li><li>[Responsibility]</li></ul></div></div></article>
-        <article class="ops" tabindex="0" aria-label="Operations team member: [Full name]"><div class="ph-img t-rose" style="aspect-ratio:1/1"><span>Portrait</span></div><div style="padding:22px;display:flex;flex-direction:column;gap:6px"><span class="chip chip-ruby" style="width:fit-content">[Department]</span><h3 class="h3" style="margin-top:8px">[Full name]</h3><p class="small">[Position]</p><div class="resp"><p class="micro mono" style="margin-top:14px">KEY RESPONSIBILITIES</p><ul class="small" style="margin:8px 0 0;padding-left:18px"><li>[Responsibility]</li><li>[Responsibility]</li></ul></div></div></article>
-        <article class="ops" tabindex="0" aria-label="Operations team member: [Full name]"><div class="ph-img" style="aspect-ratio:1/1"><span>Portrait</span></div><div style="padding:22px;display:flex;flex-direction:column;gap:6px"><span class="chip chip-ruby" style="width:fit-content">[Department]</span><h3 class="h3" style="margin-top:8px">[Full name]</h3><p class="small">[Position]</p><div class="resp"><p class="micro mono" style="margin-top:14px">KEY RESPONSIBILITIES</p><ul class="small" style="margin:8px 0 0;padding-left:18px"><li>[Responsibility]</li><li>[Responsibility]</li></ul></div></div></article>
-        <article class="ops" tabindex="0" aria-label="Operations team member: [Full name]"><div class="ph-img t-rose" style="aspect-ratio:1/1"><span>Portrait</span></div><div style="padding:22px;display:flex;flex-direction:column;gap:6px"><span class="chip chip-ruby" style="width:fit-content">[Department]</span><h3 class="h3" style="margin-top:8px">[Full name]</h3><p class="small">[Position]</p><div class="resp"><p class="micro mono" style="margin-top:14px">KEY RESPONSIBILITIES</p><ul class="small" style="margin:8px 0 0;padding-left:18px"><li>[Responsibility]</li><li>[Responsibility]</li></ul></div></div></article>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="color:var(--ruby-deep-text)">B · Operations</p><h2 id="ops-title" class="h1" data-i18n="team-ops">Operations Team <span class="serif" style="font-size:.7em;color:var(--ruby-deep-text)">ทีมงานหลังบ้าน</span></h2></div>
+      <div class="name-grid">
+        <div class="name-card reveal"><span class="mono-av" aria-hidden="true">จ</span><p class="h4" lang="th">จุฑามณี บุญประโคม</p><span class="small">Operations Team</span></div>
+        <div class="name-card reveal"><span class="mono-av" aria-hidden="true">ช</span><p class="h4" lang="th">ชนันรัตน์ ติลา</p><span class="small">Operations Team</span></div>
+        <div class="name-card reveal"><span class="mono-av" aria-hidden="true">ป</span><p class="h4" lang="th">ปณิดา สุทธสิริ</p><span class="small">Operations Team</span></div>
       </div>
     </div>
   </section>
 
-  <!-- C · CULTURE -->
-  <section id="culture" class="section" aria-labelledby="culture-title">
-    <div class="wrap" style="display:flex;flex-direction:column;gap:48px">
+  <!-- C · ADVISORS -->
+  <section id="advisors" class="section" aria-labelledby="adv-title" style="scroll-margin-top:90px">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:40px">
       <div class="split">
-        <div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow">C · Culture</p><h2 id="culture-title" class="h1">How we work <span class="serif ruby">together.</span></h2></div>
-        <p class="lead" style="padding-top:12px"><span class="ph">[Describe the working culture — collaboration, creativity and shared ambition — in the team’s own words.]</span></p>
+        <div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow">C · Advisors</p><h2 id="adv-title" class="h1">Our <span class="serif ruby">advisors.</span></h2></div>
+        <p class="lead" style="padding-top:12px">Rubytious receives guidance and support from advisors with expertise in many fields, strengthening the perspectives and direction behind our products and organisation.</p>
       </div>
+      <div class="grid-4">
+        <div class="name-card reveal"><span class="role-tag">01</span><p class="h4"><span class="ph">[Advisor 1 name]</span></p><p class="small">Expert in economics and marketing</p></div>
+        <div class="name-card reveal"><span class="role-tag">02</span><p class="h4"><span class="ph">[Advisor 2 name]</span></p><p class="small">Expert in management and corporate communication</p></div>
+        <div class="name-card reveal"><span class="role-tag">03</span><p class="h4"><span class="ph">[Advisor 3 name]</span></p><p class="small">Expert in artificial intelligence (AI) and applying technology to grow businesses</p></div>
+        <div class="name-card reveal"><span class="role-tag">04</span><p class="h4"><span class="ph">[Advisor 4 name]</span></p><p class="small">Expert in strategic communication and corporate image</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- D · CULTURE -->
+  <section id="culture" class="section" aria-labelledby="culture-title" style="background:var(--paper);border-top:1px solid var(--line)">
+    <div class="wrap" style="display:flex;flex-direction:column;gap:40px">
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow">D · Culture</p><h2 id="culture-title" class="h1">How we work <span class="serif ruby">together.</span></h2></div>
       <div class="mosaic">
-        <div class="ph-img reveal" style="grid-column:span 7;aspect-ratio:16/10;border-radius:28px"><span>Team photo — collaboration</span></div>
-        <div class="reveal" style="grid-column:span 5;border-radius:28px;padding:36px;background:radial-gradient(100% 120% at 90% 0%,#D5373F,#B9232B 45%,#6D1720);color:#FFFCF5;display:flex;flex-direction:column;justify-content:space-between;gap:24px">
+        <div class="reveal" style="grid-column:span 5;border-radius:28px;padding:36px;background:radial-gradient(100% 120% at 90% 0%,#D5373F,#B9232B 45%,#6D1720);color:#FFFCF5;display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:280px">
           <svg aria-hidden="true" style="width:52px" viewBox="0 0 200 200"><path d="M100 0C108 62 138 92 200 100C138 108 108 138 100 200C92 138 62 108 0 100C62 92 92 62 100 0Z" fill="#F7DCD6"/></svg>
-          <p class="h3" style="color:#FFFCF5;font-weight:500"><span class="serif" style="font-size:1.3em">“[A line from the team about what it is like to work here.]”</span></p>
+          <p class="h3" style="color:#FFFCF5;font-weight:600">Ideas into Products. Ambition into Reality.</p>
         </div>
-        <div class="card reveal" style="grid-column:span 4;padding:28px;display:flex;flex-direction:column;gap:10px"><p class="mono" style="margin:0;color:var(--ruby-text)">COLLABORATION</p><p class="body">[How the team collaborates.]</p></div>
-        <div class="card reveal" style="grid-column:span 4;padding:28px;display:flex;flex-direction:column;gap:10px"><p class="mono" style="margin:0;color:var(--ruby-text)">CREATIVITY</p><p class="body">[How creativity is encouraged.]</p></div>
-        <div class="card reveal" style="grid-column:span 4;padding:28px;display:flex;flex-direction:column;gap:10px"><p class="mono" style="margin:0;color:var(--ruby-text)">SHARED AMBITION</p><p class="body">[What the team is working toward.]</p></div>
+        <div class="card reveal" style="grid-column:span 7;padding:32px;display:flex;flex-direction:column;gap:18px">
+          <div><p class="mono" style="margin:0;color:var(--ruby-text)">COLLABORATION</p><p class="body" style="margin-top:6px">Combine different knowledge, skills and perspectives for results better than working alone.</p></div>
+          <div><p class="mono" style="margin:0;color:var(--ruby-text)">OWNERSHIP</p><p class="body" style="margin-top:6px">Care about and take responsibility for what we build, and keep making it better.</p></div>
+          <div><p class="mono" style="margin:0;color:var(--ruby-text)">CONTINUOUS GROWTH</p><p class="body" style="margin-top:6px">Learn from experience, dare to experiment, and treat mistakes as part of growing.</p></div>
+        </div>
       </div>
-      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding-top:16px">
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding-top:8px">
         <a href="contact.html" class="btn btn-primary">Get in touch</a>
-        <a href="contact.html" class="btn btn-ghost">Join the team · [Careers link]</a>
+        <a href="about.html" class="btn btn-ghost">Our values</a>
       </div>
     </div>
   </section>

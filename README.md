@@ -35,6 +35,6 @@ All finance figures are sample data and are labeled as such in the UI.
 
 ## Language (TH / EN) and theme (light / dark)
 - The switch buttons are in the top nav, the portal sidebar and the corner of the login page. The choice is remembered in the browser.
-- The first visit follows the visitor's system settings: Thai for a Thai browser, and dark mode if the device uses it.
+- First visit opens in Thai; theme follows the device (dark mode if the device uses it). A visitor’s own choice is remembered.
 - Thai text lives in `assets/js/i18n-th.js` as `"English text": "ข้อความไทย"`. When you change English copy in the HTML, update the matching key, or that text stays English in Thai mode.
 - Theme colors are CSS variables in `assets/css/rubytious.css`, in `:root` for light and `html[data-theme="dark"]` for dark.
