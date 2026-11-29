@@ -910,3 +910,10 @@ Object.assign(window.RUBY_TH, {
   "Choose a team member": "เลือกสมาชิกทีม"
 });
 window.RUBY_TH_PATTERNS.push([/^(.+), (Chief .+ Officer|Operations Team)$/, function (m, n, t) { return n + ', ' + (window.RUBY_TH[t] || t); }]);
+
+/* Product banners (image descriptions for screen readers) */
+Object.assign(window.RUBY_TH, {
+  "ConWork — all-in-one work management platform, shown on desktop, tablet and phone": "ConWork — แพลตฟอร์มบริหารจัดการงานแบบครบวงจร แสดงบนคอมพิวเตอร์ แท็บเล็ต และมือถือ",
+  "Mee-Mens — period-tracking and pain-management app, shown on three phones": "Mee-Mens — แอปพลิเคชันวิเคราะห์แนวโน้มรอบเดือนและจัดการอาการปวดประจำเดือน แสดงบนมือถือสามเครื่อง",
+  "Remind Tutor — personalised learning and tutoring platform, shown on a desktop screen": "Remind Tutor — แพลตฟอร์มการเรียนรู้และติวเตอร์เฉพาะบุคคล แสดงบนหน้าจอคอมพิวเตอร์"
+});
