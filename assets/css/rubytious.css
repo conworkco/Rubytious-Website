@@ -90,7 +90,7 @@
 .navlink.is-active::after{transform:scaleX(1)}
 .nav-desktop{display:flex}
 .nav-mobile-btn{display:none}
-@media (max-width:960px){.nav-desktop{display:none}.nav-mobile-btn{display:inline-flex}}
+@media (max-width:1199px){.nav-desktop{display:none}.nav-mobile-btn{display:inline-flex}}
 
 /* form */
 .field{display:flex;flex-direction:column;gap:8px}
@@ -192,14 +192,14 @@ body.r-page{min-height:100vh}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 .mobile-menu{padding-bottom:24px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line)}
 .mobile-menu .navlink{font-size:22px;padding:14px 2px}
-@media (min-width:961px){.mobile-menu{display:none!important}}
+@media (min-width:1200px){.mobile-menu{display:none!important}}
 .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
 
 /* footer */
 .site-footer{background:var(--surface-dark);color:#F9F4E8;position:relative;overflow:hidden}
 .site-footer a{color:#F9F4E8;text-decoration:none}
 .site-footer a:hover{color:#F3A7A1}
-.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:48px}
+.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:48px}
 .soc-ic{width:44px;height:44px;border-radius:50%;border:1px solid rgba(249,244,232,.25);display:inline-flex;align-items:center;justify-content:center;color:#F9F4E8}
 .soc-ic:hover{background:rgba(249,244,232,.08)}
 
@@ -401,7 +401,7 @@ body.portal{min-height:100vh}
 
 /* nav toggle visibility (must come after .icon-btn) */
 .icon-btn.nav-mobile-btn{display:none}
-@media (max-width:960px){.icon-btn.nav-mobile-btn{display:inline-flex}}
+@media (max-width:1199px){.icon-btn.nav-mobile-btn{display:inline-flex}}
 
 /* =========================================================
    Language + theme switcher
@@ -476,7 +476,7 @@ html[data-theme="dark"] .paper{color-scheme:light}
 html[lang="th"]:not(.i18n-ready) body{visibility:hidden}
 
 /* ---------- Real-content components ---------- */
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;counter-reset:step}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:16px;counter-reset:step}
 .step-card{padding:24px;border-radius:22px;background:var(--paper);border:1px solid var(--line);display:flex;flex-direction:column;gap:14px;min-height:200px;position:relative;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
 .step-card:hover{transform:translateY(-4px);box-shadow:var(--sh-2)}
 .step-card .n{font-family:var(--f-head);font-weight:800;font-size:34px;color:var(--ruby-text);letter-spacing:-.02em}
@@ -493,7 +493,7 @@ html[lang="th"]:not(.i18n-ready) body{visibility:hidden}
 .status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.status::before{animation:none}}
-.name-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.name-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:16px}
 .name-card{padding:22px;border-radius:22px;background:var(--paper);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
 .name-card:hover{transform:translateY(-4px);box-shadow:var(--sh-2)}
 .role-tag{font-family:var(--f-head);font-weight:800;font-size:13px;letter-spacing:.1em;color:var(--ruby-text)}
@@ -503,7 +503,7 @@ html[lang="th"]:not(.i18n-ready) body{visibility:hidden}
 @media (max-width:960px){.prod-grid{grid-template-columns:minmax(0,1fr)}.support-strip{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- Team profile cards (Home + Our Team) ---------- */
-.lead-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.lead-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:20px}
 .lead-card{position:relative;border-radius:28px;overflow:hidden;background:var(--paper);border:1px solid var(--line);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
 .lead-card:hover{transform:translateY(-6px);box-shadow:var(--sh-2)}
 .lead-top{aspect-ratio:4/3;display:flex;align-items:flex-end;justify-content:space-between;padding:22px;position:relative;overflow:hidden;background:radial-gradient(100% 120% at 90% 0%,#D5373F,#B9232B 45%,#6D1720);color:#FFFCF5}
@@ -637,3 +637,44 @@ html[data-theme="dark"] .pillar-card:hover{background:#2E2627}
 .values-grid>*:nth-child(4),.values-grid>*:nth-child(5){grid-column:span 3}
 @media (max-width:960px){.values-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.values-grid>*,.values-grid>*:nth-child(4),.values-grid>*:nth-child(5){grid-column:span 1}.values-grid>*:nth-child(5){grid-column:span 2}}
 @media (max-width:560px){.values-grid{grid-template-columns:minmax(0,1fr)}.values-grid>*,.values-grid>*:nth-child(5){grid-column:span 1}}
+
+/* =========================================================
+   Tablet & phone polish (iPad / iPhone)
+   ========================================================= */
+/* mobile menu: comfortable on tablets too */
+.mobile-menu .btn{width:100%}
+@media (min-width:600px) and (max-width:1199px){.mobile-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.mobile-menu .btn{grid-column:1/-1}}
+
+/* iPad portrait & small laptops */
+@media (max-width:1024px){
+  .stage{max-width:420px}
+  .prod-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .prod-grid>*:nth-child(3){grid-column:1/-1}
+  .prod-grid>*:nth-child(3) .prod-banner{aspect-ratio:21/9}
+}
+@media (max-width:860px){
+  .split .logo-blend{display:none}
+  .ts-figure{height:400px}
+}
+/* phones */
+@media (max-width:600px){
+  .section{padding-block:56px}
+  .prod-grid{grid-template-columns:minmax(0,1fr)}
+  .prod-grid>*:nth-child(3) .prod-banner{aspect-ratio:16/9}
+  .stage{max-width:300px;margin-top:8px}
+  .hero-grid .btn{flex:1 1 auto}
+  #contact svg.float-b{width:72px!important;right:6%!important;top:auto!important;bottom:18px}
+  #contact .orb-ivory{width:70px!important;height:70px!important}
+  .ts-figure{height:340px}
+  .ts-text{padding:0 48px}
+  .ts-arrow{width:44px;height:44px;bottom:170px}
+  .svc-card,.card{border-radius:24px}
+  .why-row{padding:24px 0}
+  .q-strip>a{padding:16px}
+  .leader,.lead-card{border-radius:22px}
+  .tl{gap:20px}
+  .display{font-size:clamp(38px,11vw,56px)}
+}
+/* finance chart tooltip: keep the first/last month on screen */
+.bars .m:first-child .tip{left:0;transform:none}
+.bars .m:last-child .tip{left:auto;right:0;transform:none}
