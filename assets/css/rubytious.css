@@ -602,3 +602,38 @@ html:not([lang="th"]) .l-th{display:none}
 /* Thai text in small "label" styles: use the site font, not the monospace code font, and no wide tracking */
 html[lang="th"] .mono,html[lang="th"] .ph-tag,html[lang="th"] .ts-grp-label{font-family:var(--f-head);letter-spacing:.01em;font-weight:600}
 html[lang="th"] .mono.micro{font-size:13px}
+
+/* ---------- Services ---------- */
+.svc-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(24px,4vw,48px);border-radius:32px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--sh-1)}
+.svc-text{display:flex;flex-direction:column;gap:14px}
+.svc-visual{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;box-shadow:0 24px 44px -24px rgba(109,23,32,.45);border:1px solid var(--line)}
+.svc-visual img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
+.svc-card:hover .svc-visual img{transform:scale(1.04)}
+@media (max-width:860px){.svc-card{grid-template-columns:minmax(0,1fr)}}
+.svc-card .h2{font-size:clamp(26px,2.8vw,40px)}
+.nw{white-space:nowrap}
+
+/* ---------- 3D icon tiles (core values) ---------- */
+.icon3d{position:relative;width:76px;height:76px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:#FFFCF5;
+  background:radial-gradient(120% 120% at 28% 18%,#F07A80 0%,#D5373F 32%,#B9232B 58%,#6D1720 100%);
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.55),inset 0 -8px 14px rgba(60,6,12,.45),0 4px 0 #5A0F17,0 18px 28px -12px rgba(109,23,32,.6);
+  transform:perspective(320px) rotateX(10deg) rotateY(-12deg);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+.icon3d::before{content:"";position:absolute;left:10%;right:10%;top:6%;height:42%;border-radius:18px 18px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0));pointer-events:none}
+.icon3d svg{position:relative;width:36px;height:36px;filter:drop-shadow(0 2px 1px rgba(60,6,12,.55))}
+.value-card:hover .icon3d{transform:perspective(320px) rotateX(0) rotateY(0) translateY(-4px);box-shadow:inset 0 2px 1px rgba(255,255,255,.55),inset 0 -8px 14px rgba(60,6,12,.45),0 6px 0 #5A0F17,0 26px 34px -12px rgba(109,23,32,.6)}
+@media (prefers-reduced-motion:reduce){.icon3d,.value-card:hover .icon3d{transform:none}}
+
+/* ---------- Philosophy cards ---------- */
+.pillar-card{background:var(--paper);border:1px solid var(--line);box-shadow:var(--sh-1);min-height:240px}
+.pillar-top{display:flex;justify-content:space-between;align-items:center}
+.pillar-no{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:32px;padding:0 12px;border-radius:999px;background:var(--rose);color:var(--ruby-deep-text);font-family:var(--f-head);font-weight:800;font-size:14px}
+.pillar-ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--ruby-text);background:var(--beige-2);border:1px solid var(--line);transition:background .4s,color .4s}
+.pillar-card:hover{border-color:transparent}
+.pillar-card:hover .pillar-no{background:rgba(249,244,232,.14);color:#F7DCD6}
+.pillar-card:hover .pillar-ic{background:var(--ruby);color:#fff;border-color:transparent}
+html[data-theme="dark"] .pillar-card:hover{background:#2E2627}
+.values-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.values-grid>*{grid-column:span 2}
+.values-grid>*:nth-child(4),.values-grid>*:nth-child(5){grid-column:span 3}
+@media (max-width:960px){.values-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.values-grid>*,.values-grid>*:nth-child(4),.values-grid>*:nth-child(5){grid-column:span 1}.values-grid>*:nth-child(5){grid-column:span 2}}
+@media (max-width:560px){.values-grid{grid-template-columns:minmax(0,1fr)}.values-grid>*,.values-grid>*:nth-child(5){grid-column:span 1}}

@@ -894,7 +894,7 @@ Object.assign(window.RUBY_TH_HTML, {
   "hero": "<span style=\"display:block;font-size:.64em;line-height:1.3\"><span style=\"white-space:nowrap\">เปลี่ยนความคิด</span><br><span style=\"white-space:nowrap\">ให้เป็นผลิตภัณฑ์</span><br><span style=\"white-space:nowrap\">เปลี่ยน<span class=\"serif ruby\">ความทะเยอทะยาน</span></span><br><span style=\"white-space:nowrap\">ให้เป็นความจริง</span></span>",
   "home-intro": "Rubytious คือสตาร์ทอัพด้านเทคโนโลยีที่เกิดจากการรวมตัวของ<span class=\"serif ruby\">นักศึกษาระดับปริญญาตรี</span>ที่มีความคิด ความฝัน และความมุ่งมั่นในการสร้างเส้นทางของตนเอง",
   "about-hero": "คนรุ่นใหม่ <span class=\"serif ruby\">สร้างผลิตภัณฑ์</span>ได้จริง",
-  "philosophy": "เปลี่ยนความคิดให้เป็นผลิตภัณฑ์ <span class=\"serif ruby\">เปลี่ยนความทะเยอทะยาน</span>ให้เป็นความจริง",
+  "philosophy": "<span style=\"display:block;font-size:.72em;line-height:1.3\"><span class=\"nw\">เปลี่ยนความคิด</span><span class=\"nw\">ให้เป็นผลิตภัณฑ์</span><br><span class=\"serif ruby nw\">เปลี่ยนความทะเยอทะยาน</span><span class=\"nw\">ให้เป็นความจริง</span></span>",
   "work-title": "จากความคิด <span class=\"serif ruby\">สู่</span>ผลิตภัณฑ์"
 });
 
@@ -923,4 +923,30 @@ Object.assign(window.RUBY_TH, {
   "Organise your work. Meet every deadline.": "จัดงานเป็นระบบ จบทุก Deadline",
   "“Organise your work. Meet every deadline.”": "“จัดงานเป็นระบบ จบทุก Deadline”",
   "ConWork by Rubytious: an all-in-one work management platform. Organise your work. Meet every deadline.": "ConWork โดย Rubytious: แพลตฟอร์มบริหารจัดการงานแบบครบวงจร — จัดงานเป็นระบบ จบทุก Deadline"
+});
+
+/* Services */
+Object.assign(window.RUBY_TH, {
+  "Our services": "บริการของเรา",
+  "Beyond our products,": "นอกจากผลิตภัณฑ์",
+  "we also offer": "เรายังมีบริการ",
+  "Service": "บริการ",
+  "Services": "บริการ",
+  "Product photography & review videos": "รับถ่ายภาพ / ทำคลิปรีวิวสินค้า",
+  "We shoot product photos and make product review videos.": "บริการถ่ายภาพสินค้าและทำคลิปรีวิวสินค้า",
+  "Product photos": "ถ่ายภาพสินค้า",
+  "Review videos": "คลิปรีวิวสินค้า",
+  "Photo": "ภาพถ่าย",
+  "Video": "วิดีโอ",
+  "Ask about this service": "สอบถามบริการนี้",
+  "Product photography / review video": "ถ่ายภาพ / ทำคลิปรีวิวสินค้า"
+});
+Object.assign(window.RUBY_TH, {
+  "Rubytious rabbit mascots in a photo and video studio, holding cameras, a clapperboard and a megaphone": "มาสคอตกระต่าย Rubytious ในสตูดิโอถ่ายภาพและวิดีโอ ถือกล้อง สเลท และโทรโข่ง"
+});
+Object.assign(window.RUBY_TH_HTML, {
+  "svc-title": "<span class=\"nw\">รับถ่ายภาพ /</span> <span class=\"nw\">ทำคลิปรีวิวสินค้า</span>"
+});
+Object.assign(window.RUBY_TH_HTML, {
+  "val-ownership": "<span class=\"nw\">ความเป็นเจ้าของ</span><span class=\"nw\">และความรับผิดชอบ</span>"
 });
