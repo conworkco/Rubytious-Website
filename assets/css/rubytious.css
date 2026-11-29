@@ -678,3 +678,22 @@ html[data-theme="dark"] .pillar-card:hover{background:#2E2627}
 /* finance chart tooltip: keep the first/last month on screen */
 .bars .m:first-child .tip{left:0;transform:none}
 .bars .m:last-child .tip{left:auto;right:0;transform:none}
+
+/* Page heroes on phones: decorations must never sit on the heading.
+   Keep one small shape (marked .keep-m) in the top-right corner, hide the rest. */
+@media (max-width:600px){
+  .page-hero>.obj:not(.keep-m){display:none!important}
+  .page-hero>.keep-m{width:52px!important;height:52px!important;top:22px!important;right:16px!important;left:auto!important;bottom:auto!important;transform:none!important;animation:none!important}
+  .page-hero>svg.keep-m{height:auto!important}
+  .page-hero>.keep-m.ear{width:20px!important;height:54px!important;transform:rotate(-14deg)!important;top:18px!important}
+  .page-hero>.wrap{padding-top:96px!important}
+}
+
+/* Page heroes on tablets: shapes stay on the right, text keeps to the left */
+@media (min-width:601px) and (max-width:1199px){
+  .page-hero>.obj{scale:.7;transform-origin:top right}
+  .page-hero>.wrap>.eyebrow,.page-hero>.wrap>h1,.page-hero>.wrap>.lead,.page-hero>.wrap>div{max-width:58%!important}
+}
+@media (min-width:1200px){
+  .page-hero>.wrap>.eyebrow,.page-hero>.wrap>h1,.page-hero>.wrap>.lead,.page-hero>.wrap>div{max-width:60%!important}
+}

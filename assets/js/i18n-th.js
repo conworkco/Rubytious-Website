@@ -950,3 +950,4 @@ Object.assign(window.RUBY_TH_HTML, {
 Object.assign(window.RUBY_TH_HTML, {
   "val-ownership": "<span class=\"nw\">ความเป็นเจ้าของ</span><span class=\"nw\">และความรับผิดชอบ</span>"
 });
+Object.assign(window.RUBY_TH, { "Culture": "วัฒนธรรม" });
