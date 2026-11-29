@@ -697,3 +697,7 @@ html[data-theme="dark"] .pillar-card:hover{background:#2E2627}
 @media (min-width:1200px){
   .page-hero>.wrap>.eyebrow,.page-hero>.wrap>h1,.page-hero>.wrap>.lead,.page-hero>.wrap>div{max-width:60%!important}
 }
+
+/* home intro: big logo mark fills the left column */
+.intro-mark-col{display:flex;flex-direction:column;gap:20px;align-self:stretch;min-height:0}
+.intro-mark{flex:1 1 auto;min-height:clamp(300px,34vw,520px);width:100%;height:auto;object-fit:contain;object-position:center center}
