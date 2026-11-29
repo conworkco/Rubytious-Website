@@ -917,3 +917,10 @@ Object.assign(window.RUBY_TH, {
   "Mee-Mens — period-tracking and pain-management app, shown on three phones": "Mee-Mens — แอปพลิเคชันวิเคราะห์แนวโน้มรอบเดือนและจัดการอาการปวดประจำเดือน แสดงบนมือถือสามเครื่อง",
   "Remind Tutor — personalised learning and tutoring platform, shown on a desktop screen": "Remind Tutor — แพลตฟอร์มการเรียนรู้และติวเตอร์เฉพาะบุคคล แสดงบนหน้าจอคอมพิวเตอร์"
 });
+
+/* ConWork slogan */
+Object.assign(window.RUBY_TH, {
+  "Organise your work. Meet every deadline.": "จัดงานเป็นระบบ จบทุก Deadline",
+  "“Organise your work. Meet every deadline.”": "“จัดงานเป็นระบบ จบทุก Deadline”",
+  "ConWork by Rubytious: an all-in-one work management platform. Organise your work. Meet every deadline.": "ConWork โดย Rubytious: แพลตฟอร์มบริหารจัดการงานแบบครบวงจร — จัดงานเป็นระบบ จบทุก Deadline"
+});
