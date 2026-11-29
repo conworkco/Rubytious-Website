@@ -50,7 +50,7 @@
     el.innerHTML =
       '<nav aria-label="Main" class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:24px;height:80px">' +
         '<a href="index.html" aria-label="Rubytious — home" style="display:flex;align-items:center;flex:none">' +
-          '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261129b" alt="Rubytious" width="83" height="62" style="height:62px;width:auto">' +
+          '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261129e" alt="Rubytious" width="83" height="62" style="height:62px;width:auto">' +
         '</a>' +
         '<div class="nav-desktop" style="align-items:center;gap:34px;margin-left:auto">' + navLinks(active) +
           '<span aria-hidden="true" style="width:1px;height:22px;background:var(--line-2)"></span>' +
@@ -91,7 +91,7 @@
         '<div class="foot-grid">' +
           '<div style="display:flex;flex-direction:column;gap:20px;max-width:340px">' +
             '<a href="index.html" aria-label="Rubytious — home" style="display:inline-flex;width:fit-content;background:#FDF7E8;border-radius:20px;padding:10px 16px">' +
-              '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261129b" alt="Rubytious" style="height:76px;width:auto"></a>' +
+              '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261129e" alt="Rubytious" style="height:76px;width:auto"></a>' +
             '<p style="margin:0;color:rgba(249,244,232,.72);font-size:15px">' + SITE.description + '</p>' +
             '<p style="margin:0;color:#F3A7A1;font-family:var(--f-head);font-weight:700;font-size:14px">' + SITE.tagline + '</p>' +
           '</div>' +
@@ -239,6 +239,73 @@
     Object.keys(links).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
   }
 
+  /* ---- Our Team: member showcase (arrows, thumbnails, keyboard, swipe) ---- */
+  function initTeamShowcase() {
+    var root = document.querySelector('.ts');
+    if (!root) return;
+    var thumbs = Array.prototype.slice.call(root.querySelectorAll('.ts-thumb'));
+    var strip = root.querySelector('.ts-thumbs');
+    var img = root.querySelector('.ts-img');
+    var el = {
+      group: root.querySelector('.ts-group'), name: root.querySelector('.ts-name'),
+      role: root.querySelector('.ts-role'), abbr: root.querySelector('.ts-abbr'), nick: root.querySelector('.ts-nick')
+    };
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var tr = function (s) { return window.RubyPrefs ? RubyPrefs.t(s) : s; };
+    var cur = Math.max(0, thumbs.findIndex(function (b) { return b.getAttribute('aria-current') === 'true'; }));
+
+    // preload the big portraits so switching is instant
+    thumbs.forEach(function (b) { var p = new Image(); p.src = b.getAttribute('data-img'); });
+
+    function show(i, dir) {
+      i = (i + thumbs.length) % thumbs.length;
+      if (i === cur && dir !== 0) return;
+      var b = thumbs[i];
+      thumbs.forEach(function (t, k) { t.setAttribute('aria-current', String(k === i)); });
+      var esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      // keep first name and surname each unbroken (Thai has no spaces inside a name)
+      var nw = function (n) { return esc(n).split(' ').map(function (w) { return '<span class="nw">' + w + '</span>'; }).join(' '); };
+      var bil = function (th, en) { return '<span class="l-th" lang="th">' + th + '</span><span class="l-en" lang="en">' + en + '</span>'; };
+      el.group.textContent = b.getAttribute('data-group');
+      el.name.innerHTML = bil(nw(b.getAttribute('data-name-th')), nw(b.getAttribute('data-name-en')));
+      el.nick.innerHTML = bil('(' + esc(b.getAttribute('data-nick-th')) + ')', '(' + esc(b.getAttribute('data-nick-en')) + ')');
+      el.role.textContent = b.getAttribute('data-title');
+      el.abbr.textContent = b.getAttribute('data-abbr');
+      img.src = b.getAttribute('data-img');
+      img.alt = b.getAttribute('data-name-en') + ' (' + b.getAttribute('data-name-th') + '), ' + tr(b.getAttribute('data-title'));
+      root.style.setProperty('--ts-dx', (dir < 0 ? -40 : 40) + 'px');
+      root.classList.remove('anim'); void root.offsetWidth; root.classList.add('anim');
+      // keep the active thumbnail visible in the strip (horizontal scroll only)
+      var left = b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2;
+      strip.scrollTo({ left: left, behavior: reduce ? 'auto' : 'smooth' });
+      cur = i;
+    }
+
+    thumbs.forEach(function (b, k) { b.addEventListener('click', function () { show(k, k < cur ? -1 : 1); }); });
+    root.querySelector('.ts-prev').addEventListener('click', function () { show(cur - 1, -1); });
+    root.querySelector('.ts-next').addEventListener('click', function () { show(cur + 1, 1); });
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1, -1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1, 1); }
+    });
+    // swipe on touch screens
+    var x0 = null, stage = root.querySelector('.ts-stage');
+    stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    });
+    // #ops in the URL opens the first Operations Team member
+    function fromHash() {
+      if (location.hash !== '#ops') return;
+      var firstOps = thumbs.findIndex(function (b) { return b.getAttribute('data-group') === 'Operations Team'; });
+      if (firstOps > -1) show(firstOps, 0);
+    }
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+  }
+
   /* ---- Scroll reveal fallback for browsers without scroll-driven animations ---- */
   function initReveal() {
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -259,6 +326,7 @@
     initWorkFilter();
     initContactForm();
     initToc();
+    initTeamShowcase();
     initReveal();
   });
 })();

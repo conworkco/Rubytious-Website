@@ -899,3 +899,14 @@ Object.assign(window.RUBY_TH_HTML, {
 });
 
 window.RUBY_TH_PATTERNS.unshift([/^(\d+) products?$/, 'ผลิตภัณฑ์ $1 รายการ']);
+
+/* Team showcase */
+Object.assign(window.RUBY_TH, {
+  "Core Team": "ทีมงานหลัก",
+  "Operations": "หลังบ้าน",
+  "Our team members": "สมาชิกทีมของเรา",
+  "Previous member": "สมาชิกก่อนหน้า",
+  "Next member": "สมาชิกถัดไป",
+  "Choose a team member": "เลือกสมาชิกทีม"
+});
+window.RUBY_TH_PATTERNS.push([/^(.+), (Chief .+ Officer|Operations Team)$/, function (m, n, t) { return n + ', ' + (window.RUBY_TH[t] || t); }]);
