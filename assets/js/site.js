@@ -53,16 +53,12 @@
           '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261129s" alt="Rubytious" width="83" height="62" style="height:62px;width:auto">' +
         '</a>' +
         '<div class="nav-desktop" style="align-items:center;gap:34px;margin-left:auto">' + navLinks(active) +
-          '<span aria-hidden="true" style="width:1px;height:22px;background:var(--line-2)"></span>' +
-          '<a href="portal/login.html" class="btn btn-dark btn-sm">' + ICON.lock + ' Team Login</a>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px">' + (window.RubyPrefs ? RubyPrefs.controlsHTML() : '') +
         '<button class="icon-btn nav-mobile-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" style="border-radius:999px">' + ICON.menu + '</button>' +
       '</div>' +
       '</nav>' +
-      '<div id="mobile-menu" class="wrap mobile-menu" hidden>' + navLinks(active) +
-        '<a href="portal/login.html" class="btn btn-dark" style="margin-top:12px">Team Login</a>' +
-      '</div>';
+      '<div id="mobile-menu" class="wrap mobile-menu" hidden>' + navLinks(active) + '</div>';
 
     var btn = el.querySelector('.nav-mobile-btn');
     var menu = el.querySelector('#mobile-menu');
