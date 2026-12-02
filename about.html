@@ -6,14 +6,14 @@
 <title>About Us — Rubytious</title>
 <meta name="description" content="About Rubytious: a product-driven technology startup founded by undergraduate students — our story, vision, mission and core values.">
 <meta name="theme-color" content="#B9232B">
-<script src="assets/js/i18n-th.js?v=20261130c"></script>
-<script src="assets/js/i18n.js?v=20261130c"></script>
-<link rel="icon" href="assets/img/rubytious-mark.png?v=20261130c">
+<script src="assets/js/i18n-th.js?v=20261202d"></script>
+<script src="assets/js/i18n.js?v=20261202d"></script>
+<link rel="icon" href="assets/img/rubytious-mark.png?v=20261202d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/rubytious.css?v=20261130c">
-<script src="assets/js/site.js?v=20261130c" defer></script>
+<link rel="stylesheet" href="assets/css/rubytious.css?v=20261202d">
+<script src="assets/js/site.js?v=20261202d" defer></script>
 </head>
 <body class="r-page">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -21,13 +21,36 @@
 
 <main id="main">
   <section class="page-hero" aria-labelledby="about-title" style="position:relative;overflow:hidden">
-    <div aria-hidden="true" class="keep-m obj orb float-a" style="width:180px;height:180px;right:8%;top:80px"></div>
-    <div aria-hidden="true" class="obj ear float-b" style="--rot:-20deg;width:70px;height:200px;right:22%;top:40px;transform:rotate(-20deg)"></div>
-    <div aria-hidden="true" class="obj glass" style="width:260px;height:160px;right:4%;top:230px;border-radius:28px"></div>
     <div class="wrap" style="position:relative;padding-top:clamp(64px,9vw,128px);padding-bottom:clamp(56px,7vw,96px);display:flex;flex-direction:column;gap:28px">
       <p class="eyebrow enter">About us</p>
       <h1 id="about-title" class="display enter-2" style="max-width:900px" data-i18n="about-hero">Young minds. <span class="serif ruby">Real</span> products.</h1>
       <p class="lead enter-3">We believe young people don’t only have the potential to learn — they can create products and turn ideas into reality.</p>
+      <figure class="build enter-4" aria-label="From an idea, to a prototype, to a real product">
+        <svg class="build-path" viewBox="0 0 440 380" aria-hidden="true"><path class="bp-base" d="M95 300 C 150 300, 160 230, 205 205 S 290 150, 310 120"/><path class="bp-run" pathLength="1" d="M95 300 C 150 300, 160 230, 205 205 S 290 150, 310 120"/></svg>
+        <span class="build-dot" aria-hidden="true"></span>
+        <svg class="build-spark s1" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 0C108 62 138 92 200 100C138 108 108 138 100 200C92 138 62 108 0 100C62 92 92 62 100 0Z"/></svg>
+        <svg class="build-spark s2" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 0C108 62 138 92 200 100C138 108 108 138 100 200C92 138 62 108 0 100C62 92 92 62 100 0Z"/></svg>
+        <div class="bstep b1" style="--rot:-5deg">
+          <span class="bnum">01</span>
+          <span class="bicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>
+          <strong>Idea</strong>
+          <span class="scribble"><i></i><i></i></span>
+        </div>
+        <div class="bstep b2" style="--rot:3deg">
+          <span class="bnum">02</span>
+          <strong>Prototype</strong>
+          <span class="wire"><i class="w-bar"></i><i class="w-a"></i><i class="w-b"></i><i class="w-c"></i><svg class="cursor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l7 18 2.6-7.4L21 11z" fill="currentColor" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="bstep b3" style="--rot:-2deg">
+          <span class="app-bar"><i></i><i></i><i></i></span>
+          <span class="app-hero"><i class="shine"></i></span>
+          <span class="app-lines"><i></i><i></i></span>
+          <span class="app-btn"></span>
+          <span class="bnum">03</span>
+          <strong>Real product</strong>
+          <span class="shipped"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Ready to use</span>
+        </div>
+      </figure>
     </div>
   </section>
 
@@ -44,7 +67,7 @@
       <div class="card reveal" style="padding:clamp(24px,3vw,40px);border-radius:28px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px">
           <h3 class="h3">Team profile</h3>
-          <img class="logo-blend" src="assets/img/rubytious-mark.png?v=20261130c" alt="" style="width:56px">
+          <img class="logo-blend" src="assets/img/rubytious-mark.png?v=20261202d" alt="" style="width:56px">
         </div>
         <dl class="profile" style="margin:0">
           <div><dt>Team name</dt><dd>Rubytious<span class="dd-note">(Currently securing funding to establish the company)</span></dd></div>

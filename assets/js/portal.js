@@ -117,7 +117,7 @@
     var html =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 12px">' +
         '<a href="dashboard.html" aria-label="Rubytious Team Portal — dashboard" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">' +
-          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261129s" alt="" width="40" height="40">' +
+          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261202d" alt="" width="40" height="40">' +
           '<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:var(--f-head);font-weight:800;font-size:15px">Rubytious</span><span style="font-size:12px;color:var(--ink-2);font-weight:550">Team Portal</span></span>' +
         '</a>' +
         '<button type="button" class="icon-btn side-toggle" aria-label="Toggle menu" aria-expanded="true" style="width:40px;height:40px">' + I.menu + '</button>' +
@@ -129,8 +129,8 @@
         '<p class="side-group">My professional profile</p>' +
         link('personal', 'resume.html#personal', 'user', 'Personal Information') +
         link('resume', 'resume.html', 'doc', 'CV / Resume Builder') +
-        link('portfolio', 'resume.html#visibility', 'case', 'My Portfolio') +
-        link('certs', 'resume.html#sections', 'award', 'Certificates &amp; Achievements') +
+        link('portfolio', 'portfolio.html', 'case', 'My Portfolio') +
+        link('certs', 'resume.html#ed-certs', 'award', 'Certificates &amp; Achievements') +
         (role() === 'admin' ?
           '<p class="side-group">Administration</p>' +
           link('team', 'admin.html#members', 'team', 'Team Management') +
@@ -523,42 +523,209 @@
   }
 
   /* ================================================================== RESUME */
-  var LABELS = { summary: 'Summary', exp: 'Work experience', edu: 'Education', skills: 'Skills & expertise', projects: 'Projects & portfolio', certs: 'Certificates & achievements', act: 'Activities & responsibilities' };
+  // Section headings printed on the CV, per CV language (independent of the portal UI language).
+  var CV_H = {
+    en: { summary: 'Professional Summary', exp: 'Work Experience', edu: 'Education', skills: 'Skills', projects: 'Projects', certs: 'Certifications & Awards', langs: 'Languages', act: 'Activities & Leadership', contact: 'Contact', present: 'Present' },
+    th: { summary: 'ข้อมูลโดยสรุป', exp: 'ประสบการณ์การทำงาน', edu: 'ประวัติการศึกษา', skills: 'ทักษะ', projects: 'โครงการและผลงาน', certs: 'ใบรับรองและรางวัล', langs: 'ภาษา', act: 'กิจกรรมและความเป็นผู้นำ', contact: 'ติดต่อ', present: 'ปัจจุบัน' }
+  };
+  // Editor labels (portal UI language — translated by i18n.js)
+  var LABELS = { summary: 'Professional summary', exp: 'Work experience', edu: 'Education', skills: 'Skills', projects: 'Projects & portfolio', certs: 'Certifications & awards', langs: 'Languages', act: 'Activities & leadership' };
+  var LEVELS = ['Native', 'Fluent (C2)', 'Advanced (C1)', 'Upper-intermediate (B2)', 'Intermediate (B1)', 'Elementary (A2)', 'Beginner (A1)'];
+  var LEVELS_TH = ['ภาษาแม่', 'คล่องแคล่ว (C2)', 'ดีมาก (C1)', 'ดี (B2)', 'ปานกลาง (B1)', 'พื้นฐาน (A2)', 'เริ่มต้น (A1)'];
+  // field: [key, label, type, placeholder, full-width]
+  var SCHEMA = {
+    exp: { add: 'Add position', title: ['title', 'org'], fields: [
+      ['title', 'Job title', 'text', 'e.g. Marketing Executive'], ['org', 'Company / organisation', 'text', 'e.g. Rubytious Co., Ltd.'],
+      ['location', 'City, country', 'text', 'e.g. Bangkok, Thailand'], ['type', 'Employment type', 'text', 'e.g. Full-time, Internship'],
+      ['start', 'Start date', 'month'], ['end', 'End date', 'month'], ['current', 'I currently work here', 'check'],
+      ['bullets', 'Responsibilities and achievements (one per line)', 'area', 'Start with an action verb and add numbers where you can, e.g. “Grew Instagram followers by 40% in 6 months”', 1]] },
+    edu: { add: 'Add education', title: ['degree', 'school'], fields: [
+      ['degree', 'Degree and major', 'text', 'e.g. Bachelor of Science in Computer Science'], ['school', 'University / school', 'text', 'e.g. Naresuan University'],
+      ['location', 'City, country', 'text', 'e.g. Phitsanulok, Thailand'], ['gpa', 'GPA / honours (optional)', 'text', 'e.g. GPA 3.65 / 4.00'],
+      ['start', 'Start date', 'month'], ['end', 'Graduation date (or expected)', 'month'], ['current', 'Currently studying', 'check'],
+      ['bullets', 'Details (one per line, optional)', 'area', 'Relevant coursework, thesis, exchange programme…', 1]] },
+    skills: { add: 'Add skill group', title: ['group'], fields: [
+      ['group', 'Category', 'text', 'e.g. Technical, Design, Tools'], ['items', 'Skills (separate with commas)', 'text', 'e.g. Figma, Adobe Illustrator, HTML/CSS']] },
+    projects: { add: 'Add project', title: ['name', 'role'], fields: [
+      ['name', 'Project name', 'text', 'e.g. ConWork'], ['role', 'Your role', 'text', 'e.g. UX/UI Designer'],
+      ['link', 'Link (optional)', 'text', 'e.g. github.com/you/project'], ['start', 'Start date', 'month'], ['end', 'End date', 'month'], ['current', 'Ongoing', 'check'],
+      ['bullets', 'What you did and the result (one per line)', 'area', 'Tools used, your contribution and the outcome', 1]] },
+    certs: { add: 'Add certificate or award', title: ['name', 'issuer'], fields: [
+      ['name', 'Certificate / award name', 'text', 'e.g. Google Data Analytics Certificate'], ['issuer', 'Issued by', 'text', 'e.g. Google / Coursera'],
+      ['date', 'Date', 'month'], ['cred', 'Credential ID or URL (optional)', 'text', '']] },
+    langs: { add: 'Add language', title: ['name', 'level'], fields: [
+      ['name', 'Language', 'text', 'e.g. English'], ['level', 'Level (CEFR)', 'level']] },
+    act: { add: 'Add activity', title: ['title', 'org'], fields: [
+      ['title', 'Role / activity', 'text', 'e.g. President'], ['org', 'Organisation / club', 'text', 'e.g. Student Union'],
+      ['start', 'Start date', 'month'], ['end', 'End date', 'month'], ['current', 'Ongoing', 'check'],
+      ['bullets', 'Details (one per line)', 'area', '', 1]] }
+  };
+  var ENTRY_KEYS = ['exp', 'edu', 'skills', 'projects', 'certs', 'langs', 'act'];
+  var FONTS = {
+    garamond: "'EB Garamond', Garamond, Sarabun, serif",
+    times: "Tinos, 'Times New Roman', Times, Sarabun, serif",
+    arial: "Arimo, Arial, Helvetica, Sarabun, sans-serif",
+    calibri: "Carlito, Calibri, Sarabun, sans-serif"
+  };
+  var PAPER = { a4: { w: 793.7, h: 1122.5, margin: '18mm', css: 'A4' }, letter: { w: 816, h: 1056, margin: '0.75in', css: 'letter' } };
+
+  function blankCV(s) {
+    var d = { v: 2, tpl: 'classic', font: 'garamond', size: '10.5', paper: 'a4', cvlang: 'en', accent: '#1F3A5F', photo: null, showPhoto: false,
+      vis: 'company', consent: false,
+      p: { name: '', headline: '', email: '', phone: '', location: '', link: '', web: '', summary: '' },
+      order: ['summary', 'exp', 'edu', 'skills', 'projects', 'certs', 'langs', 'act'], hidden: {} };
+    ENTRY_KEYS.forEach(function (k) { d[k] = []; });
+    if (s) { d.p.name = s.name || ''; d.p.email = s.email || ''; }
+    return d;
+  }
+  function loadCV(s) {
+    var d = store('ruby.cv');
+    if (!d || d.v !== 2) {
+      var fresh = blankCV(s);
+      if (d && d.p) { // migrate v1: keep real values, drop [placeholders]
+        Object.keys(fresh.p).forEach(function (k) { var v = d.p[k]; if (v && !/^\[/.test(v)) fresh.p[k] = v; });
+        if (d.vis) fresh.vis = d.vis; fresh.consent = !!d.consent;
+      }
+      return fresh;
+    }
+    var b = blankCV();
+    Object.keys(b).forEach(function (k) { if (d[k] === undefined) d[k] = b[k]; });
+    b.order.forEach(function (k) { if (d.order.indexOf(k) < 0) d.order.push(k); });
+    return d;
+  }
+  window.RubyCV = { load: loadCV, headings: CV_H, levelsTh: LEVELS_TH, levels: LEVELS };
+
   function initResume() {
     var s = session();
-    var draft = store('ruby.cv') || {
-      tpl: 'corporate', vis: 'company', consent: false,
-      p: { name: s.name, headline: '[Professional headline]', email: s.email, phone: '[Phone]', link: '[linkedin.com/in/…]', summary: '[Two or three sentences about your focus, strengths and what you are working toward.]' },
-      order: ['summary', 'exp', 'edu', 'skills', 'projects', 'certs', 'act'], hidden: {}
-    };
-    var dirty = false;
-    function mark() { dirty = true; $('#save-state').textContent = 'Unsaved changes'; }
+    var draft = loadCV(s);
+    var saveTimer = null;
 
-    // personal fields
+    function saveNow() {
+      try { localStorage.setItem('ruby.cv', JSON.stringify(draft)); $('#save-state').textContent = 'Saved · ' + hm(Date.now()); }
+      catch (e) { $('#save-state').textContent = 'Could not save — the photo may be too large.'; }
+      var p = draft.p, filled = ['name', 'headline', 'email', 'summary'].filter(function (k) { return p[k]; }).length + (draft.exp.length || draft.edu.length ? 1 : 0);
+      store('ruby.cv.completion', Math.round(filled / 5 * 100));
+    }
+    function changed() { $('#save-state').textContent = 'Saving…'; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500); paintPreview(); }
+
+    /* ---------- format controls ---------- */
+    function bindSeg(sel, attr, key, after) {
+      $(sel).addEventListener('click', function (e) {
+        var b = e.target.closest('[' + attr + ']'); if (!b) return;
+        draft[key] = b.getAttribute(attr); paintSeg(sel, attr, key); if (after) after(); changed();
+      });
+    }
+    function paintSeg(sel, attr, key) {
+      $$(sel + ' [' + attr + ']').forEach(function (b) { var on = b.getAttribute(attr) === String(draft[key]); b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+    }
+    var SEGS = [['#tpls', 'data-tpl', 'tpl'], ['#fonts', 'data-font', 'font'], ['#sizes', 'data-size', 'size'], ['#papers', 'data-paper', 'paper'], ['#cvlangs', 'data-cvlang', 'cvlang'], ['#accents', 'data-accent', 'accent']];
+    SEGS.forEach(function (g) { bindSeg(g[0], g[1], g[2], g[2] === 'paper' ? setPage : null); paintSeg(g[0], g[1], g[2]); });
+    function setPage() { var pp = PAPER[draft.paper]; $('#cv-page').textContent = '@page{size:' + pp.css + ';margin:' + pp.margin + '}'; }
+
+    /* ---------- personal ---------- */
     $$('[data-p]').forEach(function (input) {
       var k = input.getAttribute('data-p');
       input.value = draft.p[k] || '';
-      input.addEventListener('input', function () { draft.p[k] = input.value; mark(); paintPreview(); });
+      input.addEventListener('input', function () { draft.p[k] = input.value; changed(); });
     });
 
-    // templates
-    $('#tpls').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-tpl]'); if (!b) return;
-      draft.tpl = b.getAttribute('data-tpl'); mark(); paintTpl(); paintPreview();
-    });
-    function paintTpl() {
-      $$('[data-tpl]').forEach(function (b) { var on = b.getAttribute('data-tpl') === draft.tpl; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
-      $('#tpl-name').textContent = $('[data-tpl="' + draft.tpl + '"] .tpl-n').textContent;
+    /* ---------- photo ---------- */
+    function paintPhoto() {
+      var t = $('#photo-thumb');
+      t.style.backgroundImage = draft.photo ? 'url(' + draft.photo + ')' : '';
+      t.textContent = draft.photo ? '' : 'No photo';
+      $('#photo-remove').hidden = !draft.photo;
+      $('#show-photo').checked = !!draft.showPhoto;
     }
+    $('#photo').addEventListener('change', function () {
+      var f = this.files[0], out = $('#photo-msg'), input = this;
+      if (!f) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 5 * 1024 * 1024) { out.textContent = 'Use a JPG, PNG or WebP under 5 MB.'; out.className = 'err'; input.value = ''; return; }
+      var img = new Image(), url = URL.createObjectURL(f);
+      img.onload = function () {
+        // crop to 4:5 portrait and shrink so it fits in browser storage
+        var W = 480, H = 600, r = Math.max(W / img.width, H / img.height);
+        var c = document.createElement('canvas'); c.width = W; c.height = H;
+        var sw = W / r, sh = H / r;
+        c.getContext('2d').drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, W, H);
+        draft.photo = c.toDataURL('image/jpeg', 0.85); draft.showPhoto = true;
+        URL.revokeObjectURL(url); input.value = '';
+        out.textContent = 'Photo added.'; out.className = 'hint';
+        paintPhoto(); changed();
+      };
+      img.onerror = function () { out.textContent = 'This image could not be read.'; out.className = 'err'; };
+      img.src = url;
+    });
+    $('#photo-remove').addEventListener('click', function () { draft.photo = null; draft.showPhoto = false; paintPhoto(); changed(); });
+    $('#show-photo').addEventListener('change', function () { draft.showPhoto = this.checked; changed(); });
 
-    // sections order / visibility
+    /* ---------- entry editors ---------- */
+    function entryTitle(k, it) {
+      var t = SCHEMA[k].title.map(function (f) { return it[f]; }).filter(Boolean).join(' · ');
+      return t || 'New entry';
+    }
+    function fieldHTML(k, i, f, it) {
+      var id = 'f-' + k + '-' + i + '-' + f[0], v = it[f[0]] == null ? '' : it[f[0]];
+      var attrs = ' id="' + id + '" data-k="' + k + '" data-i="' + i + '" data-f="' + f[0] + '"';
+      if (f[2] === 'check') return '<label class="chk full"><input type="checkbox"' + attrs + (v ? ' checked' : '') + '> ' + f[1] + '</label>';
+      var ctl;
+      if (f[2] === 'area') ctl = '<textarea class="r-input"' + attrs + ' placeholder="' + esc(f[3] || '') + '">' + esc(v) + '</textarea>';
+      else if (f[2] === 'level') ctl = '<select class="r-input"' + attrs + '><option value="">—</option>' + LEVELS.map(function (l, li) { return '<option value="' + li + '"' + (String(v) === String(li) ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select>';
+      else ctl = '<input class="r-input" type="' + (f[2] === 'month' ? 'month' : 'text') + '"' + attrs + ' value="' + esc(v) + '" placeholder="' + esc(f[3] || '') + '"' + (f[0] === 'end' && it.current ? ' disabled' : '') + '>';
+      return '<div class="field' + (f[4] ? ' full' : '') + '"><label class="label" for="' + id + '">' + f[1] + '</label>' + ctl + '</div>';
+    }
+    function panelHTML(k) {
+      var list = draft[k];
+      return '<details class="panel panel-ed" id="ed-' + k + '" data-panel="' + k + '"' + (list.length ? '' : '') + ' style="scroll-margin-top:16px">' +
+        '<summary><span>' + LABELS[k] + '</span><span class="cnt">' + list.length + '</span></summary><div class="pbody">' +
+        list.map(function (it, i) {
+          return '<div class="ent"><div class="ent-head"><strong>' + esc(entryTitle(k, it)) + '</strong>' +
+            '<button type="button" class="ent-btn" data-act="up" data-k="' + k + '" data-i="' + i + '" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+            '<button type="button" class="ent-btn" data-act="down" data-k="' + k + '" data-i="' + i + '" aria-label="Move down"' + (i === list.length - 1 ? ' disabled' : '') + '>↓</button>' +
+            '<button type="button" class="ent-btn del" data-act="del" data-k="' + k + '" data-i="' + i + '" aria-label="Delete entry">✕</button></div>' +
+            '<div class="fgrid">' + SCHEMA[k].fields.map(function (f) { return fieldHTML(k, i, f, it); }).join('') + '</div></div>';
+        }).join('') +
+        '<button type="button" class="btn btn-ghost btn-sm add-ent" data-act="add" data-k="' + k + '">+ ' + SCHEMA[k].add + '</button>' +
+        '</div></details>';
+    }
+    function paintPanels(openKey, focusLast) {
+      var wrap = $('#entry-panels');
+      var open = {}; $$('[data-panel]', wrap).forEach(function (d) { open[d.getAttribute('data-panel')] = d.open; });
+      if (openKey) open[openKey] = true;
+      wrap.innerHTML = ENTRY_KEYS.map(panelHTML).join('');
+      $$('[data-panel]', wrap).forEach(function (d) { d.open = !!open[d.getAttribute('data-panel')]; });
+      if (focusLast && openKey) { var ents = $$('#ed-' + openKey + ' .ent'); var last = ents[ents.length - 1]; if (last) { var inp = $('input,textarea', last); if (inp) inp.focus(); } }
+    }
+    $('#entry-panels').addEventListener('input', function (e) {
+      var el = e.target.closest('[data-f]'); if (!el) return;
+      var k = el.getAttribute('data-k'), i = Number(el.getAttribute('data-i')), f = el.getAttribute('data-f');
+      draft[k][i][f] = el.type === 'checkbox' ? el.checked : el.value;
+      if (f === 'current') { var end = $('#f-' + k + '-' + i + '-end'); if (end) end.disabled = el.checked; }
+      var head = el.closest('.ent').querySelector('.ent-head strong'); if (head) head.textContent = entryTitle(k, draft[k][i]);
+      changed();
+    });
+    $('#entry-panels').addEventListener('change', function (e) { // checkboxes/selects in some browsers fire only change
+      var el = e.target.closest('[data-f]'); if (!el || (el.type !== 'checkbox' && el.tagName !== 'SELECT')) return;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    $('#entry-panels').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]'); if (!b) return;
+      var k = b.getAttribute('data-k'), i = Number(b.getAttribute('data-i')), list = draft[k], act = b.getAttribute('data-act');
+      if (act === 'add') { list.push({}); paintPanels(k, true); changed(); return; }
+      if (act === 'del') { if (!confirm(RubyPrefs.lang() === 'th' ? 'ลบรายการนี้?' : 'Delete this entry?')) return; list.splice(i, 1); }
+      if (act === 'up' && i > 0) { var t = list[i - 1]; list[i - 1] = list[i]; list[i] = t; }
+      if (act === 'down' && i < list.length - 1) { var t2 = list[i + 1]; list[i + 1] = list[i]; list[i] = t2; }
+      paintPanels(k); changed();
+    });
+
+    /* ---------- section order ---------- */
     function paintSections() {
       $('#sec-list').innerHTML = draft.order.map(function (k, i) {
         var hid = !!draft.hidden[k];
-        return '<div class="sec-row"><span style="flex:1">' + LABELS[k] + '</span>' +
-          '<button type="button" data-move="' + i + '" data-dir="-1" aria-label="Move ' + LABELS[k] + ' up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-          '<button type="button" data-move="' + i + '" data-dir="1" aria-label="Move ' + LABELS[k] + ' down"' + (i === draft.order.length - 1 ? ' disabled' : '') + '>↓</button>' +
-          '<button type="button" data-hide="' + k + '" aria-pressed="' + !hid + '" aria-label="' + (hid ? 'Show ' : 'Hide ') + LABELS[k] + '" style="font-weight:650">' + (hid ? 'Hidden' : 'Shown') + '</button></div>';
+        return '<div class="sec-row"><span style="flex:1" class="' + (hid ? 'off' : '') + '">' + LABELS[k] + '</span>' +
+          '<button type="button" data-move="' + i + '" data-dir="-1" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" data-move="' + i + '" data-dir="1" aria-label="Move down"' + (i === draft.order.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button type="button" data-hide="' + k + '" aria-pressed="' + !hid + '" style="font-weight:650;min-width:72px">' + (hid ? 'Hidden' : 'Shown') + '</button></div>';
       }).join('');
     }
     $('#sec-list').addEventListener('click', function (e) {
@@ -566,64 +733,217 @@
       if (mv) {
         var i = Number(mv.getAttribute('data-move')), j = i + Number(mv.getAttribute('data-dir'));
         var o = draft.order; var t = o[i]; o[i] = o[j]; o[j] = t;
-        mark(); paintSections(); paintPreview();
+        paintSections(); changed();
         var again = $('[data-move="' + j + '"][data-dir="' + mv.getAttribute('data-dir') + '"]'); if (again && !again.disabled) again.focus();
       }
-      if (hd) { var k = hd.getAttribute('data-hide'); draft.hidden[k] = !draft.hidden[k]; mark(); paintSections(); paintPreview(); }
+      if (hd) { var k = hd.getAttribute('data-hide'); draft.hidden[k] = !draft.hidden[k]; paintSections(); changed(); }
     });
 
-    // visibility
+    /* ---------- visibility ---------- */
     $('#vis').addEventListener('click', function (e) {
       var b = e.target.closest('[data-vis]'); if (!b) return;
-      draft.vis = b.getAttribute('data-vis'); mark(); paintVis();
+      draft.vis = b.getAttribute('data-vis'); paintVis(); changed();
     });
-    $('#consent').addEventListener('change', function () { draft.consent = this.checked; mark(); paintVis(); });
+    $('#consent').addEventListener('change', function () { draft.consent = this.checked; paintVis(); changed(); });
     function paintVis() {
       $$('[data-vis]').forEach(function (b) { var on = b.getAttribute('data-vis') === draft.vis; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
       $('#public-box').hidden = draft.vis !== 'public';
       $('#consent').checked = !!draft.consent;
       $('#need-consent').hidden = !!draft.consent;
-      $('#share-link').textContent = '[portal-domain]/p/' + (draft.p.name || 'member').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
     }
 
-    // preview
-    var BODY = {
-      summary: function () { return '<p>' + esc(draft.p.summary) + '</p>'; },
-      exp: function () { return '<div class="item"><strong>[Position] · Rubytious</strong><span class="muted">[Start] – Present</span></div><p class="muted">[Full-time] · [Key responsibilities and one measurable achievement.]</p><div class="item" style="margin-top:6px"><strong>[Position] · [Previous organisation]</strong><span class="muted">[Start] – [End]</span></div><p class="muted">[Responsibilities and achievements.]</p>'; },
-      edu: function () { return '<div class="item"><strong>[Degree], [Field of study]</strong><span class="muted">[Start] – [Graduated]</span></div><p class="muted">[Institution] · [Academic achievements]</p>'; },
-      skills: function () { return '<div><span class="tag">[Technical skill]</span><span class="tag">[Tool]</span><span class="tag">[Soft skill]</span><span class="tag">[Business skill]</span><span class="tag">[Area of expertise]</span></div>'; },
-      projects: function () { return '<div class="item"><strong>[Project name] — [Role]</strong><span class="muted">[Duration]</span></div><p class="muted">[Description, tools used and outcome.]</p>'; },
-      certs: function () { return '<div class="item"><strong>[Certificate name]</strong><span class="muted">[Issue date]</span></div><p class="muted">[Issuing organisation] · ID [optional]</p>'; },
-      act: function () { return '<p class="muted">[Leadership, volunteer work, competitions, workshops or special assignments.]</p>'; }
-    };
+    /* ---------- preview ---------- */
     function paintPreview() {
-      var p = draft.p;
-      var contact = [p.email, p.phone, p.link].filter(Boolean).map(esc).join(' · ');
-      $('#cv').className = 'cv t-' + draft.tpl;
-      $('#cv').innerHTML =
-        '<div class="cv-head"><p class="name">' + esc(p.name) + '</p><p style="font-size:13px;font-weight:600;margin-top:6px">' + esc(p.headline) + '</p><p class="muted" style="margin-top:6px">' + contact + '</p></div>' +
-        '<div class="cv-body">' + draft.order.filter(function (k) { return !draft.hidden[k]; }).map(function (k) {
-          return '<div class="sec"><h3>' + LABELS[k] + '</h3>' + BODY[k]() + '</div>';
-        }).join('') + '</div>';
-      var filled = ['name', 'headline', 'email', 'summary', 'link'].filter(function (k) { return p[k] && !/^\[/.test(p[k]); }).length;
-      store('ruby.cv.completion', Math.round(filled / 5 * 100));
+      var el = $('#cv');
+      el.className = 'sheet tpl-' + draft.tpl + (draft.paper === 'letter' ? ' letter' : '');
+      el.style.setProperty('--cv-font', FONTS[draft.font] || FONTS.garamond);
+      el.style.setProperty('--cv-size', draft.size + 'pt');
+      el.style.setProperty('--cv-accent', draft.accent);
+      el.setAttribute('lang', draft.cvlang);
+      el.innerHTML = renderCV(draft, { preview: true });
+      fit();
+      $('#pv-label').textContent = (draft.paper === 'letter' ? 'US LETTER' : 'A4') + ' · ' + ({ garamond: 'GARAMOND', times: 'TIMES NEW ROMAN', arial: 'ARIAL', calibri: 'CALIBRI' })[draft.font] + ' · ' + draft.size + ' PT';
     }
+    function fit() {
+      var outer = $('#pv-outer'), scale = $('#pv-scale'), sheet = $('#cv'), pp = PAPER[draft.paper];
+      var w = outer.clientWidth || 600, k = Math.min(1, w / pp.w);
+      scale.style.transform = 'scale(' + k + ')';
+      scale.style.width = pp.w + 'px';
+      var h = sheet.offsetHeight;
+      outer.style.height = Math.ceil(h * k) + 'px';
+      $$('.pv-guide', outer).forEach(function (g) { g.remove(); });
+      // printable height per page = paper height minus top+bottom margins
+      var mPx = draft.paper === 'letter' ? 72 : 68, usable = pp.h - 2 * mPx, content = h - 2 * mPx;
+      var pages = Math.max(1, Math.ceil((content - 1) / usable));
+      for (var n = 1; n < pages; n++) {
+        var g = document.createElement('div'); g.className = 'pv-guide';
+        g.style.top = Math.round((mPx + usable * n) * k) + 'px';
+        g.innerHTML = '<span>' + (RubyPrefs.lang() === 'th' ? 'หน้า ' : 'Page ') + (n + 1) + '</span>';
+        outer.appendChild(g);
+      }
+      $('#pv-pages').textContent = RubyPrefs.lang() === 'th' ? pages + ' หน้า' : pages + (pages > 1 ? ' pages' : ' page');
+    }
+    if (window.ResizeObserver) new ResizeObserver(function () { fit(); }).observe($('#pv-outer'));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
-    $('#save-draft').addEventListener('click', function () {
-      store('ruby.cv', draft); dirty = false;
-      $('#save-state').textContent = 'Draft saved at ' + hm(Date.now());
+    /* ---------- actions ---------- */
+    $('#download-pdf').addEventListener('click', function () {
+      clearTimeout(saveTimer); saveNow();
+      var t = document.title;
+      document.title = ((draft.p.name || 'CV').trim().replace(/\s+/g, '_')) + '_CV';
+      setTimeout(function () { window.print(); document.title = t; }, 50);
     });
-    $('#download-pdf').addEventListener('click', function () { window.print(); });
-    window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-
-    $('#photo').addEventListener('change', function () {
-      var f = this.files[0], out = $('#photo-msg');
-      if (!f) return;
-      if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 5 * 1024 * 1024) { out.textContent = 'Use a JPG, PNG or WebP under 5 MB.'; out.className = 'err'; this.value = ''; return; }
-      out.textContent = f.name + ' selected — uploads when the backend is connected.'; out.className = 'micro';
+    $('#export-json').addEventListener('click', function () {
+      var blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = ((draft.p.name || 'cv').trim().replace(/\s+/g, '_')) + '_cv-backup.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+    $('#import-json').addEventListener('change', function () {
+      var f = this.files[0], input = this; if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var d = JSON.parse(r.result);
+          if (!d || d.v !== 2 || !d.p) throw new Error('bad');
+          localStorage.setItem('ruby.cv', JSON.stringify(d)); location.reload();
+        } catch (e) { $('#save-state').textContent = RubyPrefs.lang() === 'th' ? 'ไฟล์นี้ไม่ใช่ไฟล์สำรอง CV' : 'This file is not a CV backup.'; }
+        input.value = '';
+      };
+      r.readAsText(f);
+    });
+    $('#reset-cv').addEventListener('click', function () {
+      if (!confirm(RubyPrefs.lang() === 'th' ? 'ล้างข้อมูล CV ทั้งหมดในเบราว์เซอร์นี้? ย้อนกลับไม่ได้ (ควร Export backup ก่อน)' : 'Clear all CV data in this browser? This cannot be undone (export a backup first).')) return;
+      try { localStorage.removeItem('ruby.cv'); } catch (e) {}
+      location.reload();
     });
 
-    paintTpl(); paintSections(); paintVis(); paintPreview();
+    setPage(); paintPhoto(); paintPanels(); paintSections(); paintVis(); paintPreview();
+    if (location.hash) { var tgt = $(location.hash); if (tgt) { if (tgt.tagName === 'DETAILS') tgt.open = true; tgt.scrollIntoView(); } }
+    $('#save-state').textContent = store('ruby.cv') ? 'Saved automatically in this browser' : 'Start filling in — your CV saves automatically';
+  }
+
+  /* Renders CV HTML from data. Shared by the builder and the portfolio page. */
+  function renderCV(d, opt) {
+    opt = opt || {};
+    var L = CV_H[d.cvlang] || CV_H.en, th = d.cvlang === 'th', p = d.p, pv = opt.preview;
+    function ph(v, hint) { return v ? esc(v) : (pv ? '<span class="ph">' + esc(hint) + '</span>' : ''); }
+    function mon(v) {
+      if (!v) return '';
+      var a = v.split('-'); if (a.length < 2) return esc(v);
+      return new Date(Number(a[0]), Number(a[1]) - 1, 1).toLocaleDateString(th ? 'th-TH' : 'en-GB', { month: 'short', year: 'numeric' });
+    }
+    function range(it) {
+      var a = mon(it.start), b = it.current ? L.present : mon(it.end);
+      return [a, b].filter(Boolean).join(' – ');
+    }
+    function bullets(t) {
+      var lines = String(t || '').split('\n').map(function (x) { return x.replace(/^\s*[-•*·]\s*/, '').trim(); }).filter(Boolean);
+      return lines.length ? '<ul>' + lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '';
+    }
+    function row(left, right) { return '<div class="e-row"><span>' + left + '</span><span>' + (right || '') + '</span></div>'; }
+    function lvl(v) { if (v === '' || v == null) return ''; var i = Number(v); return (th ? LEVELS_TH : LEVELS)[i] || ''; }
+    var R = {
+      summary: function () { return p.summary ? '<p>' + esc(p.summary).replace(/\n/g, '<br>') + '</p>' : (pv ? '<p class="ph">' + (th ? 'สรุปเกี่ยวกับตัวคุณ 2–4 ประโยค' : 'A 2–4 sentence summary of who you are and what you do best.') + '</p>' : ''); },
+      exp: function () { return d.exp.map(function (it) {
+        return '<div class="e">' + row('<strong>' + ph(it.title, th ? 'ตำแหน่ง' : 'Job title') + '</strong>', range(it)) +
+          row('<span class="e-sub">' + [esc(it.org || ''), esc(it.type || '')].filter(Boolean).join(' · ') + '</span>', esc(it.location || '')) + bullets(it.bullets) + '</div>'; }).join(''); },
+      edu: function () { return d.edu.map(function (it) {
+        return '<div class="e">' + row('<strong>' + ph(it.school, th ? 'สถาบันการศึกษา' : 'University') + '</strong>', esc(it.location || '')) +
+          row('<span class="e-sub">' + [esc(it.degree || ''), esc(it.gpa || '')].filter(Boolean).join(' · ') + '</span>', range(it)) + bullets(it.bullets) + '</div>'; }).join(''); },
+      skills: function () { return d.skills.filter(function (it) { return it.group || it.items; }).map(function (it) {
+        return '<p class="sk-line">' + (it.group ? '<strong>' + esc(it.group) + ':</strong> ' : '') + esc(it.items || '') + '</p>'; }).join(''); },
+      projects: function () { return d.projects.map(function (it) {
+        return '<div class="e">' + row('<strong>' + ph(it.name, th ? 'ชื่อโครงการ' : 'Project name') + '</strong>' + (it.role ? ' <span class="e-sub">· ' + esc(it.role) + '</span>' : ''), range(it)) +
+          (it.link ? '<p>' + esc(it.link) + '</p>' : '') + bullets(it.bullets) + '</div>'; }).join(''); },
+      certs: function () { return d.certs.map(function (it) {
+        return '<div class="e">' + row('<strong>' + ph(it.name, th ? 'ชื่อใบรับรอง' : 'Certificate') + '</strong>' + (it.issuer ? ' — ' + esc(it.issuer) : ''), mon(it.date)) +
+          (it.cred ? '<p>' + esc(it.cred) + '</p>' : '') + '</div>'; }).join(''); },
+      langs: function () { var l = d.langs.filter(function (it) { return it.name; });
+        if (!l.length) return '';
+        if (d.tpl === 'twocol') return l.map(function (it) { return '<p class="sk-line"><strong>' + esc(it.name) + '</strong>' + (lvl(it.level) ? ' — ' + esc(lvl(it.level)) : '') + '</p>'; }).join('');
+        return '<p>' + l.map(function (it) { return '<strong>' + esc(it.name) + '</strong>' + (lvl(it.level) ? ' (' + esc(lvl(it.level)) + ')' : ''); }).join('; ') + '</p>'; },
+      act: function () { return d.act.map(function (it) {
+        return '<div class="e">' + row('<strong>' + ph(it.title, th ? 'บทบาท' : 'Role') + '</strong>' + (it.org ? ', <span class="e-sub">' + esc(it.org) + '</span>' : ''), range(it)) + bullets(it.bullets) + '</div>'; }).join(''); }
+    };
+    function sec(k) {
+      if (d.hidden[k]) return '';
+      var body = R[k](); if (!body) return '';
+      return '<section class="cv-sec"><h2>' + L[k] + '</h2>' + body + '</section>';
+    }
+    var contacts = [p.email, opt.hideContact ? '' : p.phone, p.location, p.link, p.web].filter(Boolean).map(esc);
+    if (opt.hideContact) contacts = [p.location, p.link, p.web].filter(Boolean).map(esc);
+    var photo = d.showPhoto && d.photo ? '<img class="cv-photo" src="' + d.photo + '" alt="">' : '';
+    var nameH = '<h1 class="cv-name">' + ph(p.name, th ? 'ชื่อ นามสกุล' : 'Your Name') + '</h1>' +
+      (p.headline || pv ? '<p class="cv-headline">' + ph(p.headline, th ? 'ตำแหน่ง / สายงาน' : 'Professional headline') + '</p>' : '');
+
+    if (d.tpl === 'twocol') {
+      var ASIDE = ['skills', 'langs', 'certs'];
+      var ct = [[p.email], [opt.hideContact ? '' : p.phone], [p.location], [p.link], [p.web]].map(function (x) { return x[0]; }).filter(Boolean);
+      return '<header class="cv-top">' + photo + '<div class="cv-id">' + nameH + '</div></header>' +
+        '<div class="cv-cols"><aside class="cv-aside">' +
+          (ct.length ? '<section class="cv-sec"><h2>' + L.contact + '</h2><div class="ct-list">' + ct.map(function (c) { return '<p>' + esc(c) + '</p>'; }).join('') + '</div></section>' : '') +
+          d.order.filter(function (k) { return ASIDE.indexOf(k) >= 0; }).map(sec).join('') +
+        '</aside><div class="cv-main">' + d.order.filter(function (k) { return ASIDE.indexOf(k) < 0; }).map(sec).join('') + '</div></div>';
+    }
+    return '<header class="cv-top"><div class="cv-id">' + nameH +
+        (contacts.length ? '<p class="cv-contact">' + contacts.join('<span class="sep">|</span>') + '</p>' : (pv ? '<p class="cv-contact ph">email | phone | city, country | linkedin.com/in/you</p>' : '')) +
+      '</div>' + photo + '</header>' +
+      d.order.map(sec).join('');
+  }
+  window.RubyRenderCV = renderCV;
+
+  /* ================================================================== PORTFOLIO (web view of the CV data) */
+  function initPortfolio() {
+    var d = loadCV(session()), p = d.p, root = $('#pf');
+    var th = RubyPrefs.lang() === 'th';
+    function mon(v) { if (!v) return ''; var a = v.split('-'); return new Date(Number(a[0]), Number(a[1]) - 1, 1).toLocaleDateString(RubyPrefs.locale(), { month: 'short', year: 'numeric' }); }
+    function range(it) { return [mon(it.start), it.current ? (th ? 'ปัจจุบัน' : 'Present') : mon(it.end)].filter(Boolean).join(' – '); }
+    function lines(t) { return String(t || '').split('\n').map(function (x) { return x.replace(/^\s*[-•*·]\s*/, '').trim(); }).filter(Boolean); }
+    function href(u) { u = String(u || '').trim(); if (!u) return ''; return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
+    var VIS = { private: ['Private', 'b-mute'], company: ['Company only', 'b-info'], public: [d.consent ? 'Public' : 'Public — waiting for consent', d.consent ? 'b-ok' : 'b-warn'] }[d.vis] || ['Company only', 'b-info'];
+    $('#pf-vis').innerHTML = '<span class="badge ' + VIS[1] + '">' + VIS[0] + '</span>';
+
+    if (!p.name && !p.headline && !d.exp.length && !d.projects.length) {
+      root.innerHTML = '<div class="panel" style="padding:40px 28px;display:flex;flex-direction:column;gap:14px;align-items:flex-start"><h2 class="h3">Your portfolio is empty</h2><p class="body">Fill in your CV first. This page is built from the same information.</p><a class="btn btn-primary btn-sm" href="resume.html">Open CV builder</a></div>';
+      return;
+    }
+    var links = [p.link, p.web].filter(Boolean).map(function (u) { return '<a class="chip" href="' + esc(href(u)) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\//, '')) + '</a>'; }).join('');
+    var html = '<section class="panel pf-hero">' +
+      (d.photo ? '<img class="pf-photo" src="' + d.photo + '" alt="">' : '<span class="avatar pf-photo" aria-hidden="true">' + esc((p.name || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</span>') +
+      '<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><h2 class="h2" style="font-size:clamp(28px,3.4vw,44px)">' + esc(p.name) + '</h2>' +
+      (p.headline ? '<p class="lead" style="margin:0">' + esc(p.headline) + '</p>' : '') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">' + (p.location ? '<span class="chip">' + esc(p.location) + '</span>' : '') + (p.email ? '<a class="chip" href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' : '') + links + '</div></div></section>';
+    if (p.summary) html += '<section class="panel pf-sec"><h3 class="h4">About</h3><p class="body" style="white-space:pre-line">' + esc(p.summary) + '</p></section>';
+    if (d.projects.length) html += '<section class="pf-sec-plain"><h3 class="h4">Projects</h3><div class="pf-grid">' + d.projects.map(function (it) {
+      var l = lines(it.bullets);
+      return '<article class="panel pf-card"><p class="micro mono">' + esc(range(it)) + '</p><h4 class="h4" style="margin:0">' + esc(it.name || '') + '</h4>' + (it.role ? '<p class="small" style="margin:0;font-weight:600">' + esc(it.role) + '</p>' : '') +
+        (l.length ? '<ul class="pf-ul">' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+        (it.link ? '<a class="link-arrow" href="' + esc(href(it.link)) + '" target="_blank" rel="noopener" style="margin-top:auto">' + (th ? 'ดูผลงาน' : 'View project') + '</a>' : '') + '</article>';
+    }).join('') + '</div></section>';
+    function timeline(title, list, a, b) {
+      if (!list.length) return '';
+      return '<section class="panel pf-sec"><h3 class="h4">' + title + '</h3>' + list.map(function (it) {
+        var l = lines(it.bullets);
+        return '<div class="pf-tl"><p class="micro mono">' + esc(range(it)) + '</p><div><p style="margin:0;font-weight:700">' + esc(it[a] || '') + '</p><p class="small" style="margin:2px 0 0">' + esc([it[b], it.location].filter(Boolean).join(' · ')) + '</p>' +
+          (l.length ? '<ul class="pf-ul">' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
+      }).join('') + '</section>';
+    }
+    html += timeline('Experience', d.exp, 'title', 'org');
+    html += timeline('Education', d.edu, 'school', 'degree');
+    var sk = d.skills.filter(function (s) { return s.items; });
+    if (sk.length) html += '<section class="panel pf-sec"><h3 class="h4">Skills</h3>' + sk.map(function (s) {
+      return '<div style="display:flex;flex-direction:column;gap:8px">' + (s.group ? '<p class="micro mono" style="margin:0">' + esc(s.group) + '</p>' : '') + '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+        s.items.split(',').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('') + '</div></div>';
+    }).join('') + '</section>';
+    html += timeline('Activities & leadership', d.act, 'title', 'org');
+    var extra = '';
+    if (d.certs.length) extra += '<div style="display:flex;flex-direction:column;gap:10px"><p class="micro mono" style="margin:0">Certifications &amp; awards</p>' + d.certs.map(function (c) { return '<p style="margin:0"><strong>' + esc(c.name || '') + '</strong>' + (c.issuer ? ' — ' + esc(c.issuer) : '') + (c.date ? ' <span class="small">· ' + esc(mon(c.date)) + '</span>' : '') + '</p>'; }).join('') + '</div>';
+    var lg = d.langs.filter(function (l) { return l.name; });
+    if (lg.length) extra += '<div style="display:flex;flex-direction:column;gap:10px"><p class="micro mono" style="margin:0">Languages</p>' + lg.map(function (l) { var lv = l.level === '' || l.level == null ? '' : (th ? LEVELS_TH : LEVELS)[Number(l.level)]; return '<p style="margin:0"><strong>' + esc(l.name) + '</strong>' + (lv ? ' — ' + esc(lv) : '') + '</p>'; }).join('') + '</div>';
+    if (extra) html += '<section class="panel pf-sec pf-2">' + extra + '</section>';
+    root.innerHTML = html;
   }
 
   /* ================================================================== ADMIN */
@@ -699,6 +1019,6 @@
     if (page === 'login') { initLogin(); return; }
     if (!session()) { location.replace('login.html?expired=1'); return; }   // client-side route guard (demo)
     renderSidebar();
-    ({ dashboard: initDashboard, attendance: initAttendance, finance: initFinance, resume: initResume, admin: initAdmin }[page] || function () {})();
+    ({ dashboard: initDashboard, attendance: initAttendance, finance: initFinance, resume: initResume, portfolio: initPortfolio, admin: initAdmin }[page] || function () {})();
   });
 })();

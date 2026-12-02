@@ -6,14 +6,15 @@
 <title>CV / Resume Builder — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261130c"></script>
-<script src="../assets/js/i18n.js?v=20261130c"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261130c">
+<script src="../assets/js/i18n-th.js?v=20261202d"></script>
+<script src="../assets/js/i18n.js?v=20261202d"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261202d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261130c">
-<script src="../assets/js/portal.js?v=20261130c" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Tinos:ital,wght@0,400;0,700;1,400&family=Arimo:ital,wght@0,400;0,600;0,700;1,400&family=Carlito:ital,wght@0,400;0,700;1,400&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261202d">
+<style id="cv-page">@page{size:A4;margin:18mm}</style>
+<script src="../assets/js/portal.js?v=20261202d" defer></script>
 </head>
 <body class="portal" data-page="resume">
 <div class="shell">
@@ -23,67 +24,135 @@
       <div style="display:flex;flex-direction:column;gap:6px">
         <p class="eyebrow">My professional profile</p>
         <h1 class="h2" style="font-size:clamp(28px,3vw,40px)">CV / Resume builder</h1>
-        <p class="small" id="save-state" aria-live="polite">All changes saved</p>
+        <p class="small" id="save-state" aria-live="polite">Saved automatically in this browser</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button type="button" id="save-draft" class="btn btn-ghost btn-sm">Save draft</button>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer">Import backup<input id="import-json" type="file" accept="application/json,.json" class="sr-only"></label>
+        <button type="button" id="export-json" class="btn btn-ghost btn-sm">Export backup</button>
         <button type="button" id="download-pdf" class="btn btn-primary btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download PDF</button>
       </div>
     </div>
 
     <div class="builder">
-      <div class="editor">
-        <section class="panel" aria-labelledby="tpl-t" style="padding:20px;display:flex;flex-direction:column;gap:12px">
-          <h2 id="tpl-t" class="h4">Template</h2>
-          <div id="tpls" role="radiogroup" aria-label="CV template" style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" role="radio" class="tplbtn" data-tpl="minimal"><span class="tpl-n">Minimal Professional</span><span class="micro">Clean, ATS-friendly</span></button>
-            <button type="button" role="radio" class="tplbtn" data-tpl="corporate"><span class="tpl-n">Modern Corporate</span><span class="micro">Charcoal header</span></button>
-            <button type="button" role="radio" class="tplbtn" data-tpl="creative"><span class="tpl-n">Creative Portfolio</span><span class="micro">Ruby, expressive</span></button>
-            <button type="button" role="radio" class="tplbtn" data-tpl="exec"><span class="tpl-n">Executive Profile</span><span class="micro">Serif, centred</span></button>
-          </div>
-        </section>
+      <div class="editor cv-ed">
 
-        <section id="personal" class="panel" aria-labelledby="pi-t" style="padding:20px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="pi-t" class="h4">A · Personal information</h2><span class="sample">Demo profile</span></div>
-          <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-            <span class="avatar" style="width:64px;height:64px;font-size:20px">DM</span>
-            <label class="btn btn-ghost btn-sm" style="cursor:pointer;position:relative">Upload photo<input id="photo" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only"></label>
-            <p id="photo-msg" class="micro">JPG, PNG or WebP · max 5 MB</p>
+        <!-- Format -->
+        <details class="panel panel-ed" open>
+          <summary><span>Format &amp; font</span></summary>
+          <div class="pbody">
+            <div class="field"><span class="label">Template</span>
+              <div id="tpls" role="radiogroup" aria-label="CV template" style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" role="radio" class="tplbtn" data-tpl="classic"><span class="tpl-n">Classic</span><span class="micro">Harvard style · best for ATS</span></button>
+                <button type="button" role="radio" class="tplbtn" data-tpl="modern"><span class="tpl-n">Modern</span><span class="micro">Single column · accent colour</span></button>
+                <button type="button" role="radio" class="tplbtn" data-tpl="twocol"><span class="tpl-n">Two-column</span><span class="micro">Europass style · with photo</span></button>
+              </div>
+            </div>
+            <div class="field"><span class="label">Font</span>
+              <div class="seg" id="fonts" role="radiogroup" aria-label="CV font">
+                <button type="button" role="radio" class="fontbtn" data-font="garamond" style="font-family:'EB Garamond',Garamond,serif">Garamond</button>
+                <button type="button" role="radio" class="fontbtn" data-font="times" style="font-family:Tinos,'Times New Roman',serif">Times New Roman</button>
+                <button type="button" role="radio" class="fontbtn" data-font="arial" style="font-family:Arimo,Arial,sans-serif">Arial / Helvetica</button>
+                <button type="button" role="radio" class="fontbtn" data-font="calibri" style="font-family:Carlito,Calibri,sans-serif">Calibri</button>
+              </div>
+              <p class="hint">Standard résumé fonts. Thai text uses Sarabun, the standard Thai document font.</p>
+            </div>
+            <div class="fgrid">
+              <div class="field"><span class="label">Text size</span>
+                <div class="seg" id="sizes" role="radiogroup" aria-label="Text size">
+                  <button type="button" role="radio" data-size="10">10 pt</button><button type="button" role="radio" data-size="10.5">10.5 pt</button><button type="button" role="radio" data-size="11">11 pt</button><button type="button" role="radio" data-size="12">12 pt</button>
+                </div>
+              </div>
+              <div class="field"><span class="label">Paper size</span>
+                <div class="seg" id="papers" role="radiogroup" aria-label="Paper size">
+                  <button type="button" role="radio" data-paper="a4">A4</button><button type="button" role="radio" data-paper="letter">US Letter</button>
+                </div>
+              </div>
+              <div class="field"><span class="label">CV language</span>
+                <div class="seg" id="cvlangs" role="radiogroup" aria-label="CV language">
+                  <button type="button" role="radio" data-cvlang="en">English</button><button type="button" role="radio" data-cvlang="th">ภาษาไทย</button>
+                </div>
+              </div>
+              <div class="field"><span class="label">Accent colour</span>
+                <div class="seg" id="accents" role="radiogroup" aria-label="Accent colour">
+                  <button type="button" role="radio" class="swatch" data-accent="#1F3A5F" style="background:#1F3A5F" aria-label="Navy"></button>
+                  <button type="button" role="radio" class="swatch" data-accent="#B9232B" style="background:#B9232B" aria-label="Ruby"></button>
+                  <button type="button" role="radio" class="swatch" data-accent="#1D1D1F" style="background:#1D1D1F" aria-label="Black"></button>
+                  <button type="button" role="radio" class="swatch" data-accent="#2F5D50" style="background:#2F5D50" aria-label="Green"></button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="field"><label class="label" for="cv-name">Full name</label><input id="cv-name" data-p="name" class="r-input" autocomplete="name"></div>
-          <div class="field"><label class="label" for="cv-head">Professional headline</label><input id="cv-head" data-p="headline" class="r-input"></div>
-          <div class="f-row" style="gap:12px">
-            <div class="field"><label class="label" for="cv-email">Contact email</label><input id="cv-email" data-p="email" type="email" class="r-input" autocomplete="email"></div>
-            <div class="field"><label class="label" for="cv-phone">Phone (optional)</label><input id="cv-phone" data-p="phone" type="tel" class="r-input" autocomplete="tel"></div>
-          </div>
-          <div class="field"><label class="label" for="cv-sum">Personal summary</label><textarea id="cv-sum" data-p="summary" class="r-input" style="min-height:100px"></textarea></div>
-          <div class="field"><label class="label" for="cv-li">LinkedIn / website</label><input id="cv-li" data-p="link" class="r-input" type="url"></div>
-        </section>
+        </details>
 
-        <section id="sections" class="panel" aria-labelledby="sec-t" style="padding:20px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px">
-          <h2 id="sec-t" class="h4">Sections &amp; order</h2>
-          <p class="small">Reorder or hide sections: education, work experience, skills, projects, certificates and activities.</p>
-          <div id="sec-list" style="display:flex;flex-direction:column;gap:8px"></div>
-        </section>
+        <!-- Personal -->
+        <details id="personal" class="panel panel-ed" open style="scroll-margin-top:16px">
+          <summary><span>Personal information</span></summary>
+          <div class="pbody">
+            <div class="photo-row">
+              <div class="photo-thumb" id="photo-thumb">No photo</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <label class="btn btn-ghost btn-sm" style="cursor:pointer">Upload photo<input id="photo" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only"></label>
+                  <button type="button" id="photo-remove" class="btn btn-ghost btn-sm" hidden>Remove photo</button>
+                </div>
+                <label class="chk"><input type="checkbox" id="show-photo"> Show photo on CV</label>
+                <p id="photo-msg" class="hint">JPG, PNG or WebP · max 5 MB. Leave the photo off for jobs in the US, UK and Canada.</p>
+              </div>
+            </div>
+            <div class="fgrid">
+              <div class="field full"><label class="label" for="cv-name">Full name</label><input id="cv-name" data-p="name" class="r-input" autocomplete="name" placeholder="e.g. Jane Smith"></div>
+              <div class="field full"><label class="label" for="cv-head">Professional headline</label><input id="cv-head" data-p="headline" class="r-input" placeholder="e.g. Product Designer · UX/UI"></div>
+              <div class="field"><label class="label" for="cv-email">Email</label><input id="cv-email" data-p="email" type="email" class="r-input" autocomplete="email" placeholder="name@email.com"></div>
+              <div class="field"><label class="label" for="cv-phone">Phone</label><input id="cv-phone" data-p="phone" type="tel" class="r-input" autocomplete="tel" placeholder="+66 81 234 5678"></div>
+              <div class="field"><label class="label" for="cv-loc">City, country</label><input id="cv-loc" data-p="location" class="r-input" placeholder="e.g. Bangkok, Thailand"></div>
+              <div class="field"><label class="label" for="cv-li">LinkedIn</label><input id="cv-li" data-p="link" class="r-input" placeholder="linkedin.com/in/yourname"></div>
+              <div class="field full"><label class="label" for="cv-web">Portfolio / website</label><input id="cv-web" data-p="web" class="r-input" placeholder="yourportfolio.com"></div>
+              <div class="field full"><label class="label" for="cv-sum">Professional summary</label><textarea id="cv-sum" data-p="summary" class="r-input" placeholder="2–4 sentences: who you are, your strongest skills and what you want to do next."></textarea></div>
+            </div>
+          </div>
+        </details>
 
-        <section id="visibility" class="panel" aria-labelledby="vis-t" style="padding:20px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px">
-          <h2 id="vis-t" class="h4">J · Public portfolio visibility</h2>
-          <div id="vis" role="radiogroup" aria-label="Portfolio visibility" style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" role="radio" class="vis" data-vis="private">Private<br><span style="font-weight:500;font-size:12px;opacity:.8">Only you</span></button>
-            <button type="button" role="radio" class="vis" data-vis="company">Company only<br><span style="font-weight:500;font-size:12px;opacity:.8">Signed-in members</span></button>
-            <button type="button" role="radio" class="vis" data-vis="public">Public<br><span style="font-weight:500;font-size:12px;opacity:.8">Anyone with the link</span></button>
+        <!-- Entry sections (built by portal.js) -->
+        <div id="entry-panels" style="display:flex;flex-direction:column;gap:14px"></div>
+
+        <!-- Section order -->
+        <details id="sections" class="panel panel-ed" style="scroll-margin-top:16px">
+          <summary><span>Section order</span></summary>
+          <div class="pbody">
+            <p class="hint">Move sections up or down, or hide the ones you don't need.</p>
+            <div id="sec-list" style="display:flex;flex-direction:column;gap:8px"></div>
           </div>
-          <div id="public-box" hidden style="padding:12px 14px;border-radius:12px;background:var(--rose);color:var(--ruby-deep-text);font-size:13.5px;display:flex;flex-direction:column;gap:6px">
-            <span>Shareable link: <strong class="mono" id="share-link"></strong></span>
-            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="consent" style="width:18px;height:18px;accent-color:var(--ruby-text)"> I consent to publishing this profile publicly.</label>
-            <span id="need-consent" style="font-weight:650">Not published until you give consent. Phone and email stay hidden on public pages.</span>
+        </details>
+
+        <!-- Visibility -->
+        <details id="visibility" class="panel panel-ed" style="scroll-margin-top:16px">
+          <summary><span>Portfolio visibility</span></summary>
+          <div class="pbody">
+            <div id="vis" role="radiogroup" aria-label="Portfolio visibility" style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" role="radio" class="vis" data-vis="private">Private<br><span style="font-weight:500;font-size:12px;opacity:.8">Only you</span></button>
+              <button type="button" role="radio" class="vis" data-vis="company">Company only<br><span style="font-weight:500;font-size:12px;opacity:.8">Signed-in members</span></button>
+              <button type="button" role="radio" class="vis" data-vis="public">Public<br><span style="font-weight:500;font-size:12px;opacity:.8">Anyone with the link</span></button>
+            </div>
+            <div id="public-box" hidden style="padding:12px 14px;border-radius:12px;background:var(--rose);color:var(--ruby-deep-text);font-size:13.5px;display:flex;flex-direction:column;gap:6px">
+              <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="consent" style="width:18px;height:18px;accent-color:var(--ruby-text)"> I consent to publishing this profile publicly.</label>
+              <span id="need-consent" style="font-weight:650">Not published until you give consent. Phone and email stay hidden on public pages.</span>
+            </div>
+            <a href="portfolio.html" class="link-arrow" style="align-self:flex-start">View my portfolio page</a>
           </div>
-        </section>
+        </details>
+
+        <button type="button" id="reset-cv" class="text-btn" style="align-self:flex-start;color:var(--ink-3)">Clear all CV data</button>
       </div>
 
       <div class="preview-wrap">
-        <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><p class="micro mono">LIVE PREVIEW · A4</p><p class="micro" id="tpl-name"></p></div>
-        <div class="paper" aria-label="CV preview" data-no-i18n><div id="cv" class="cv"></div></div>
+        <div class="pv-tools">
+          <p class="micro mono" id="pv-label">PREVIEW</p>
+          <p class="micro" id="pv-pages"></p>
+        </div>
+        <div class="pv-outer" id="pv-outer" aria-label="CV preview">
+          <div class="pv-scale" id="pv-scale"><div id="cv" class="sheet" data-no-i18n></div></div>
+        </div>
+        <p class="hint no-print" style="margin-top:10px">To save as PDF: click Download PDF, choose “Save as PDF” as the printer and turn off “Headers and footers”.</p>
       </div>
     </div>
   </main>
