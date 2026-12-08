@@ -7,7 +7,7 @@
  *    in their CV in the Team Portal.
  */
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { db } from "./firebase.js?v=20261209g";
+import { db } from "./firebase.js?v=20261209m";
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

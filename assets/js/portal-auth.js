@@ -50,8 +50,8 @@ import {
   orderBy,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { auth, db } from "./firebase.js?v=20261209g";
-import { EMAILJS } from "./email-config.js?v=20261209g";
+import { auth, db } from "./firebase.js?v=20261209m";
+import { EMAILJS } from "./email-config.js?v=20261209m";
 
 const COLLECTION = "team_members";
 const EDITABLE = ["name", "nickname", "phone", "bio"];

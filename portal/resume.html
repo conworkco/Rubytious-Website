@@ -6,16 +6,16 @@
 <title>CV / Resume Builder — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261209g"></script>
-<script src="../assets/js/i18n.js?v=20261209g"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209g">
+<script src="../assets/js/i18n-th.js?v=20261209m"></script>
+<script src="../assets/js/i18n.js?v=20261209m"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209m">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Tinos:ital,wght@0,400;0,700;1,400&family=Arimo:ital,wght@0,400;0,600;0,700;1,400&family=Carlito:ital,wght@0,400;0,700;1,400&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209g">
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209m">
 <style id="cv-page">@page{size:A4;margin:18mm}</style>
-<script src="../assets/js/portal.js?v=20261209g" defer></script>
-<script type="module" src="../assets/js/portal-auth.js?v=20261209g"></script>
+<script src="../assets/js/portal.js?v=20261209m" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261209m"></script>
 </head>
 <body class="portal" data-page="resume">
 <div class="shell">
@@ -39,7 +39,7 @@
 
         <!-- Format -->
         <details class="panel panel-ed" open>
-          <summary><span>Format &amp; font</span></summary>
+          <summary><span class="sum-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg></span><span>Format &amp; font</span></summary>
           <div class="pbody">
             <div class="field"><span class="label">Template</span>
               <div id="tpls" role="radiogroup" aria-label="CV template" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -57,7 +57,7 @@
               </div>
               <p class="hint">Standard résumé fonts. Thai text uses Sarabun, the standard Thai document font.</p>
             </div>
-            <div class="fgrid">
+            <div class="fgrid fmt-grid">
               <div class="field"><span class="label">Text size</span>
                 <div class="seg" id="sizes" role="radiogroup" aria-label="Text size">
                   <button type="button" role="radio" data-size="10">10 pt</button><button type="button" role="radio" data-size="10.5">10.5 pt</button><button type="button" role="radio" data-size="11">11 pt</button><button type="button" role="radio" data-size="12">12 pt</button>
@@ -87,28 +87,50 @@
 
         <!-- Personal -->
         <details id="personal" class="panel panel-ed" open style="scroll-margin-top:16px">
-          <summary><span>Personal information</span></summary>
-          <div class="pbody">
-            <div class="photo-row">
-              <div class="photo-thumb" id="photo-thumb">No photo</div>
-              <div style="display:flex;flex-direction:column;gap:8px">
-                <div style="display:flex;gap:8px;flex-wrap:wrap">
-                  <label class="btn btn-ghost btn-sm" style="cursor:pointer">Upload photo<input id="photo" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only"></label>
+          <summary><span class="sum-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Personal information</span></summary>
+          <div class="pbody pi">
+            <div class="pi-photo">
+              <label class="photo-thumb" id="photo-thumb" for="photo" title="Upload photo"></label>
+              <div class="pi-photo-body">
+                <p class="pi-h">Profile photo</p>
+                <p id="photo-msg" class="hint">JPG, PNG or WebP · max 5 MB. Leave the photo off for jobs in the US, UK and Canada.</p>
+                <div class="pi-photo-actions">
+                  <label class="btn btn-ghost btn-sm" style="cursor:pointer"><span id="photo-btn-t">Upload photo</span><input id="photo" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only"></label>
                   <button type="button" id="photo-remove" class="btn btn-ghost btn-sm" hidden>Remove photo</button>
                 </div>
-                <label class="chk"><input type="checkbox" id="show-photo"> Show photo on CV</label>
-                <p id="photo-msg" class="hint">JPG, PNG or WebP · max 5 MB. Leave the photo off for jobs in the US, UK and Canada.</p>
+                <label class="switch"><input type="checkbox" id="show-photo"><span class="sw" aria-hidden="true"></span> Show photo on CV</label>
               </div>
             </div>
-            <div class="fgrid">
-              <div class="field full"><label class="label" for="cv-name">Full name</label><input id="cv-name" data-p="name" class="r-input" autocomplete="name" placeholder="e.g. Jane Smith"></div>
-              <div class="field full"><label class="label" for="cv-head">Professional headline</label><input id="cv-head" data-p="headline" class="r-input" placeholder="e.g. Product Designer · UX/UI"></div>
-              <div class="field"><label class="label" for="cv-email">Email</label><input id="cv-email" data-p="email" type="email" class="r-input" autocomplete="email" placeholder="name@email.com"></div>
-              <div class="field"><label class="label" for="cv-phone">Phone</label><input id="cv-phone" data-p="phone" type="tel" class="r-input" autocomplete="tel" placeholder="+66 81 234 5678"></div>
-              <div class="field"><label class="label" for="cv-loc">City, country</label><input id="cv-loc" data-p="location" class="r-input" placeholder="e.g. Bangkok, Thailand"></div>
-              <div class="field"><label class="label" for="cv-li">LinkedIn</label><input id="cv-li" data-p="link" class="r-input" placeholder="linkedin.com/in/yourname"></div>
-              <div class="field full"><label class="label" for="cv-web">Portfolio / website</label><input id="cv-web" data-p="web" class="r-input" placeholder="yourportfolio.com"></div>
-              <div class="field full"><label class="label" for="cv-sum">Professional summary</label><textarea id="cv-sum" data-p="summary" class="r-input" placeholder="2–4 sentences: who you are, your strongest skills and what you want to do next."></textarea></div>
+
+            <div class="pi-group">
+              <p class="pi-h">About you</p>
+              <div class="fgrid">
+                <div class="field full"><label class="label" for="cv-name">Full name</label><input id="cv-name" data-p="name" class="r-input" autocomplete="name" placeholder="e.g. Jane Smith"></div>
+                <div class="field full"><label class="label" for="cv-head">Professional headline</label><input id="cv-head" data-p="headline" class="r-input" placeholder="e.g. Product Designer · UX/UI"></div>
+              </div>
+            </div>
+
+            <div class="pi-group">
+              <p class="pi-h">Contact</p>
+              <div class="fgrid">
+                <div class="field"><label class="label" for="cv-email">Email</label><span class="in-ic"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="cv-email" data-p="email" type="email" class="r-input" autocomplete="email" placeholder="name@email.com"></span></div>
+                <div class="field"><label class="label" for="cv-phone">Phone</label><span class="in-ic"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><input id="cv-phone" data-p="phone" type="tel" class="r-input" autocomplete="tel" placeholder="+66 81 234 5678"></span></div>
+                <div class="field full"><label class="label" for="cv-loc">City, country</label><span class="in-ic"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input id="cv-loc" data-p="location" class="r-input" placeholder="e.g. Bangkok, Thailand"></span></div>
+              </div>
+            </div>
+
+            <div class="pi-group">
+              <p class="pi-h">Links</p>
+              <div class="fgrid">
+                <div class="field"><label class="label" for="cv-li">LinkedIn</label><span class="in-ic"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.5 7"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg><input id="cv-li" data-p="link" class="r-input" placeholder="linkedin.com/in/yourname"></span></div>
+                <div class="field"><label class="label" for="cv-web">Portfolio / website</label><span class="in-ic"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><input id="cv-web" data-p="web" class="r-input" placeholder="yourportfolio.com"></span></div>
+              </div>
+            </div>
+
+            <div class="pi-group">
+              <div class="pi-row"><label class="pi-h" for="cv-sum">Professional summary</label><span class="micro" id="sum-count" aria-live="polite" data-no-i18n></span></div>
+              <textarea id="cv-sum" data-p="summary" class="r-input" rows="5" placeholder="2–4 sentences: who you are, your strongest skills and what you want to do next."></textarea>
+              <p class="hint" style="margin:0">Aim for about 300–600 characters.</p>
             </div>
           </div>
         </details>
@@ -118,7 +140,7 @@
 
         <!-- Section order -->
         <details id="sections" class="panel panel-ed" style="scroll-margin-top:16px">
-          <summary><span>Section order</span></summary>
+          <summary><span class="sum-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span>Section order</span></summary>
           <div class="pbody">
             <p class="hint">Move sections up or down, or hide the ones you don't need.</p>
             <div id="sec-list" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -127,7 +149,7 @@
 
         <!-- Company website -->
         <details id="website" class="panel panel-ed" style="scroll-margin-top:16px">
-          <summary><span>On the company website</span></summary>
+          <summary><span class="sum-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg></span><span>On the company website</span></summary>
           <div class="pbody">
             <p class="small" style="margin:0">Skills, certificates and projects with <strong>“Show on the company website”</strong> ticked appear on your card on the Our Team page. They update by themselves when you save here, so you only edit once.</p>
             <p class="small" style="margin:0">Your contact details, work history, education and the rest of your CV are never shown on the website.</p>
@@ -138,7 +160,7 @@
 
         <!-- Share -->
         <details id="share" class="panel panel-ed" style="scroll-margin-top:16px">
-          <summary><span>Share my CV</span></summary>
+          <summary><span class="sum-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></span><span>Share my CV</span></summary>
           <div class="pbody">
             <p class="small" style="margin:0">Your full CV is private. Tick the teammates who may see it, then save. People you add get an email with a link; untick someone to take their access away.</p>
             <div id="share-list" class="share-list"><p class="hint">Loading team…</p></div>
@@ -154,7 +176,7 @@
           </div>
         </details>
 
-        <button type="button" id="reset-cv" class="text-btn" style="align-self:flex-start;color:var(--ink-3)">Clear all CV data</button>
+        <button type="button" id="reset-cv" class="text-btn reset-cv">Clear all CV data</button>
       </div>
 
       <div class="preview-wrap">

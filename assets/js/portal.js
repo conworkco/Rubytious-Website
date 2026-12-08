@@ -46,7 +46,7 @@
   // Order of each array: [admin, exec, finance, member]
   var DEFAULT_PERMS = {
     'attendance.own': [1, 1, 1, 1], 'attendance.team.view': [1, 1, 0, 0], 'attendance.export': [1, 1, 0, 0],
-    'finance.view': [1, 1, 1, 0], 'finance.records.manage': [1, 0, 1, 0],
+    'finance.view': [1, 1, 1, 1], 'finance.records.manage': [1, 0, 1, 0],
     'profile.own.edit': [1, 1, 1, 1], 'profile.publish': [1, 1, 1, 1], 'cv.share': [1, 1, 1, 1],
     'announcements.post': [1, 1, 0, 0], 'users.manage': [1, 0, 0, 0], 'roles.manage': [1, 0, 0, 0], 'audit.view': [1, 0, 0, 0]
   };
@@ -108,7 +108,7 @@
     var html =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 12px">' +
         '<a href="dashboard.html" aria-label="Rubytious Team Portal — dashboard" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">' +
-          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261209g" alt="" width="40" height="40">' +
+          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261209m" alt="" width="40" height="40">' +
           '<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:var(--f-head);font-weight:800;font-size:15px">Rubytious</span><span style="font-size:12px;color:var(--ink-2);font-weight:550">Team Portal</span></span>' +
         '</a>' +
         '<button type="button" class="icon-btn side-toggle" aria-label="Toggle menu" aria-expanded="true" style="width:40px;height:40px">' + I.menu + '</button>' +
@@ -117,7 +117,7 @@
       '<nav aria-label="Portal" style="display:flex;flex-direction:column;gap:2px">' +
         '<p class="side-group">Overview</p>' + link('dashboard', 'dashboard.html', 'dash', 'Dashboard') +
         '<p class="side-group">Workspace</p>' + link('attendance', 'attendance.html', 'clock', 'Attendance') +
-        (can('finance.view') ? link('finance', 'finance.html', 'chart', 'Company Finance', '<span class="badge b-mute" style="margin-left:auto;height:20px;font-size:10.5px;padding:0 7px">Restricted</span>') : '') +
+        link('finance', 'finance.html', 'chart', 'Company Finance') +
         '<p class="side-group">My professional profile</p>' +
         link('personal', 'resume.html#personal', 'user', 'Personal Information') +
         link('resume', 'resume.html', 'doc', 'CV / Resume Builder') +
@@ -714,6 +714,7 @@
       $('#trend').innerHTML =
         '<g stroke="rgba(41,37,38,.1)"><line x1="40" y1="30" x2="590" y2="30"/><line x1="40" y1="120" x2="590" y2="120"/><line x1="40" y1="210" x2="590" y2="210" stroke="rgba(41,37,38,.25)"/></g>' +
         '<g font-family="Inter, sans-serif" font-size="11" fill="#7A7072"><text x="0" y="34">' + esc(money(hi, 1)) + '</text><text x="0" y="214">' + esc(money(lo, 1)) + '</text></g>' +
+        '<path d="M' + X(0) + ' 210 L' + pts.split(' ').join(' L') + ' L' + X(5) + ' 210 Z" fill="rgba(185,35,43,.08)"/>' +
         '<polyline points="' + pts + '" fill="none" stroke="#B9232B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
         bal.map(function (v, i) { return '<circle cx="' + X(i) + '" cy="' + Y(v).toFixed(1) + '" r="4.5" fill="#FFFCF5" stroke="#B9232B" stroke-width="2.5"><title>' + esc(monLabel(months[i]) + ': ' + money(v)) + '</title></circle>'; }).join('') +
         '<g font-family="Inter, sans-serif" font-size="11" fill="#5E5557" text-anchor="middle">' + months.map(function (m, i) { return '<text x="' + X(i) + '" y="234">' + esc(monLabel(m)) + '</text>'; }).join('') + '</g>';
@@ -731,16 +732,25 @@
       }).join('') || '<p class="small" style="margin:0">' + esc(RubyPrefs.t('No expenses recorded this month.')) + '</p>';
     }
 
+    function dateLabel(d) { var p = String(d).split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(RubyPrefs.locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : esc(d); }
     function paintTx() {
       var canEdit = can('finance.records.manage');
+      var q = ($('#tx-q').value || '').trim().toLowerCase();
       $$('[data-txf]').forEach(function (b) { var on = b.getAttribute('data-txf') === filter; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-      var rows = list.filter(function (t) { return filter === 'all' || (filter === 'inc' ? t.type === 'Income' : t.type === 'Expense'); });
+      var rows = list.filter(function (t) {
+        if (filter !== 'all' && (filter === 'inc') !== (t.type === 'Income')) return false;
+        return !q || (t.desc + ' ' + t.cat + ' ' + RubyPrefs.t(t.cat) + ' ' + t.byName).toLowerCase().indexOf(q) > -1;
+      });
+      $('#tx-count').textContent = rows.length;
       $('#tx-body').innerHTML = rows.map(function (t) {
         var isInc = t.type === 'Income';
-        var rc = /^https?:\/\//i.test(t.receipt) ? '<a href="' + esc(t.receipt) + '" target="_blank" rel="noopener">' + esc(RubyPrefs.t('Open')) + '</a>' : '<span class="badge b-warn">' + esc(RubyPrefs.t('Missing')) + '</span>';
-        return '<tr><td>' + esc(t.date) + '</td><td style="font-weight:600" data-no-i18n>' + esc(t.desc) + '<span class="micro" style="display:block;font-weight:500">' + esc(t.byName) + '</span></td><td>' + esc(RubyPrefs.t(t.cat)) + '</td><td><span class="badge ' + (isInc ? 'b-ok' : 'b-mute') + '">' + esc(RubyPrefs.t(t.type)) + '</span></td><td>' + rc + '</td><td class="r num" style="color:' + (isInc ? 'var(--ok)' : 'var(--ink)') + '">' + (isInc ? '+' : '−') + money(t.amt) + '</td>' +
-          (canEdit ? '<td><button type="button" class="ent-btn del" data-del-tx="' + esc(t.id) + '" aria-label="Delete transaction">✕</button></td>' : '') + '</tr>';
-      }).join('') || '<tr><td colspan="7" class="small" style="text-align:center;padding:28px">' + esc(RubyPrefs.t('No transactions yet.')) + '</td></tr>';
+        var rc = /^https?:\/\//i.test(t.receipt) ? '<a class="fin-rc" href="' + esc(t.receipt) + '" target="_blank" rel="noopener">' + esc(RubyPrefs.t('Open')) + '</a>' : '<span class="micro">—</span>';
+        return '<tr><td class="fin-date">' + dateLabel(t.date) + '</td>' +
+          '<td><span class="fin-desc"><span class="fin-dot ' + (isInc ? 'in' : 'out') + '" aria-hidden="true">' + (isInc ? '↗' : '↘') + '</span><span><strong data-no-i18n>' + esc(t.desc) + '</strong><span class="micro" data-no-i18n>' + esc(t.byName) + '</span></span></span></td>' +
+          '<td><span class="fin-cat">' + esc(RubyPrefs.t(t.cat)) + '</span></td><td>' + rc + '</td>' +
+          '<td class="r num fin-amt-cell ' + (isInc ? 'in' : 'out') + '"><span class="sr-only">' + esc(RubyPrefs.t(t.type)) + ' </span>' + (isInc ? '+' : '−') + money(t.amt) + '</td>' +
+          (canEdit ? '<td class="r"><button type="button" class="ent-btn del" data-del-tx="' + esc(t.id) + '" aria-label="Delete transaction"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></td>' : '') + '</tr>';
+      }).join('') || '<tr><td colspan="6" class="small" style="text-align:center;padding:32px">' + esc(RubyPrefs.t(list.length ? 'No transactions match.' : 'No transactions yet.')) + '</td></tr>';
       $('#tx-del-h').hidden = !canEdit;
     }
 
@@ -749,7 +759,7 @@
       window.RubyAuth.txList().then(function (res) { list = res; paintCharts(); paintTx(); }, function (e) {
         if (window.console) console.warn('[Rubytious] finance:', e && e.code, e);
         var box = $('#fin-err'); box.hidden = false;
-        box.textContent = RubyPrefs.t(e && e.code === 'permission-denied' ? 'The database refused access. Your role in team_members must be admin, exec or finance.' : 'Could not load transactions. Please try again.');
+        box.textContent = RubyPrefs.t(e && e.code === 'permission-denied' ? 'The database refused access. Ask an administrator to check that your account is active and the Firestore rules are published.' : 'Could not load transactions. Please try again.');
         $('#tx-body').innerHTML = '';
       });
     }
@@ -771,12 +781,13 @@
         err(amt, parseFloat(amt.value) > 0 ? '' : 'Enter an amount greater than 0.');
         err(rc, !rc.value.trim() || /^https?:\/\/\S+$/i.test(rc.value.trim()) ? '' : 'Paste a full link that starts with https://');
         if (!$('#t-date').value) ok = false;
+        $('#t-type').value = ($('.fin-type .on') || {}).getAttribute ? $('.fin-type .on').getAttribute('data-ttype') : 'Expense';
         if (!ok) { var f1 = $('[aria-invalid=true]', form); if (f1) f1.focus(); return; }
         var btn = $('[type=submit]', form); btn.disabled = true;
         var t = { date: $('#t-date').value, desc: desc.value.trim(), cat: $('#t-cat').value, type: $('#t-type').value, amt: parseFloat(amt.value), receipt: rc.value.trim() };
         window.RubyAuth.txAdd(t).then(function () {
           audit('added ' + t.type.toLowerCase() + ' “' + t.desc + '” ' + money(t.amt), 'Finance');
-          form.reset(); $('#t-date').value = todayKey(); btn.disabled = false;
+          $('#t-desc').value = ''; $('#t-amt').value = ''; $('#t-receipt').value = ''; $('#t-date').value = todayKey(); btn.disabled = false;
           var sv = $('#tx-saved'); sv.hidden = false; setTimeout(function () { sv.hidden = true; }, 3000);
           load();
         }, function (e2) {
@@ -791,8 +802,18 @@
       if (!can('finance.view')) { deny(main, 'finance.view'); return; }
       main.innerHTML = tpl;
       var canEdit = can('finance.records.manage');
-      $('#access-label').textContent = RubyPrefs.t(canEdit ? 'Access: view + manage records' : 'Access: view overview & reports');
-      $('#add-panel').hidden = !canEdit;
+      $('#access-label').textContent = RubyPrefs.t(canEdit ? 'You can view and record transactions' : 'View only — administrators and the finance team record transactions');
+      $('#add-panel').hidden = true;
+      $('#open-add').hidden = !canEdit;
+      $('#open-add').addEventListener('click', function () { $('#add-panel').hidden = false; this.hidden = true; $('#t-amt').focus(); });
+      $('#close-add').addEventListener('click', function () { $('#add-panel').hidden = true; $('#open-add').hidden = false; $('#open-add').focus(); });
+      $('.fin-type').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ttype]'); if (!b) return;
+        $$('.fin-type [data-ttype]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+        $('#t-type').value = b.getAttribute('data-ttype');
+        $('#t-cat').value = b.getAttribute('data-ttype') === 'Income' ? 'Client project' : 'Software & tools';
+      });
+      $('#tx-q').addEventListener('input', paintTx);
       $$('[data-txf]').forEach(function (b) { b.addEventListener('click', function () { filter = b.getAttribute('data-txf'); paintTx(); }); });
       $('#tx-body').addEventListener('click', function (e) {
         var b = e.target.closest('[data-del-tx]'); if (!b) return;
@@ -859,6 +880,22 @@
       ['bullets', 'Details (one per line)', 'area', '', 1]] }
   };
   var ENTRY_KEYS = ['exp', 'edu', 'skills', 'projects', 'certs', 'langs', 'act'];
+  function svg(d, w) { return '<svg width="' + (w || 16) + '" height="' + (w || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var ICO = {
+    up: svg('<path d="M6 15l6-6 6 6"/>'), down: svg('<path d="M6 9l6 6 6-6"/>'),
+    del: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 15),
+    grip: svg('<circle cx="9" cy="7" r="1"/><circle cx="15" cy="7" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="17" r="1"/><circle cx="15" cy="17" r="1"/>', 16)
+  };
+  var SEC_PATHS = {
+    exp: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    edu: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+    skills: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>',
+    projects: '<path d="M3 7h6l2 2h10v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+    certs: '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/>',
+    langs: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    act: '<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 18.5a4 4 0 0 1 6.5-3"/>'
+  };
+  function SEC_IC(k) { return '<span class="sum-ic" aria-hidden="true">' + svg(SEC_PATHS[k] || '', 18) + '</span>'; }
   var PUBLIC_KEYS = ['skills', 'projects', 'certs'];
   /* Each signed-in member has their own copy in this browser; Firestore (cvs/{uid}) is the real copy. */
   function cvKey() { var s = session() || {}; return 'ruby.cv.' + (s.uid || 'local'); }
@@ -952,12 +989,20 @@
       input.value = draft.p[k] || '';
       input.addEventListener('input', function () { draft.p[k] = input.value; changed(); });
     });
+    function paintCount() {
+      var n = ($('#cv-sum').value || '').trim().length, el = $('#sum-count');
+      el.textContent = n + (TH() ? ' ตัวอักษร' : ' characters');
+      el.className = 'micro ' + (n > 700 ? 'count-warn' : (n >= 300 ? 'count-ok' : ''));
+    }
+    $('#cv-sum').addEventListener('input', paintCount); paintCount();
 
     /* ---------- photo ---------- */
     function paintPhoto() {
       var t = $('#photo-thumb');
       t.style.backgroundImage = draft.photo ? 'url(' + draft.photo + ')' : '';
-      t.textContent = draft.photo ? '' : 'No photo';
+      t.classList.toggle('has-photo', !!draft.photo);
+      t.innerHTML = draft.photo ? '' : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>' + esc(RubyPrefs.t('Add photo')) + '</span>';
+      $('#photo-btn-t').textContent = RubyPrefs.t(draft.photo ? 'Change photo' : 'Upload photo');
       $('#photo-remove').hidden = !draft.photo;
       $('#show-photo').checked = !!draft.showPhoto;
     }
@@ -1000,16 +1045,18 @@
     }
     function panelHTML(k) {
       var list = draft[k];
-      return '<details class="panel panel-ed" id="ed-' + k + '" data-panel="' + k + '"' + (list.length ? '' : '') + ' style="scroll-margin-top:16px">' +
-        '<summary><span>' + LABELS[k] + '</span><span class="cnt">' + list.length + '</span></summary><div class="pbody">' +
+      return '<details class="panel panel-ed" id="ed-' + k + '" data-panel="' + k + '" style="scroll-margin-top:16px">' +
+        '<summary>' + SEC_IC(k) + '<span>' + LABELS[k] + '</span><span class="cnt' + (list.length ? ' has' : '') + '">' + list.length + '</span></summary><div class="pbody">' +
         list.map(function (it, i) {
-          return '<div class="ent"><div class="ent-head"><strong>' + esc(entryTitle(k, it)) + '</strong>' +
-            '<button type="button" class="ent-btn" data-act="up" data-k="' + k + '" data-i="' + i + '" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-            '<button type="button" class="ent-btn" data-act="down" data-k="' + k + '" data-i="' + i + '" aria-label="Move down"' + (i === list.length - 1 ? ' disabled' : '') + '>↓</button>' +
-            '<button type="button" class="ent-btn del" data-act="del" data-k="' + k + '" data-i="' + i + '" aria-label="Delete entry">✕</button></div>' +
+          return '<div class="ent"><div class="ent-head"><span class="ent-n" aria-hidden="true">' + (i + 1) + '</span><strong>' + esc(entryTitle(k, it)) + '</strong>' +
+            '<span class="ent-tools">' +
+            '<button type="button" class="ent-btn" data-act="up" data-k="' + k + '" data-i="' + i + '" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>' + ICO.up + '</button>' +
+            '<button type="button" class="ent-btn" data-act="down" data-k="' + k + '" data-i="' + i + '" aria-label="Move down"' + (i === list.length - 1 ? ' disabled' : '') + '>' + ICO.down + '</button>' +
+            '<button type="button" class="ent-btn del" data-act="del" data-k="' + k + '" data-i="' + i + '" aria-label="Delete entry">' + ICO.del + '</button></span></div>' +
             '<div class="fgrid">' + SCHEMA[k].fields.map(function (f) { return fieldHTML(k, i, f, it); }).join('') + '</div></div>';
         }).join('') +
-        '<button type="button" class="btn btn-ghost btn-sm add-ent" data-act="add" data-k="' + k + '">+ ' + SCHEMA[k].add + '</button>' +
+        (list.length ? '' : '<p class="ent-empty">' + esc(RubyPrefs.t('Nothing here yet.')) + '</p>') +
+        '<button type="button" class="add-ent" data-act="add" data-k="' + k + '">' + svg('<path d="M12 5v14M5 12h14"/>') + SCHEMA[k].add + '</button>' +
         '</div></details>';
     }
     function paintPanels(openKey, focusLast) {
@@ -1037,19 +1084,26 @@
       var k = b.getAttribute('data-k'), i = Number(b.getAttribute('data-i')), list = draft[k], act = b.getAttribute('data-act');
       if (act === 'add') { list.push(PUBLIC_KEYS.indexOf(k) > -1 ? { pub: true } : {}); paintPanels(k, true); changed(); return; }
       if (act === 'del') { if (!confirm(RubyPrefs.lang() === 'th' ? 'ลบรายการนี้?' : 'Delete this entry?')) return; list.splice(i, 1); }
-      if (act === 'up' && i > 0) { var t = list[i - 1]; list[i - 1] = list[i]; list[i] = t; }
-      if (act === 'down' && i < list.length - 1) { var t2 = list[i + 1]; list[i + 1] = list[i]; list[i] = t2; }
+      var ni = i;
+      if (act === 'up' && i > 0) { var t = list[i - 1]; list[i - 1] = list[i]; list[i] = t; ni = i - 1; }
+      if (act === 'down' && i < list.length - 1) { var t2 = list[i + 1]; list[i + 1] = list[i]; list[i] = t2; ni = i + 1; }
       paintPanels(k); changed();
+      // keep keyboard focus on the item that moved (or near the one that was deleted)
+      var again = act === 'del'
+        ? ($('#ed-' + k + ' [data-act="del"][data-i="' + Math.min(i, list.length - 1) + '"]') || $('#ed-' + k + ' [data-act="add"]'))
+        : $('#ed-' + k + ' [data-act="' + act + '"][data-i="' + ni + '"]');
+      if (again && again.disabled) again = $('#ed-' + k + ' [data-act="' + (act === 'up' ? 'down' : 'up') + '"][data-i="' + ni + '"]');
+      if (again) again.focus({ preventScroll: true });
     });
 
     /* ---------- section order ---------- */
     function paintSections() {
       $('#sec-list').innerHTML = draft.order.map(function (k, i) {
         var hid = !!draft.hidden[k];
-        return '<div class="sec-row"><span style="flex:1" class="' + (hid ? 'off' : '') + '">' + LABELS[k] + '</span>' +
-          '<button type="button" data-move="' + i + '" data-dir="-1" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-          '<button type="button" data-move="' + i + '" data-dir="1" aria-label="Move down"' + (i === draft.order.length - 1 ? ' disabled' : '') + '>↓</button>' +
-          '<button type="button" data-hide="' + k + '" aria-pressed="' + !hid + '" style="font-weight:650;min-width:72px">' + (hid ? 'Hidden' : 'Shown') + '</button></div>';
+        return '<div class="sec-row' + (hid ? ' is-off' : '') + '"><span class="sec-grip" aria-hidden="true">' + ICO.grip + '</span><span class="sec-name">' + LABELS[k] + '</span>' +
+          '<button type="button" class="sec-vis" data-hide="' + k + '" aria-pressed="' + !hid + '"><span class="sw" aria-hidden="true"></span>' + (hid ? 'Hidden' : 'Shown') + '</button>' +
+          '<button type="button" class="ent-btn" data-move="' + i + '" data-dir="-1" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>' + ICO.up + '</button>' +
+          '<button type="button" class="ent-btn" data-move="' + i + '" data-dir="1" aria-label="Move down"' + (i === draft.order.length - 1 ? ' disabled' : '') + '>' + ICO.down + '</button></div>';
       }).join('');
     }
     $('#sec-list').addEventListener('click', function (e) {

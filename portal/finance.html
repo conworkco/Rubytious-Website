@@ -6,22 +6,22 @@
 <title>Company Finance — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261209g"></script>
-<script src="../assets/js/i18n.js?v=20261209g"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209g">
+<script src="../assets/js/i18n-th.js?v=20261209m"></script>
+<script src="../assets/js/i18n.js?v=20261209m"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209m">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209g">
-<script src="../assets/js/portal.js?v=20261209g" defer></script>
-<script type="module" src="../assets/js/portal-auth.js?v=20261209g"></script>
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209m">
+<script src="../assets/js/portal.js?v=20261209m" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261209m"></script>
 </head>
 <body class="portal" data-page="finance">
 <div class="shell">
   <div class="side"><aside id="portal-sidebar" data-active="finance" aria-label="Portal navigation"></aside></div>
   <main class="content">
     <div class="page-head">
-      <div style="display:flex;flex-direction:column;gap:6px"><p class="eyebrow">Workspace · restricted</p><h1 class="h2" style="font-size:clamp(28px,3vw,40px)">Company finance</h1></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><p class="eyebrow">Workspace</p><h1 class="h2" style="font-size:clamp(28px,3vw,40px)">Company finance</h1></div>
     </div>
 
     <div id="finance-main"></div>
@@ -29,61 +29,69 @@
     <!-- Rendered by portal.js only for roles with finance.view.
          In production this markup's DATA must come from a permission-checked API, never be shipped in the page. -->
     <template id="finance-template">
-      <div style="display:flex;flex-direction:column;gap:24px">
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between">
-          <span class="badge b-mute" id="access-label"></span>
-          <button type="button" id="export-tx" class="btn btn-dark btn-sm">Export transactions (CSV)</button>
+      <div class="fin">
+        <div class="fin-bar">
+          <span class="badge b-mute fin-access" id="access-label"></span>
+          <div class="fin-actions">
+            <button type="button" id="open-add" class="btn btn-primary btn-sm" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Record a transaction</button>
+            <button type="button" id="export-tx" class="btn btn-ghost btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export CSV</button>
+          </div>
         </div>
         <div id="fin-err" class="alert alert-err" role="alert" hidden></div>
 
-        <div class="grid-4" style="gap:16px">
-          <div class="panel" style="padding:20px"><p class="stat-label">Income · 6 months</p><p class="stat-val" id="k-inc">—</p><p class="micro" style="margin-top:6px" data-range></p></div>
-          <div class="panel" style="padding:20px"><p class="stat-label">Expenses · 6 months</p><p class="stat-val" id="k-exp">—</p><p class="micro" style="margin-top:6px" data-range></p></div>
-          <div class="panel" style="padding:20px;background:var(--surface-dark);color:#F9F4E8;border-color:var(--ink)"><p class="stat-label" style="color:rgba(249,244,232,.75)">Balance from recorded transactions</p><p class="stat-val" style="color:#FFFCF5" id="k-bal">—</p><p class="micro" style="margin-top:6px;color:rgba(249,244,232,.7)">All income minus all expenses</p></div>
-          <div class="panel" style="padding:20px"><p class="stat-label">Net · 6 months</p><p class="stat-val" id="k-net">—</p><p class="micro" style="margin-top:6px">Income − expenses</p></div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px">
-          <section class="panel" aria-labelledby="ch1" style="padding:24px">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 id="ch1" class="h4">Monthly income &amp; expenses</h2>
-              <div class="legend"><span><i class="bi"></i>Income</span><span><i class="be"></i>Expenses</span></div>
+        <section class="panel fin-add" id="add-panel" aria-labelledby="add-t" hidden>
+          <div class="fin-add-head"><h2 id="add-t" class="h4">Record a transaction</h2><button type="button" id="close-add" class="text-btn">Close</button></div>
+          <form id="tx-form" novalidate>
+            <div class="seg fin-type" role="radiogroup" aria-label="Type">
+              <button type="button" role="radio" data-ttype="Income"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>Income</button>
+              <button type="button" role="radio" data-ttype="Expense" class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17M15 17H7V9"/></svg>Expense</button>
             </div>
-            <div class="bars" id="bars" role="group" aria-label="Monthly income and expenses, last 6 months" style="margin-top:16px"></div>
-            <div class="xl" id="bars-x" aria-hidden="true"></div>
-          </section>
-          <section class="panel" aria-labelledby="ch2" style="padding:24px">
-            <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="ch2" class="h4">Balance trend</h2><span class="micro">End of each month</span></div>
-            <svg class="chart" id="trend" viewBox="0 0 600 244" role="img" aria-label="Balance trend" style="width:100%;height:auto;margin-top:16px;overflow:visible"></svg>
-          </section>
-          <section class="panel" aria-labelledby="ch3" style="padding:24px;display:flex;flex-direction:column;gap:16px">
-            <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="ch3" class="h4">Expense breakdown · <span id="cat-month" data-no-i18n></span></h2><span class="micro" id="cat-total"></span></div>
-            <div id="cats" style="display:flex;flex-direction:column;gap:16px"></div>
-          </section>
-        </div>
-
-        <section class="panel" id="add-panel" aria-labelledby="add-t" style="padding:24px;display:flex;flex-direction:column;gap:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 id="add-t" class="h4">Record a transaction</h2><span class="micro">Every change is written to the audit log with your name and time.</span></div>
-          <form id="tx-form" novalidate style="display:flex;flex-direction:column;gap:14px">
-            <div class="add-grid">
-              <div class="field"><label class="label" for="t-type">Type</label><select id="t-type" class="r-input"><option value="Expense">Expense</option><option value="Income">Income</option></select></div>
+            <input type="hidden" id="t-type" value="Expense">
+            <div class="fin-form-grid">
+              <div class="field"><label class="label" for="t-amt">Amount (฿)</label><input id="t-amt" type="number" min="0" step="0.01" inputmode="decimal" class="r-input fin-amt" placeholder="0.00" aria-describedby="t-amt-e"><p id="t-amt-e" class="err" hidden></p></div>
               <div class="field"><label class="label" for="t-date">Date</label><input id="t-date" type="date" class="r-input"></div>
               <div class="field"><label class="label" for="t-cat">Category</label><select id="t-cat" class="r-input"><option value="Client project">Client project</option><option value="Salaries">Salaries</option><option value="Software &amp; tools" selected>Software &amp; tools</option><option value="Office &amp; rent">Office &amp; rent</option><option value="Marketing">Marketing</option><option value="Other">Other</option></select></div>
-              <div class="field"><label class="label" for="t-desc">Description</label><input id="t-desc" class="r-input" placeholder="What is this for?" aria-describedby="t-desc-e"><p id="t-desc-e" class="err" hidden></p></div>
-              <div class="field"><label class="label" for="t-amt">Amount (฿)</label><input id="t-amt" type="number" min="0" step="0.01" inputmode="decimal" class="r-input" placeholder="0.00" aria-describedby="t-amt-e"><p id="t-amt-e" class="err" hidden></p></div>
-              <div class="field"><label class="label" for="t-receipt">Receipt link (optional)</label><input id="t-receipt" type="url" class="r-input" placeholder="https://drive.google.com/…" aria-describedby="t-receipt-e" data-no-i18n><p id="t-receipt-e" class="err" hidden></p><p class="hint" style="margin:0">Upload the receipt to the team Google Drive and paste its link here.</p></div>
+              <div class="field fin-wide"><label class="label" for="t-desc">Description</label><input id="t-desc" class="r-input" placeholder="What is this for?" aria-describedby="t-desc-e" data-no-i18n><p id="t-desc-e" class="err" hidden></p></div>
+              <div class="field fin-wide"><label class="label" for="t-receipt">Receipt link (optional)</label><input id="t-receipt" type="url" class="r-input" placeholder="https://drive.google.com/…" aria-describedby="t-receipt-e" data-no-i18n><p id="t-receipt-e" class="err" hidden></p><p class="hint" style="margin:0">Upload the receipt to the team Google Drive and paste its link here.</p></div>
             </div>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="submit" class="btn btn-primary btn-sm">Save transaction</button><span id="tx-saved" role="status" class="badge b-ok" hidden>Saved · audit entry created</span></div>
+            <div class="prof-actions"><button type="submit" class="btn btn-primary btn-sm">Save transaction</button><span id="tx-saved" role="status" class="badge b-ok" hidden>Saved · audit entry created</span><span class="micro" style="margin-left:auto">Every change is written to the audit log with your name and time.</span></div>
           </form>
         </section>
 
-        <section class="panel" id="records" aria-labelledby="tx-t" style="padding-top:8px;scroll-margin-top:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 24px">
-            <h2 id="tx-t" class="h4">Transactions</h2>
-            <div class="seg" role="group" aria-label="Filter transactions">
-              <button type="button" data-txf="all" class="on" aria-pressed="true">All</button><button type="button" data-txf="inc" aria-pressed="false">Income</button><button type="button" data-txf="exp" aria-pressed="false">Expenses</button>
+        <div class="fin-kpis">
+          <div class="panel kpi kpi-in"><span class="kpi-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></span><p class="stat-label">Income · 6 months</p><p class="stat-val" id="k-inc">—</p><p class="micro" data-range></p></div>
+          <div class="panel kpi kpi-out"><span class="kpi-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17M15 17H7V9"/></svg></span><p class="stat-label">Expenses · 6 months</p><p class="stat-val" id="k-exp">—</p><p class="micro" data-range></p></div>
+          <div class="panel kpi kpi-net"><span class="kpi-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span><p class="stat-label">Net · 6 months</p><p class="stat-val" id="k-net">—</p><p class="micro">Income − expenses</p></div>
+          <div class="panel kpi kpi-bal"><span class="kpi-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1z"/><path d="M4 7l11-3v3M16 13.5h.01"/></svg></span><p class="stat-label">Balance from recorded transactions</p><p class="stat-val" id="k-bal">—</p><p class="micro">All income minus all expenses</p></div>
+        </div>
+
+        <div class="fin-charts">
+          <section class="panel fin-chart fin-c-bars" aria-labelledby="ch1">
+            <div class="fin-chart-head"><h2 id="ch1" class="h4">Monthly income &amp; expenses</h2><div class="legend"><span><i class="bi"></i>Income</span><span><i class="be"></i>Expenses</span></div></div>
+            <div class="bars" id="bars" role="group" aria-label="Monthly income and expenses, last 6 months"></div>
+            <div class="xl" id="bars-x" aria-hidden="true"></div>
+          </section>
+          <section class="panel fin-chart fin-c-cats" aria-labelledby="ch3">
+            <div class="fin-chart-head"><h2 id="ch3" class="h4"><span>Expense breakdown</span> · <span id="cat-month" data-no-i18n></span></h2><span class="micro" id="cat-total" data-no-i18n></span></div>
+            <div id="cats" class="fin-cats"></div>
+          </section>
+          <section class="panel fin-chart fin-c-trend" aria-labelledby="ch2">
+            <div class="fin-chart-head"><h2 id="ch2" class="h4">Balance trend</h2><span class="micro">End of each month</span></div>
+            <svg class="chart" id="trend" viewBox="0 0 600 244" role="img" aria-label="Balance trend"></svg>
+          </section>
+        </div>
+
+        <section class="panel fin-tx" id="records" aria-labelledby="tx-t">
+          <div class="fin-tx-head">
+            <h2 id="tx-t" class="h4">Transactions <span class="badge b-mute" id="tx-count" data-no-i18n></span></h2>
+            <div class="fin-tx-tools">
+              <span class="in-ic fin-search"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="tx-q" type="search" class="r-input" placeholder="Search description or category" aria-label="Search transactions" data-no-i18n></span>
+              <div class="seg fin-filter" role="group" aria-label="Filter transactions">
+                <button type="button" data-txf="all" class="on" aria-pressed="true">All</button><button type="button" data-txf="inc" aria-pressed="false">Income</button><button type="button" data-txf="exp" aria-pressed="false">Expenses</button>
+              </div>
             </div>
           </div>
-          <div class="scroll-x"><table class="tbl"><thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Receipt</th><th scope="col" class="r">Amount</th><th scope="col" id="tx-del-h"><span class="sr-only">Delete</span></th></tr></thead><tbody id="tx-body"></tbody></table></div>
+          <div class="scroll-x"><table class="tbl fin-tbl"><thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Receipt</th><th scope="col" class="r">Amount</th><th scope="col" id="tx-del-h"><span class="sr-only">Delete</span></th></tr></thead><tbody id="tx-body"></tbody></table></div>
         </section>
       </div>
     </template>
