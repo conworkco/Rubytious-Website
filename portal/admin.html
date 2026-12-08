@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roles &amp; Permissions — Rubytious Team Portal</title>
+<title>Team Management — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261209c"></script>
-<script src="../assets/js/i18n.js?v=20261209c"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209c">
+<script src="../assets/js/i18n-th.js?v=20261209g"></script>
+<script src="../assets/js/i18n.js?v=20261209g"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209g">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209c">
-<script src="../assets/js/portal.js?v=20261209c" defer></script>
-<script type="module" src="../assets/js/portal-auth.js?v=20261209c"></script>
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209g">
+<script src="../assets/js/portal.js?v=20261209g" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261209g"></script>
 </head>
 <body class="portal" data-page="admin">
 <div class="shell">
@@ -23,45 +23,47 @@
     <div class="page-head">
       <div style="display:flex;flex-direction:column;gap:6px">
         <p class="eyebrow">Administration</p>
-        <h1 class="h2" style="font-size:clamp(28px,3vw,40px)">Roles &amp; permissions</h1>
-        <p class="small">Permissions belong to roles, never to named people.</p>
+        <h1 class="h2" style="font-size:clamp(28px,3vw,40px)">Team management</h1>
+        <p class="small">Approve new members and set their role, position, department and website card.</p>
       </div>
-      <label class="role-pick">Preview as
-        <select class="r-input" data-role-switch><option value="admin">Administrator</option><option value="exec">Executive</option><option value="finance">Finance Team</option><option value="member">Team Member</option></select>
-      </label>
     </div>
 
     <div id="admin-main"></div>
 
     <template id="admin-template">
       <div style="display:flex;flex-direction:column;gap:24px">
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
-          <span id="dirty" class="badge b-warn" hidden>Unsaved changes</span>
-          <button type="button" id="reset-defaults" class="btn btn-ghost btn-sm">Reset to defaults</button>
-          <button type="button" id="discard" class="btn btn-ghost btn-sm">Discard</button>
-          <button type="button" id="save" class="btn btn-primary btn-sm">Save permissions</button>
-        </div>
-        <div id="saved" class="alert alert-ok" role="status" hidden>Permissions saved. An entry was added to the audit log. Switch “Preview as” to see the effect.</div>
+        <div id="mem-err" class="alert alert-err" role="alert" hidden></div>
 
-        <section class="panel" aria-labelledby="mx-t" style="padding-top:8px">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px;gap:12px;flex-wrap:wrap"><h2 id="mx-t" class="h4">Permission matrix</h2><span class="sample">Stored in this browser (demo)</span></div>
-          <div class="scroll-x">
-            <table class="tbl mx">
-              <thead><tr><th scope="col">Permission</th><th scope="col">Administrator</th><th scope="col">Executive / Mgmt</th><th scope="col">Finance Team</th><th scope="col">Team Member</th></tr></thead>
-              <tbody id="mx-body"></tbody>
-            </table>
+        <section id="pending-wrap" class="panel pending" aria-labelledby="pend-t" style="padding-top:8px" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px;gap:12px;flex-wrap:wrap">
+            <h2 id="pend-t" class="h4">Waiting for approval <span class="badge b-warn" id="pending-count"></span></h2>
+            <span class="micro">Fill in position and department, tick Active, then Save.</span>
           </div>
-          <p class="micro" style="padding:14px 24px">Locked: administrators always keep role management, so the system can’t be left without an admin.</p>
+          <div class="scroll-x"><table class="tbl mem-tbl"><thead><tr><th scope="col">Member</th><th scope="col">Position</th><th scope="col">Department</th><th scope="col">Role</th><th scope="col">Website card</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Save</span></th></tr></thead><tbody id="pending-body"></tbody></table></div>
         </section>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:20px">
-          <section id="members" class="panel" aria-labelledby="mem-t" style="padding-top:8px;scroll-margin-top:16px">
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px;gap:12px"><h2 id="mem-t" class="h4">Team members</h2><button type="button" class="btn btn-dark btn-sm" disabled title="Needs backend">Invite member</button></div>
-            <div class="scroll-x"><table class="tbl"><thead><tr><th scope="col">Member</th><th scope="col">Department</th><th scope="col">Role</th><th scope="col">Status</th></tr></thead><tbody id="mem-body"></tbody></table></div>
+        <section id="members" class="panel" aria-labelledby="mem-t" style="padding-top:8px;scroll-margin-top:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px;gap:12px;flex-wrap:wrap">
+            <h2 id="mem-t" class="h4">Team members</h2>
+            <button type="button" id="copy-signup" class="btn btn-dark btn-sm">Copy sign-up link</button>
+          </div>
+          <p class="micro" style="padding:0 24px 12px;margin:0">New members sign up with the link, then appear under “Waiting for approval”. “Website card” is the ID of their card on the Our Team page (ceo, cto, ops-1 …).</p>
+          <div class="scroll-x"><table class="tbl mem-tbl"><thead><tr><th scope="col">Member</th><th scope="col">Position</th><th scope="col">Department</th><th scope="col">Role</th><th scope="col">Website card</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Save</span></th></tr></thead><tbody id="mem-body"><tr><td colspan="7" class="small" style="text-align:center;padding:24px">Loading…</td></tr></tbody></table></div>
+        </section>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px">
+          <section id="roles" class="panel" aria-labelledby="mx-t" style="padding-top:8px;scroll-margin-top:16px">
+            <div style="padding:16px 24px"><h2 id="mx-t" class="h4" style="margin:0">What each role can do</h2><p class="micro" style="margin:6px 0 0">Enforced by the Firestore Security Rules.</p></div>
+            <div class="scroll-x">
+              <table class="tbl mx">
+                <thead><tr><th scope="col">Permission</th><th scope="col">Administrator</th><th scope="col">Executive / Mgmt</th><th scope="col">Finance Team</th><th scope="col">Team Member</th></tr></thead>
+                <tbody id="mx-body"></tbody>
+              </table>
+            </div>
           </section>
           <section id="audit" class="panel" aria-labelledby="audit-t" style="padding:24px;scroll-margin-top:16px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 id="audit-t" class="h4">Audit log</h2><span class="sample">Sample</span></div>
-            <div id="log-list"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 id="audit-t" class="h4">Audit log</h2><span class="micro">Latest 60 entries</span></div>
+            <div id="log-list"><p class="small" style="margin:0">Loading…</p></div>
           </section>
         </div>
       </div>

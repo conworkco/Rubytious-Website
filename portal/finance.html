@@ -6,15 +6,15 @@
 <title>Company Finance — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261209c"></script>
-<script src="../assets/js/i18n.js?v=20261209c"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209c">
+<script src="../assets/js/i18n-th.js?v=20261209g"></script>
+<script src="../assets/js/i18n.js?v=20261209g"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209g">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209c">
-<script src="../assets/js/portal.js?v=20261209c" defer></script>
-<script type="module" src="../assets/js/portal-auth.js?v=20261209c"></script>
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209g">
+<script src="../assets/js/portal.js?v=20261209g" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261209g"></script>
 </head>
 <body class="portal" data-page="finance">
 <div class="shell">
@@ -22,9 +22,6 @@
   <main class="content">
     <div class="page-head">
       <div style="display:flex;flex-direction:column;gap:6px"><p class="eyebrow">Workspace · restricted</p><h1 class="h2" style="font-size:clamp(28px,3vw,40px)">Company finance</h1></div>
-      <label class="role-pick">Preview as
-        <select class="r-input" data-role-switch><option value="admin">Administrator</option><option value="exec">Executive / Management</option><option value="finance">Finance Team</option><option value="member">Team Member</option></select>
-      </label>
     </div>
 
     <div id="finance-main"></div>
@@ -33,17 +30,17 @@
          In production this markup's DATA must come from a permission-checked API, never be shipped in the page. -->
     <template id="finance-template">
       <div style="display:flex;flex-direction:column;gap:24px">
-        <div class="sample-banner" role="note">
-          <span class="sample" style="background:var(--paper)">Sample data</span>
-          <span><strong>Development only.</strong> Every figure on this page is illustrative and is not Rubytious financial data.</span>
-          <span style="margin-left:auto" class="badge b-mute" id="access-label"></span>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+          <span class="badge b-mute" id="access-label"></span>
+          <button type="button" id="export-tx" class="btn btn-dark btn-sm">Export transactions (CSV)</button>
         </div>
+        <div id="fin-err" class="alert alert-err" role="alert" hidden></div>
 
         <div class="grid-4" style="gap:16px">
-          <div class="panel" style="padding:20px"><p class="stat-label">Total revenue · 6 mo</p><p class="stat-val">฿2,915,000</p><p class="micro" style="margin-top:6px">Jun – Nov 2026</p></div>
-          <div class="panel" style="padding:20px"><p class="stat-label">Total expenses · 6 mo</p><p class="stat-val">฿2,150,000</p><p class="micro" style="margin-top:6px">Jun – Nov 2026</p></div>
-          <div class="panel" style="padding:20px;background:var(--surface-dark);color:#F9F4E8;border-color:var(--ink)"><p class="stat-label" style="color:rgba(249,244,232,.75)">Current cash balance</p><p class="stat-val" style="color:#FFFCF5">฿1,965,000</p><p class="micro" style="margin-top:6px;color:rgba(249,244,232,.65)">As of 28 Nov 2026</p></div>
-          <div class="panel" style="padding:20px"><p class="stat-label">Net cash flow · 6 mo</p><p class="stat-val" style="color:var(--ok)">+฿765,000</p><p class="micro" style="margin-top:6px">Revenue − expenses</p></div>
+          <div class="panel" style="padding:20px"><p class="stat-label">Income · 6 months</p><p class="stat-val" id="k-inc">—</p><p class="micro" style="margin-top:6px" data-range></p></div>
+          <div class="panel" style="padding:20px"><p class="stat-label">Expenses · 6 months</p><p class="stat-val" id="k-exp">—</p><p class="micro" style="margin-top:6px" data-range></p></div>
+          <div class="panel" style="padding:20px;background:var(--surface-dark);color:#F9F4E8;border-color:var(--ink)"><p class="stat-label" style="color:rgba(249,244,232,.75)">Balance from recorded transactions</p><p class="stat-val" style="color:#FFFCF5" id="k-bal">—</p><p class="micro" style="margin-top:6px;color:rgba(249,244,232,.7)">All income minus all expenses</p></div>
+          <div class="panel" style="padding:20px"><p class="stat-label">Net · 6 months</p><p class="stat-val" id="k-net">—</p><p class="micro" style="margin-top:6px">Income − expenses</p></div>
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px">
@@ -51,23 +48,15 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 id="ch1" class="h4">Monthly income &amp; expenses</h2>
               <div class="legend"><span><i class="bi"></i>Income</span><span><i class="be"></i>Expenses</span></div>
             </div>
-            <div class="bars" id="bars" role="group" aria-label="Sample monthly income and expenses, June to November 2026" style="margin-top:16px"></div>
+            <div class="bars" id="bars" role="group" aria-label="Monthly income and expenses, last 6 months" style="margin-top:16px"></div>
             <div class="xl" id="bars-x" aria-hidden="true"></div>
           </section>
           <section class="panel" aria-labelledby="ch2" style="padding:24px">
-            <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="ch2" class="h4">Cash balance trend</h2><span class="micro">฿ thousands</span></div>
-            <svg class="chart" viewBox="0 0 600 240" role="img" aria-label="Sample cash balance rising from 1,310 thousand baht in June to 1,965 thousand in November" style="width:100%;height:auto;margin-top:16px;overflow:visible">
-              <g stroke="rgba(41,37,38,.1)" stroke-width="1"><line x1="40" y1="20" x2="590" y2="20"/><line x1="40" y1="90" x2="590" y2="90"/><line x1="40" y1="160" x2="590" y2="160"/><line x1="40" y1="220" x2="590" y2="220" stroke="rgba(41,37,38,.25)"/></g>
-              <g font-family="Inter, sans-serif" font-size="11" fill="#7A7072"><text x="0" y="24">2,000</text><text x="0" y="94">1,700</text><text x="0" y="164">1,400</text></g>
-              <path d="M60 197 L162 189 L264 154 L366 122 L468 89 L570 44 L570 220 L60 220 Z" fill="rgba(185,35,43,.08)"/>
-              <polyline points="60,197 162,189 264,154 366,122 468,89 570,44" fill="none" stroke="#B9232B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-              <g fill="#FFFCF5" stroke="#B9232B" stroke-width="2.5"><circle cx="60" cy="197" r="4.5"/><circle cx="162" cy="189" r="4.5"/><circle cx="264" cy="154" r="4.5"/><circle cx="366" cy="122" r="4.5"/><circle cx="468" cy="89" r="4.5"/><circle cx="570" cy="44" r="5.5" fill="#B9232B"/></g>
-              <text x="570" y="30" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="13" fill="#292526">1,965</text>
-              <g font-family="Inter, sans-serif" font-size="11" fill="#5E5557" text-anchor="middle"><text x="60" y="238">Jun</text><text x="162" y="238">Jul</text><text x="264" y="238">Aug</text><text x="366" y="238">Sep</text><text x="468" y="238">Oct</text><text x="570" y="238">Nov</text></g>
-            </svg>
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="ch2" class="h4">Balance trend</h2><span class="micro">End of each month</span></div>
+            <svg class="chart" id="trend" viewBox="0 0 600 244" role="img" aria-label="Balance trend" style="width:100%;height:auto;margin-top:16px;overflow:visible"></svg>
           </section>
           <section class="panel" aria-labelledby="ch3" style="padding:24px;display:flex;flex-direction:column;gap:16px">
-            <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="ch3" class="h4">Expense breakdown · November</h2><span class="micro">฿410k</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="ch3" class="h4">Expense breakdown · <span id="cat-month" data-no-i18n></span></h2><span class="micro" id="cat-total"></span></div>
             <div id="cats" style="display:flex;flex-direction:column;gap:16px"></div>
           </section>
         </div>
@@ -81,7 +70,7 @@
               <div class="field"><label class="label" for="t-cat">Category</label><select id="t-cat" class="r-input"><option value="Client project">Client project</option><option value="Salaries">Salaries</option><option value="Software &amp; tools" selected>Software &amp; tools</option><option value="Office &amp; rent">Office &amp; rent</option><option value="Marketing">Marketing</option><option value="Other">Other</option></select></div>
               <div class="field"><label class="label" for="t-desc">Description</label><input id="t-desc" class="r-input" placeholder="What is this for?" aria-describedby="t-desc-e"><p id="t-desc-e" class="err" hidden></p></div>
               <div class="field"><label class="label" for="t-amt">Amount (฿)</label><input id="t-amt" type="number" min="0" step="0.01" inputmode="decimal" class="r-input" placeholder="0.00" aria-describedby="t-amt-e"><p id="t-amt-e" class="err" hidden></p></div>
-              <div class="field"><label class="label" for="t-file">Receipt (PDF, JPG, PNG · max 10 MB)</label><input id="t-file" type="file" accept=".pdf,.jpg,.jpeg,.png" class="r-input" style="padding:10px 12px" aria-describedby="t-file-e"><p id="t-file-e" class="err" hidden></p></div>
+              <div class="field"><label class="label" for="t-receipt">Receipt link (optional)</label><input id="t-receipt" type="url" class="r-input" placeholder="https://drive.google.com/…" aria-describedby="t-receipt-e" data-no-i18n><p id="t-receipt-e" class="err" hidden></p><p class="hint" style="margin:0">Upload the receipt to the team Google Drive and paste its link here.</p></div>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="submit" class="btn btn-primary btn-sm">Save transaction</button><span id="tx-saved" role="status" class="badge b-ok" hidden>Saved · audit entry created</span></div>
           </form>
@@ -94,7 +83,7 @@
               <button type="button" data-txf="all" class="on" aria-pressed="true">All</button><button type="button" data-txf="inc" aria-pressed="false">Income</button><button type="button" data-txf="exp" aria-pressed="false">Expenses</button>
             </div>
           </div>
-          <div class="scroll-x"><table class="tbl"><thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Receipt</th><th scope="col" class="r">Amount</th></tr></thead><tbody id="tx-body"></tbody></table></div>
+          <div class="scroll-x"><table class="tbl"><thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Receipt</th><th scope="col" class="r">Amount</th><th scope="col" id="tx-del-h"><span class="sr-only">Delete</span></th></tr></thead><tbody id="tx-body"></tbody></table></div>
         </section>
       </div>
     </template>

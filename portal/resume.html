@@ -6,16 +6,16 @@
 <title>CV / Resume Builder — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261209c"></script>
-<script src="../assets/js/i18n.js?v=20261209c"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209c">
+<script src="../assets/js/i18n-th.js?v=20261209g"></script>
+<script src="../assets/js/i18n.js?v=20261209g"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209g">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Tinos:ital,wght@0,400;0,700;1,400&family=Arimo:ital,wght@0,400;0,600;0,700;1,400&family=Carlito:ital,wght@0,400;0,700;1,400&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209c">
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209g">
 <style id="cv-page">@page{size:A4;margin:18mm}</style>
-<script src="../assets/js/portal.js?v=20261209c" defer></script>
-<script type="module" src="../assets/js/portal-auth.js?v=20261209c"></script>
+<script src="../assets/js/portal.js?v=20261209g" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261209g"></script>
 </head>
 <body class="portal" data-page="resume">
 <div class="shell">
@@ -25,7 +25,7 @@
       <div style="display:flex;flex-direction:column;gap:6px">
         <p class="eyebrow">My professional profile</p>
         <h1 class="h2" style="font-size:clamp(28px,3vw,40px)">CV / Resume builder</h1>
-        <p class="small" id="save-state" aria-live="polite">Saved automatically in this browser</p>
+        <p class="small" id="save-state" aria-live="polite">Loading your CV…</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <label class="btn btn-ghost btn-sm" style="cursor:pointer">Import backup<input id="import-json" type="file" accept="application/json,.json" class="sr-only"></label>
@@ -125,20 +125,32 @@
           </div>
         </details>
 
-        <!-- Visibility -->
-        <details id="visibility" class="panel panel-ed" style="scroll-margin-top:16px">
-          <summary><span>Portfolio visibility</span></summary>
+        <!-- Company website -->
+        <details id="website" class="panel panel-ed" style="scroll-margin-top:16px">
+          <summary><span>On the company website</span></summary>
           <div class="pbody">
-            <div id="vis" role="radiogroup" aria-label="Portfolio visibility" style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" role="radio" class="vis" data-vis="private">Private<br><span style="font-weight:500;font-size:12px;opacity:.8">Only you</span></button>
-              <button type="button" role="radio" class="vis" data-vis="company">Company only<br><span style="font-weight:500;font-size:12px;opacity:.8">Signed-in members</span></button>
-              <button type="button" role="radio" class="vis" data-vis="public">Public<br><span style="font-weight:500;font-size:12px;opacity:.8">Anyone with the link</span></button>
+            <p class="small" style="margin:0">Skills, certificates and projects with <strong>“Show on the company website”</strong> ticked appear on your card on the Our Team page. They update by themselves when you save here, so you only edit once.</p>
+            <p class="small" style="margin:0">Your contact details, work history, education and the rest of your CV are never shown on the website.</p>
+            <span id="site-state" class="badge site-badge b-mute" role="status"></span>
+            <a href="../team.html" class="link-arrow" style="align-self:flex-start" target="_blank" rel="noopener">Open the Our Team page</a>
+          </div>
+        </details>
+
+        <!-- Share -->
+        <details id="share" class="panel panel-ed" style="scroll-margin-top:16px">
+          <summary><span>Share my CV</span></summary>
+          <div class="pbody">
+            <p class="small" style="margin:0">Your full CV is private. Tick the teammates who may see it, then save. People you add get an email with a link; untick someone to take their access away.</p>
+            <div id="share-list" class="share-list"><p class="hint">Loading team…</p></div>
+            <div class="prof-actions">
+              <button type="button" id="share-save" class="btn btn-primary btn-sm">Save and send email</button>
+              <p id="share-msg" class="pf-msg" role="status" aria-live="polite"></p>
             </div>
-            <div id="public-box" hidden style="padding:12px 14px;border-radius:12px;background:var(--rose);color:var(--ruby-deep-text);font-size:13.5px;display:flex;flex-direction:column;gap:6px">
-              <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="consent" style="width:18px;height:18px;accent-color:var(--ruby-text)"> I consent to publishing this profile publicly.</label>
-              <span id="need-consent" style="font-weight:650">Not published until you give consent. Phone and email stay hidden on public pages.</span>
+            <div id="share-link-row" class="share-link" hidden>
+              <input id="share-link" class="r-input" readonly aria-label="Link to your CV" data-no-i18n>
+              <button type="button" id="share-copy" class="btn btn-ghost btn-sm">Copy link</button>
             </div>
-            <a href="portfolio.html" class="link-arrow" style="align-self:flex-start">View my portfolio page</a>
+            <a href="shared-cv.html" class="link-arrow" style="align-self:flex-start">CVs shared with me</a>
           </div>
         </details>
 

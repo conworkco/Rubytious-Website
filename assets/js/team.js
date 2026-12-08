@@ -6,6 +6,7 @@
  *   continue using the existing HTML fallback without altering design or layout.
  * - On index.html (compact mode): keeps the exact showcase fields without extra bio.
  * - On team.html (full mode): additionally populates optional bio_th / bio_en when present.
+ * - Each member's skills, certificates and projects are shown on member.html?id=… (see member.js).
  */
 import {
   collection,
@@ -13,7 +14,7 @@ import {
   query,
   where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { db } from "./firebase.js";
+import { db } from "./firebase.js?v=20261209g";
 
 const ALLOWED_MEMBER_IDS = new Set([
   "ceo",

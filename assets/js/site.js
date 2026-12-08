@@ -50,7 +50,7 @@
     el.innerHTML =
       '<nav aria-label="Main" class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:24px;height:80px">' +
         '<a href="index.html" aria-label="Rubytious — home" style="display:flex;align-items:center;flex:none">' +
-          '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261209c" alt="Rubytious" width="83" height="62" style="height:62px;width:auto">' +
+          '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261209g" alt="Rubytious" width="83" height="62" style="height:62px;width:auto">' +
         '</a>' +
         '<div class="nav-desktop" style="align-items:center;gap:34px;margin-left:auto">' + navLinks(active) +
         '</div>' +
@@ -87,7 +87,7 @@
         '<div class="foot-grid">' +
           '<div style="display:flex;flex-direction:column;gap:20px;max-width:340px">' +
             '<a href="index.html" aria-label="Rubytious — home" style="display:inline-flex;width:fit-content;background:#FDF7E8;border-radius:20px;padding:10px 16px">' +
-              '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261209c" alt="Rubytious" style="height:76px;width:auto"></a>' +
+              '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261209g" alt="Rubytious" style="height:76px;width:auto"></a>' +
             '<p style="margin:0;color:rgba(249,244,232,.72);font-size:15px">' + SITE.description + '</p>' +
             '<p style="margin:0;color:#F3A7A1;font-family:var(--f-head);font-weight:700;font-size:14px">' + SITE.tagline + '</p>' +
           '</div>' +
@@ -249,8 +249,15 @@
     var el = {
       group: root.querySelector('.ts-group'), name: root.querySelector('.ts-name'),
       role: root.querySelector('.ts-role'), abbr: root.querySelector('.ts-abbr'),
-      nick: root.querySelector('.ts-nick'), bio: root.querySelector('.ts-bio')
+      nick: root.querySelector('.ts-nick'), bio: root.querySelector('.ts-bio'),
+      more: root.querySelector('.ts-more')
     };
+    // the big name and "View work" both open the member's own page (member.html?id=…)
+    function setLinks(b) {
+      var id = b && b.getAttribute('data-member-id');
+      if (el.more) { el.more.hidden = !id; if (id) el.more.href = 'member.html?id=' + encodeURIComponent(id); }
+      if (id && !el.name.querySelector('a')) el.name.innerHTML = '<a class="ts-name-link" href="member.html?id=' + encodeURIComponent(id) + '">' + el.name.innerHTML + '</a>';
+    }
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var tr = function (s) { return window.RubyPrefs ? RubyPrefs.t(s) : s; };
     var cur = Math.max(0, thumbs.findIndex(function (b) { return b.getAttribute('aria-current') === 'true'; }));
@@ -260,6 +267,7 @@
     }
     // preload the big portraits so switching is instant
     preloadThumbs();
+    setLinks(thumbs[cur]);
 
     function show(i, dir) {
       if (!thumbs.length) return;
@@ -287,6 +295,7 @@
           el.bio.hidden = true;
         }
       }
+      setLinks(b);
       img.src = b.getAttribute('data-img');
       img.alt = b.getAttribute('data-name-en') + ' (' + b.getAttribute('data-name-th') + '), ' + tr(b.getAttribute('data-title'));
       root.style.setProperty('--ts-dx', (dir < 0 ? -40 : 40) + 'px');

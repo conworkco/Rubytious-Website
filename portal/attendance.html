@@ -6,15 +6,15 @@
 <title>Attendance — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261209c"></script>
-<script src="../assets/js/i18n.js?v=20261209c"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209c">
+<script src="../assets/js/i18n-th.js?v=20261209g"></script>
+<script src="../assets/js/i18n.js?v=20261209g"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209g">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209c">
-<script src="../assets/js/portal.js?v=20261209c" defer></script>
-<script type="module" src="../assets/js/portal-auth.js?v=20261209c"></script>
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209g">
+<script src="../assets/js/portal.js?v=20261209g" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261209g"></script>
 </head>
 <body class="portal" data-page="attendance">
 <div class="shell">
@@ -23,10 +23,6 @@
     <div class="page-head">
       <div style="display:flex;flex-direction:column;gap:6px"><p class="eyebrow">Workspace</p><h1 class="h2" style="font-size:clamp(28px,3vw,40px)">Attendance</h1></div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <span class="sample">Sample data</span>
-        <label class="role-pick">Preview as
-          <select class="r-input" data-role-switch><option value="admin">Administrator</option><option value="exec">Executive</option><option value="finance">Finance Team</option><option value="member">Team Member</option></select>
-        </label>
       </div>
     </div>
 
@@ -38,7 +34,7 @@
     <!-- My attendance -->
     <div id="mine-view" role="tabpanel" aria-labelledby="tab-mine" style="display:flex;flex-direction:column;gap:20px">
       <div class="grid-4" style="gap:16px">
-        <div class="panel" style="padding:20px"><p class="stat-label">Today</p><p style="margin:8px 0 0" id="today-status"></p><p class="micro" style="margin-top:8px" id="today-times"></p></div>
+        <div class="panel" style="padding:20px;display:flex;flex-direction:column;gap:8px"><p class="stat-label">Today</p><p style="margin:0" id="today-status"></p><p class="micro" style="margin:0" id="today-times" data-no-i18n></p><div style="display:flex;gap:8px;margin-top:4px"><button type="button" id="a-in" class="btn btn-primary btn-sm" style="flex:1" disabled>Check in</button><button type="button" id="a-out" class="btn btn-dark btn-sm" style="flex:1" disabled>Check out</button></div><p class="micro" id="a-msg" role="status" aria-live="polite" style="margin:0;color:var(--ruby-text)"></p></div>
         <div class="panel" style="padding:20px"><p class="stat-label">Days present · <span data-month></span></p><p class="stat-val" id="stat-days">—</p></div>
         <div class="panel" style="padding:20px"><p class="stat-label">Total hours · <span data-month></span></p><p class="stat-val" id="stat-hours">—</p></div>
         <div class="panel" style="padding:20px"><p class="stat-label">Average per day</p><p class="stat-val" id="stat-avg">—</p></div>
@@ -50,10 +46,10 @@
           </div>
           <div class="cal" aria-hidden="true" style="font-size:11px;color:var(--ink-3);font-weight:600"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
           <div class="cal" id="cal" role="img"></div>
-          <div class="legend"><span><i class="lv1"></i>&lt; 7h</span><span><i class="lv2"></i>7–8.5h</span><span><i class="lv3"></i>&gt; 8.5h</span><span><i class="lvl"></i>On leave</span></div>
+          <div class="legend"><span><i class="lv1"></i>&lt; 7h</span><span><i class="lv2"></i>7–8.5h</span><span><i class="lv3"></i>&gt; 8.5h</span><span><i class="lvl"></i>No check-out</span></div>
         </section>
         <section class="panel" aria-labelledby="log-t" style="padding-top:8px">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px"><h2 id="log-t" class="h4">Daily records</h2><span class="micro">Corrections are logged for audit</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px"><h2 id="log-t" class="h4">Daily records</h2><span class="micro">Times come from the server clock</span></div>
           <div class="scroll-x"><table class="tbl"><thead><tr><th scope="col">Date</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col" class="r">Hours</th><th scope="col">Status</th></tr></thead><tbody id="log-body"></tbody></table></div>
         </section>
       </div>
@@ -68,13 +64,14 @@
           <button type="button" id="export-btn" class="btn btn-dark btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export report (CSV)</button>
         </div>
         <div id="export-ok" class="alert alert-ok" role="status" hidden></div>
+        <div id="team-msg" class="alert alert-err" role="alert" hidden></div>
         <div class="filters">
-          <div class="field"><label class="label" for="f-member">Member</label><select id="f-member" class="r-input"><option value="all">All members</option><option value="A">[Member A]</option><option value="B">[Member B]</option><option value="C">[Member C]</option><option value="D">[Member D]</option></select></div>
-          <div class="field"><label class="label" for="f-dept">Department</label><select id="f-dept" class="r-input"><option value="all">All departments</option><option value="x">[Department X]</option><option value="y">[Department Y]</option></select></div>
+          <div class="field"><label class="label" for="f-member">Member</label><select id="f-member" class="r-input" data-no-i18n><option value="all">All members</option></select></div>
+          <div class="field"><label class="label" for="f-dept">Department</label><select id="f-dept" class="r-input" data-no-i18n><option value="all">All departments</option></select></div>
           <div class="field"><label class="label" for="f-from">From</label><input id="f-from" type="date" class="r-input"></div>
           <div class="field"><label class="label" for="f-to">To</label><input id="f-to" type="date" class="r-input"></div>
         </div>
-        <div class="scroll-x"><table class="tbl"><thead><tr><th scope="col">Member</th><th scope="col">Department</th><th scope="col" class="r">Days present</th><th scope="col" class="r">Total hours</th><th scope="col" class="r">Leave</th><th scope="col">Today</th></tr></thead><tbody id="team-body"></tbody></table></div>
+        <div class="scroll-x"><table class="tbl"><thead><tr><th scope="col">Member</th><th scope="col">Department</th><th scope="col" class="r">Days present</th><th scope="col" class="r">Total hours</th><th scope="col" class="r">Average per day</th><th scope="col">Today</th></tr></thead><tbody id="team-body"></tbody></table></div>
         <p id="no-rows" class="small" style="text-align:center;padding:24px" hidden>No records match these filters.</p>
       </section>
     </template>

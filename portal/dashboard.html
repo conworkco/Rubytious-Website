@@ -6,15 +6,15 @@
 <title>Dashboard — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261209c"></script>
-<script src="../assets/js/i18n.js?v=20261209c"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209c">
+<script src="../assets/js/i18n-th.js?v=20261209g"></script>
+<script src="../assets/js/i18n.js?v=20261209g"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209g">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209c">
-<script src="../assets/js/portal.js?v=20261209c" defer></script>
-<script type="module" src="../assets/js/portal-auth.js?v=20261209c"></script>
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209g">
+<script src="../assets/js/portal.js?v=20261209g" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261209g"></script>
 </head>
 <body class="portal" data-page="dashboard">
 <div class="shell">
@@ -22,12 +22,6 @@
   <main class="content" id="main">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <span class="sample">Demo data · not real records</span>
-        <label class="role-pick">Preview as
-          <select class="r-input" data-role-switch>
-            <option value="admin">Administrator</option><option value="exec">Executive / Management</option><option value="finance">Finance Team</option><option value="member">Team Member</option>
-          </select>
-        </label>
       </div>
       <div style="display:flex;gap:10px;align-items:center">
         <a href="#notifications" id="bell" class="icon-btn" aria-label="Notifications" style="position:relative"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span id="bell-dot" style="position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:#B9232B;border:2px solid var(--paper)"></span></a>
@@ -65,17 +59,17 @@
         <h2 id="qa-title" class="h4">Quick actions</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:12px">
           <a href="attendance.html" class="qa"><span class="qa-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Attendance history</a>
-          <a href="resume.html#personal" class="qa"><span class="qa-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>Manage my profile</a>
+          <a href="profile.html" class="qa"><span class="qa-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>Manage my profile</a>
           <a href="resume.html" class="qa"><span class="qa-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M10 12h5M10 16h5"/></svg></span>Build my resume</a>
           <a href="finance.html" class="qa" id="qa-finance"><span class="qa-ic" aria-hidden="true" style="background:var(--surface-dark);color:#F9F4E8"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span>View company finance</a>
         </div>
       </section>
 
       <section class="c4 panel" aria-labelledby="pc-title" style="padding:24px;display:flex;gap:20px;align-items:center">
-        <svg class="ring-chart" width="96" height="96" viewBox="0 0 36 36" role="img" aria-label="Profile 68% complete" style="flex:none"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#EFE7DA" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="#B9232B" stroke-width="4" stroke-linecap="round" stroke-dasharray="66.2 97.4" transform="rotate(-90 18 18)"/><text x="18" y="21" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="9" fill="#292526">68%</text></svg>
+        <svg class="ring-chart" id="pc-ring" width="96" height="96" viewBox="0 0 36 36" role="img" aria-label="Profile completion" style="flex:none"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#EFE7DA" stroke-width="4"/><circle id="pc-arc" cx="18" cy="18" r="15.5" fill="none" stroke="#B9232B" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 97.4" transform="rotate(-90 18 18)"/><text id="pc-num" x="18" y="21" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="9" fill="#292526">…</text></svg>
         <div style="display:flex;flex-direction:column;gap:8px">
           <h2 id="pc-title" class="h4">Profile completion</h2>
-          <p class="small">Add <strong>education</strong> and <strong>2 projects</strong> to finish your CV.</p>
+          <p class="small" id="pc-text" style="margin:0">Loading…</p>
           <a href="resume.html" class="link-arrow" style="font-size:14px;width:fit-content">Continue</a>
         </div>
       </section>
@@ -86,6 +80,15 @@
           <button type="button" id="mark-all" class="btn btn-ghost btn-sm">Mark all as read</button>
         </div>
         <div id="note-list"></div>
+        <form id="post-form" class="post-form" novalidate hidden>
+          <h3 class="h4" style="margin:0">Post an announcement</h3>
+          <div class="post-grid">
+            <div class="field"><label class="label" for="post-title">Title</label><input id="post-title" class="r-input" maxlength="120" data-no-i18n></div>
+            <div class="field"><label class="label" for="post-tag">Type</label><select id="post-tag" class="r-input"><option value="Announcement">Announcement</option><option value="Meeting">Meeting</option><option value="Reminder">Reminder</option><option value="Celebration">Celebration</option></select></div>
+            <div class="field full"><label class="label" for="post-body">Message</label><textarea id="post-body" class="r-input" rows="3" maxlength="1000" data-no-i18n></textarea></div>
+          </div>
+          <div class="prof-actions"><button type="submit" class="btn btn-primary btn-sm">Post to the team</button><p id="post-msg" class="pf-msg" role="status" aria-live="polite"></p></div>
+        </form>
       </section>
     </div>
   </main>

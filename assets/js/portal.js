@@ -42,15 +42,17 @@
     member: 'Team Member'
   };
   var ROLE_KEYS = ['admin', 'exec', 'finance', 'member'];
+  // Who can do what. These match the Firestore Security Rules — the rules are what actually protect the data.
+  // Order of each array: [admin, exec, finance, member]
   var DEFAULT_PERMS = {
-    'attendance.own': [1, 1, 1, 1], 'attendance.team.view': [1, 1, 0, 0], 'attendance.export': [1, 0, 0, 0], 'attendance.edit': [1, 0, 0, 0],
-    'finance.view': [1, 1, 1, 0], 'finance.reports': [1, 1, 1, 0], 'finance.records.manage': [1, 0, 1, 0], 'finance.receipts.upload': [1, 0, 1, 0],
-    'profile.own.edit': [1, 1, 1, 1], 'profile.company.view': [1, 1, 1, 1], 'profile.publish': [1, 1, 1, 1],
-    'users.manage': [1, 0, 0, 0], 'roles.manage': [1, 0, 0, 0], 'announcements.post': [1, 1, 0, 0], 'system.settings': [1, 0, 0, 0]
+    'attendance.own': [1, 1, 1, 1], 'attendance.team.view': [1, 1, 0, 0], 'attendance.export': [1, 1, 0, 0],
+    'finance.view': [1, 1, 1, 0], 'finance.records.manage': [1, 0, 1, 0],
+    'profile.own.edit': [1, 1, 1, 1], 'profile.publish': [1, 1, 1, 1], 'cv.share': [1, 1, 1, 1],
+    'announcements.post': [1, 1, 0, 0], 'users.manage': [1, 0, 0, 0], 'roles.manage': [1, 0, 0, 0], 'audit.view': [1, 0, 0, 0]
   };
-  function perms() { return store('ruby.perms') || JSON.parse(JSON.stringify(DEFAULT_PERMS)); }
+  function perms() { return DEFAULT_PERMS; }
 
-  /* ------------------------------------------------------------------ session (demo) */
+  /* ------------------------------------------------------------------ session (copy of the Firebase profile, see portal-auth.js) */
   var SESSION_MINUTES = 30;
   function session() {
     var s = sess('ruby.session');
@@ -66,19 +68,9 @@
   }
   function setRole(r) { var s = session(); if (s) { s.role = r; sess('ruby.session', s); } }
 
-  /* ------------------------------------------------------------------ audit log (demo) */
-  var SEED_LOG = [
-    { t: '28 Nov 09:14', who: '[Admin]', what: 'changed role of [Member D] to Team Member', area: 'Roles' },
-    { t: '27 Nov 16:40', who: '[Finance user]', what: 'added expense “Design software licences”', area: 'Finance' },
-    { t: '27 Nov 11:02', who: '[Admin]', what: 'corrected check-out time for [Member B]', area: 'Attendance' },
-    { t: '26 Nov 18:20', who: '[Executive]', what: 'exported November finance report', area: 'Finance' },
-    { t: '25 Nov 10:00', who: 'System', what: 'expired 3 inactive sessions', area: 'Security' }
-  ];
+  /* ------------------------------------------------------------------ audit log (Firestore: audit) */
   function audit(what, area) {
-    var log = store('ruby.audit') || SEED_LOG.slice();
-    var d = new Date();
-    log.unshift({ t: d.getDate() + ' ' + d.toLocaleString(RubyPrefs.locale(), { month: 'short' }) + ' ' + hm(d), who: (session() || {}).name || 'Demo user', what: what, area: area });
-    store('ruby.audit', log.slice(0, 50));
+    if (window.RubyAuth && window.RubyAuth.log) window.RubyAuth.log(what, area).catch(function (e) { if (window.console) console.warn('[Rubytious] audit:', e && e.code, e); });
   }
 
   /* ------------------------------------------------------------------ sidebar */
@@ -102,7 +94,7 @@
     lock: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>'
   };
 
-  function unreadCount() { return (store('ruby.notes') || NOTES).filter(function (n) { return !n.read; }).length; }
+  function unreadCount() { var n = sess('ruby.unread'); return typeof n === 'number' ? n : 0; }
 
   function renderSidebar() {
     var el = $('#portal-sidebar');
@@ -116,7 +108,7 @@
     var html =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 12px">' +
         '<a href="dashboard.html" aria-label="Rubytious Team Portal — dashboard" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">' +
-          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261209c" alt="" width="40" height="40">' +
+          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261209g" alt="" width="40" height="40">' +
           '<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:var(--f-head);font-weight:800;font-size:15px">Rubytious</span><span style="font-size:12px;color:var(--ink-2);font-weight:550">Team Portal</span></span>' +
         '</a>' +
         '<button type="button" class="icon-btn side-toggle" aria-label="Toggle menu" aria-expanded="true" style="width:40px;height:40px">' + I.menu + '</button>' +
@@ -131,13 +123,14 @@
         link('resume', 'resume.html', 'doc', 'CV / Resume Builder') +
         link('portfolio', 'portfolio.html', 'case', 'My Portfolio') +
         link('certs', 'resume.html#ed-certs', 'award', 'Certificates &amp; Achievements') +
+        link('shared', 'shared-cv.html', 'team', 'CVs shared with me') +
         (role() === 'admin' ?
           '<p class="side-group">Administration</p>' +
           link('team', 'admin.html#members', 'team', 'Team Management') +
           link('attAdmin', 'attendance.html#team', 'cal', 'Attendance Management') +
           link('finAdmin', 'finance.html#records', 'cash', 'Financial Management') +
-          link('roles', 'admin.html', 'shield', 'Roles &amp; Permissions') +
-          link('system', 'admin.html#audit', 'gear', 'System Settings') : '') +
+          link('roles', 'admin.html#roles', 'shield', 'Roles &amp; Permissions') +
+          link('system', 'admin.html#audit', 'gear', 'Audit log') : '') +
         '<p class="side-group">Account</p>' +
         link('notifications', 'dashboard.html#notifications', 'bell', 'Notifications', n ? '<span class="badge b-ruby" style="margin-left:auto;height:20px;font-size:11px;padding:0 7px">' + n + '</span>' : '') +
         link('profile', 'profile.html', 'user', 'My profile') +
@@ -146,6 +139,7 @@
       '</nav>';
     el.className = 'sidebar';
     el.innerHTML = html;
+    paintIdWarning();
     var t = $('.side-toggle', el);
     if (window.matchMedia('(max-width: 899px)').matches) { el.classList.add('collapsed'); t.setAttribute('aria-expanded', 'false'); }
     t.addEventListener('click', function () {
@@ -160,6 +154,23 @@
     });
   }
 
+  /* Warn when the member's team_members document is not stored under their UID. */
+  function paintIdWarning() {
+    var s0 = session() || {}, main = $('main.content'), box = $('#id-warn');
+    if (!main) return;
+    if (!s0.idMismatch) { if (box) box.remove(); return; }
+    if (box) return;
+    box = document.createElement('div');
+    box.id = 'id-warn'; box.className = 'alert alert-err id-warn'; box.setAttribute('role', 'alert');
+    box.innerHTML = '<strong>' + esc(RubyPrefs.t('Your profile is saved under the wrong document ID.')) + '</strong> ' +
+      esc(RubyPrefs.t('Check-in, finance, announcements and team management will be refused until it is fixed. In Firebase, create a new document in team_members with this Document ID, copy every field into it, then delete the old document:')) +
+      '<span class="id-row"><code data-no-i18n>' + esc(s0.uid || '') + '</code><button type="button" class="btn btn-ghost btn-sm" id="id-copy">' + esc(RubyPrefs.t('Copy UID')) + '</button></span>';
+    main.insertBefore(box, main.firstChild);
+    $('#id-copy').addEventListener('click', function () {
+      var b = this; (navigator.clipboard ? navigator.clipboard.writeText(s0.uid) : Promise.reject()).then(function () { b.textContent = RubyPrefs.t('Copied'); }, function () { prompt('UID', s0.uid); });
+    });
+  }
+  function TH() { return window.RubyPrefs && RubyPrefs.lang() === 'th'; }
   function initials(name) {
     return String(name || '?').trim().split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
   }
@@ -327,15 +338,27 @@
   }
 
   /* ================================================================== DASHBOARD */
-  var NOTES = [
-    { id: 1, title: 'Attendance reminder', body: 'Remember to check in when you start work.', tag: 'Attendance', kind: 'warn', read: false },
-    { id: 2, title: '[Company announcement title]', body: '[Announcement text from management.]', tag: 'Announcement', kind: 'ruby', read: false },
-    { id: 3, title: 'Complete your professional profile', body: 'Your CV is not finished yet.', tag: 'Profile', kind: 'info', read: false },
-    { id: 4, title: 'System update', body: 'PDF export now supports the Executive Profile template.', tag: 'System', kind: 'mute', read: true }
-  ];
 
-  function attToday() { return (store('ruby.att') || {})[todayKey()] || {}; }
-  function saveAttToday(rec) { var all = store('ruby.att') || {}; all[todayKey()] = rec; store('ruby.att', all); }
+  /* Attendance lives in Firestore (attendance/{uid}_{date}); see RubyAuth in portal-auth.js. */
+  var ATT = { rec: null, loaded: false, busy: false };
+  var ATT_ERR = {
+    'permission-denied': 'The database refused this. You may already have checked in today, or the rules need checking.',
+    'not-found': 'You have not checked in today.',
+    unavailable: 'No connection. Check your internet and try again.',
+    'ruby/no-firebase': 'Could not load Firebase. Reload the page.',
+    other: 'Something went wrong. Please try again.'
+  };
+  function attToday() { return ATT.rec || {}; }
+  function attLoad() {
+    if (!window.RubyAuth || !window.RubyAuth.attToday) return Promise.reject({ code: 'ruby/no-firebase' });
+    return window.RubyAuth.attToday().then(function (r) { ATT.rec = r; ATT.loaded = true; return r; });
+  }
+  function attAction(kind) {
+    ATT.busy = true;
+    var fn = kind === 'in' ? window.RubyAuth.checkIn : window.RubyAuth.checkOut;
+    return fn.call(window.RubyAuth).then(function (r) { ATT.rec = r; ATT.busy = false; return r; }, function (e) { ATT.busy = false; throw e; });
+  }
+  function attErr(e) { if (window.console) console.warn('[Rubytious] attendance:', e && e.code, e); return ATT_ERR[e && e.code] || ATT_ERR.other; }
 
   function initDashboard() {
     var s = session();
@@ -363,157 +386,254 @@
       $('#att-out').textContent = hm(r.out);
       var mins = r.in ? Math.max(0, Math.round(((r.out || Date.now()) - r.in) / 60000)) : 0;
       $('#att-worked').textContent = dur(mins);
-      $('#btn-in').disabled = status !== 'none';
-      $('#btn-out').disabled = status !== 'working';
-      $('#att-hint').textContent = status === 'none' ? 'Check-in records the time with your account. One check-in per day.'
+      $('#btn-in').disabled = ATT.busy || !ATT.loaded || status !== 'none';
+      $('#btn-out').disabled = ATT.busy || !ATT.loaded || status !== 'working';
+      if (!ATT.loaded) { $('#att-hint').textContent = 'Loading…'; return; }
+      $('#att-hint').textContent = status === 'none' ? 'Check-in records the server time with your account. One check-in per day.'
         : status === 'working' ? 'You are checked in. Check out when your day ends.'
         : 'Day complete. Duplicate check-ins are blocked — ask an admin to correct a record.';
     }
-    $('#btn-in').addEventListener('click', function () {
-      var r = attToday(); if (r.in) return;               // server must also reject duplicates
-      saveAttToday({ in: Date.now() }); paintAtt();
-    });
-    $('#btn-out').addEventListener('click', function () {
-      var r = attToday(); if (!r.in || r.out) return;     // invalid check-out guard
-      r.out = Date.now(); saveAttToday(r); paintAtt();
-    });
+    function act(kind) {
+      paintAtt();
+      attAction(kind).then(function () { paintAtt(); paintNotes(); }, function (e) { paintAtt(); $('#att-hint').textContent = attErr(e); });
+      paintAtt();
+    }
+    $('#btn-in').addEventListener('click', function () { if (!attToday().in) act('in'); });
+    $('#btn-out').addEventListener('click', function () { var r = attToday(); if (r.in && !r.out) act('out'); });
+    attLoad().then(function () { paintAtt(); paintNotes(); }, function (e) { ATT.loaded = false; $('#att-hint').textContent = attErr(e); });
     setInterval(paintAtt, 30000);
 
-    /* notifications */
+    /* ---------- profile completion (from the CV in Firestore) ---------- */
+    var cvPct = null;
+    function paintCompletion(cv) {
+      var checks = [
+        ['Full name', !!(cv && cv.p && cv.p.name)], ['Professional headline', !!(cv && cv.p && cv.p.headline)],
+        ['Professional summary', !!(cv && cv.p && cv.p.summary)], ['Work experience', !!(cv && cv.exp && cv.exp.length)],
+        ['Education', !!(cv && cv.edu && cv.edu.length)], ['Skills', !!(cv && cv.skills && cv.skills.length)]
+      ];
+      var done = checks.filter(function (c) { return c[1]; }).length;
+      cvPct = Math.round(done / checks.length * 100);
+      var arc = (cvPct / 100 * 97.4).toFixed(1);
+      $('#pc-arc').setAttribute('stroke-dasharray', arc + ' 97.4');
+      $('#pc-num').textContent = cvPct + '%';
+      $('#pc-ring').setAttribute('aria-label', 'Profile ' + cvPct + '% complete');
+      var missing = checks.filter(function (c) { return !c[1]; }).map(function (c) { return RubyPrefs.t(c[0]); });
+      $('#pc-text').textContent = missing.length ? (TH() ? 'ยังขาด: ' : 'Still missing: ') + missing.join(', ') : (TH() ? 'CV ของคุณครบแล้ว' : 'Your CV has every main section.');
+      paintNotes();
+    }
+
+    /* ---------- notifications: reminders + announcements (Firestore) ---------- */
     var colors = { warn: 'var(--warn)', ruby: 'var(--ruby-text)', info: 'var(--info)', mute: 'var(--ink-3)' };
-    function notes() { return store('ruby.notes') || NOTES.map(function (n) { return Object.assign({}, n); }); }
+    var posts = [], postsLoaded = false;
+    var readKey = 'ruby.read.' + (s.uid || 'local');
+    function readSet() { return store(readKey) || []; }
+    function setRead(ids) { store(readKey, ids.slice(-200)); }
+    function notes() {
+      var list = [], att = attToday();
+      if (ATT.loaded && !att.in) list.push({ id: 'r-att-' + todayKey(), title: 'Attendance reminder', body: 'You have not checked in today.', tag: 'Attendance', kind: 'warn' });
+      if (cvPct !== null && cvPct < 100) list.push({ id: 'r-cv-' + cvPct, title: 'Complete your professional profile', body: 'Your CV is ' + cvPct + '% complete.', tag: 'Profile', kind: 'info', link: 'resume.html' });
+      posts.forEach(function (p) { list.push({ id: 'a-' + p.id, postId: p.id, title: p.title, body: p.body, tag: p.tag || 'Announcement', kind: 'ruby', by: p.byName, at: p.createdAt, mine: p.by === s.uid }); });
+      var read = readSet();
+      list.forEach(function (n) { n.read = read.indexOf(n.id) > -1; });
+      return list;
+    }
     function paintNotes() {
       var list = notes();
       var unread = list.filter(function (n) { return !n.read; }).length;
-      $('#unread-count').textContent = unread + ' unread';
+      sess('ruby.unread', unread);
+      $('#unread-count').textContent = TH() ? 'ยังไม่อ่าน ' + unread : unread + ' unread';
       $('#bell-dot').hidden = !unread;
       $('#bell').setAttribute('aria-label', 'Notifications, ' + unread + ' unread');
+      var canDel = can('announcements.post');
       $('#note-list').innerHTML = list.map(function (n) {
+        var meta = n.by ? '<p class="micro" style="margin:2px 0 0" data-no-i18n>' + esc(n.by) + (n.at ? ' · ' + esc(n.at.toLocaleDateString(RubyPrefs.locale(), { day: 'numeric', month: 'short' })) + ' ' + hm(n.at.getTime()) : '') + '</p>' : '';
+        var title = n.postId ? '<span data-no-i18n>' + esc(n.title) + '</span>' : esc(RubyPrefs.t(n.title));
+        var body = n.postId ? '<span data-no-i18n>' + esc(n.body) + '</span>' : esc(TH() && n.id.indexOf('r-cv') === 0 ? 'CV ของคุณครบ ' + cvPct + '%' : RubyPrefs.t(n.body));
         return '<div class="ntf">' +
           '<span class="dot" style="background:' + (n.read ? 'transparent' : colors[n.kind]) + '" aria-hidden="true"></span>' +
-          '<div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px"><p style="margin:0;font-weight:' + (n.read ? 500 : 700) + '">' + (n.read ? '' : '<span class="sr-only">Unread: </span>') + esc(n.title) + '</p><p class="small">' + esc(n.body) + '</p></div>' +
+          '<div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px"><p style="margin:0;font-weight:' + (n.read ? 500 : 700) + '">' + (n.read ? '' : '<span class="sr-only">Unread: </span>') + title + '</p><p class="small" style="white-space:pre-line">' + body + '</p>' + meta + '</div>' +
           '<span class="badge b-' + n.kind + '">' + esc(n.tag) + '</span>' +
-          '<button type="button" class="btn btn-ghost btn-sm" data-note="' + n.id + '">' + (n.read ? 'Mark unread' : 'Mark read') + '</button>' +
+          (n.link ? '<a class="btn btn-ghost btn-sm" href="' + n.link + '">Open</a>' : '') +
+          '<button type="button" class="btn btn-ghost btn-sm" data-note="' + esc(n.id) + '">' + (n.read ? 'Mark unread' : 'Mark read') + '</button>' +
+          (n.postId && (canDel || n.mine) ? '<button type="button" class="btn btn-ghost btn-sm" data-del-post="' + esc(n.postId) + '">Delete</button>' : '') +
         '</div>';
-      }).join('');
+      }).join('') || '<p class="small" style="padding:12px 0;margin:0">' + (postsLoaded ? 'No notifications.' : 'Loading…') + '</p>';
       renderSidebar();
     }
     $('#note-list').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-note]'); if (!b) return;
-      var id = Number(b.getAttribute('data-note'));
-      store('ruby.notes', notes().map(function (n) { return n.id === id ? Object.assign(n, { read: !n.read }) : n; }));
-      paintNotes();
+      var b = e.target.closest('[data-note]');
+      if (b) {
+        var id = b.getAttribute('data-note'), read = readSet(), i = read.indexOf(id);
+        if (i > -1) read.splice(i, 1); else read.push(id);
+        setRead(read); paintNotes(); return;
+      }
+      var d = e.target.closest('[data-del-post]');
+      if (d && confirm(TH() ? 'ลบประกาศนี้?' : 'Delete this announcement?')) {
+        var pid = d.getAttribute('data-del-post');
+        window.RubyAuth.unannounce(pid).then(function () { audit('deleted an announcement', 'Announcements'); loadPosts(); }, function (err) { alert(RubyPrefs.t('Could not delete. Please try again.')); if (window.console) console.warn(err); });
+      }
     });
     $('#mark-all').addEventListener('click', function () {
-      store('ruby.notes', notes().map(function (n) { return Object.assign(n, { read: true }); })); paintNotes();
+      setRead(readSet().concat(notes().map(function (n) { return n.id; }))); paintNotes();
+    });
+    function loadPosts() {
+      if (!window.RubyAuth || !window.RubyAuth.announcements) { postsLoaded = true; paintNotes(); return; }
+      window.RubyAuth.announcements().then(function (list) { posts = list; postsLoaded = true; paintNotes(); }, function (e) {
+        postsLoaded = true; paintNotes(); if (window.console) console.warn('[Rubytious] announcements:', e && e.code, e);
+      });
+    }
+
+    /* ---------- post an announcement (admin / executive) ---------- */
+    var postForm = $('#post-form');
+    postForm.hidden = !can('announcements.post');
+    postForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var t = $('#post-title'), b = $('#post-body'), msg = $('#post-msg');
+      if (!t.value.trim() || !b.value.trim()) { msg.textContent = RubyPrefs.t('Add a title and a message.'); msg.className = 'pf-msg err'; return; }
+      var btn = $('[type=submit]', postForm); btn.disabled = true; msg.textContent = '';
+      window.RubyAuth.announce(t.value, b.value, $('#post-tag').value).then(function () {
+        audit('posted announcement “' + t.value.trim() + '”', 'Announcements');
+        postForm.reset(); btn.disabled = false; msg.textContent = RubyPrefs.t('Posted'); msg.className = 'pf-msg ok'; loadPosts();
+      }, function (err) {
+        btn.disabled = false; msg.textContent = RubyPrefs.t('Could not post. Only administrators and executives can post announcements.'); msg.className = 'pf-msg err';
+        if (window.console) console.warn('[Rubytious] announce:', err && err.code, err);
+      });
     });
 
-    initRoleSwitch(paintRole);
-    paintRole(); paintAtt(); paintNotes();
+    paintRole(); paintAtt(); paintNotes(); loadPosts();
+    if (window.RubyAuth && window.RubyAuth.cvLoad) window.RubyAuth.cvLoad().then(function (r) { paintCompletion(r.cv); }, function () { paintCompletion(null); });
+    else paintCompletion(null);
   }
 
   /* ================================================================== ATTENDANCE */
-  var TEAM = [
-    { id: 'A', name: '[Member A]', dept: 'x', deptName: '[Department X]', days: 18, mins: 8780, leave: 1, today: 'working' },
-    { id: 'B', name: '[Member B]', dept: 'x', deptName: '[Department X]', days: 19, mins: 9125, leave: 0, today: 'out' },
-    { id: 'C', name: '[Member C]', dept: 'y', deptName: '[Department Y]', days: 16, mins: 7720, leave: 3, today: 'leave' },
-    { id: 'D', name: '[Member D]', dept: 'y', deptName: '[Department Y]', days: 17, mins: 8355, leave: 0, today: 'none' }
-  ];
-  var STATUS = { working: ['Working', 'b-ok'], out: ['Checked out', 'b-info'], leave: ['On leave', 'b-warn'], none: ['Not checked in', 'b-mute'] };
-
-  function sampleMonth(year, month) {
-    // deterministic sample hours for weekdays up to today
-    var days = new Date(year, month + 1, 0).getDate(), out = {};
-    var today = new Date();
-    for (var d = 1; d <= days; d++) {
-      var dt = new Date(year, month, d), wd = dt.getDay();
-      if (wd === 0 || wd === 6 || dt > today) continue;
-      var seed = (d * 37 + month * 11) % 23;
-      out[d] = seed === 5 ? -1 : 6.4 + (seed % 10) * 0.29;
-    }
-    var real = store('ruby.att') || {};
-    Object.keys(real).forEach(function (k) {
-      var p = k.split('-');
-      if (Number(p[0]) === year && Number(p[1]) === month + 1 && real[k].in) {
-        out[Number(p[2])] = ((real[k].out || Date.now()) - real[k].in) / 3600000;
-      }
-    });
-    return out;
-  }
+  var STATUS = { working: ['Working', 'b-ok'], out: ['Checked out', 'b-info'], none: ['Not checked in', 'b-mute'], open: ['No check-out', 'b-warn'] };
+  function recMins(r) { return r.in ? Math.max(0, Math.round(((r.out || (r.date === todayKey() ? Date.now() : r.in)) - r.in) / 60000)) : 0; }
 
   function initAttendance() {
     var view = new Date(); view.setDate(1);
+    var mine = [];
+    function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function dayLabel(key) { var p = key.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(RubyPrefs.locale(), { weekday: 'short', day: 'numeric', month: 'short' }); }
+
+    /* ---------- today (check-in / check-out on this page too) ---------- */
+    function paintToday() {
+      var r = attToday();
+      var st = !r.in ? 'none' : (r.out ? 'out' : 'working');
+      $('#today-status').innerHTML = '<span class="badge ' + STATUS[st][1] + '">' + STATUS[st][0] + '</span>';
+      $('#today-times').textContent = (TH() ? 'เข้างาน ' : 'Check-in ') + hm(r.in) + ' · ' + (TH() ? 'ออกงาน ' : 'Check-out ') + hm(r.out);
+      $('#a-in').disabled = ATT.busy || !ATT.loaded || st !== 'none';
+      $('#a-out').disabled = ATT.busy || !ATT.loaded || st !== 'working';
+    }
+    function act(kind) {
+      var msg = $('#a-msg'); msg.textContent = '';
+      attAction(kind).then(function () { paintToday(); return loadMine(); }, function (e) { paintToday(); msg.textContent = attErr(e); });
+      paintToday();
+    }
+    $('#a-in').addEventListener('click', function () { act('in'); });
+    $('#a-out').addEventListener('click', function () { act('out'); });
+
+    /* ---------- my month ---------- */
     function paintMine() {
-      var y = view.getFullYear(), m = view.getMonth();
-      var hrs = sampleMonth(y, m);
+      var y = view.getFullYear(), m = view.getMonth(), prefix = y + '-' + pad(m + 1) + '-';
+      var month = mine.filter(function (r) { return r.date.indexOf(prefix) === 0; });
+      var byDay = {}; month.forEach(function (r) { byDay[Number(r.date.slice(8))] = r; });
       $('#cal-title').textContent = view.toLocaleDateString(RubyPrefs.locale(), { month: 'long', year: 'numeric' });
       var first = (new Date(y, m, 1).getDay() + 6) % 7; // Monday-first
       var days = new Date(y, m + 1, 0).getDate();
-      var cells = '', present = 0, total = 0, leave = 0;
+      var cells = '', present = 0, total = 0;
       for (var i = 0; i < first; i++) cells += '<div class="d lvx"></div>';
       for (var d = 1; d <= days; d++) {
-        var v = hrs[d], cls = 'lv0', lab = '';
-        if (v === -1) { cls = 'lvl'; lab = 'Leave'; leave++; }
-        else if (v > 0) { cls = v < 7 ? 'lv1' : (v <= 8.5 ? 'lv2' : 'lv3'); lab = v.toFixed(1) + 'h'; present++; total += v; }
+        var r = byDay[d], cls = 'lv0', lab = '';
+        if (r && r.in) {
+          var h = recMins(r) / 60; present++; total += h;
+          cls = !r.out ? 'lvl' : (h < 7 ? 'lv1' : (h <= 8.5 ? 'lv2' : 'lv3'));
+          lab = r.out ? h.toFixed(1) + 'h' : hm(r.in);
+        }
         cells += '<div class="d ' + cls + '"><span>' + d + '</span><span style="font-size:10px;opacity:.85">' + lab + '</span></div>';
       }
       $('#cal').innerHTML = cells;
-      $('#cal').setAttribute('aria-label', 'Attendance heat map: ' + present + ' days present, ' + leave + ' on leave');
+      $('#cal').setAttribute('aria-label', 'Attendance heat map: ' + present + ' days present');
       $('#stat-days').textContent = present;
       $('#stat-hours').textContent = dur(Math.round(total * 60));
       $('#stat-avg').textContent = present ? dur(Math.round(total * 60 / present)) : '—';
       $$('[data-month]').forEach(function (e) { e.textContent = view.toLocaleDateString(RubyPrefs.locale(), { month: 'long' }); });
-
-      var r = attToday();
-      var st = !r.in ? 'none' : (r.out ? 'out' : 'working');
-      $('#today-status').innerHTML = '<span class="badge ' + STATUS[st][1] + '">' + STATUS[st][0] + '</span>';
-      $('#today-times').textContent = 'First check-in ' + hm(r.in) + ' · Last check-out ' + hm(r.out);
-
-      var rows = [];
-      for (var dd = days; dd >= 1 && rows.length < 10; dd--) {
-        var hv = hrs[dd]; if (hv === undefined) continue;
-        var date = new Date(y, m, dd).toLocaleDateString(RubyPrefs.locale(), { weekday: 'short', day: 'numeric', month: 'short' });
-        if (hv === -1) rows.push([date, '—', '—', '—', 'On leave', 'b-warn']);
-        else {
-          var inH = 8 + ((dd * 7) % 3), inM = (dd * 13) % 60, mins = Math.round(hv * 60);
-          var outT = inH * 60 + inM + mins;
-          rows.push([date, pad(inH) + ':' + pad(inM), pad(Math.floor(outT / 60)) + ':' + pad(outT % 60), dur(mins), 'Checked out', 'b-info']);
-        }
-      }
-      $('#log-body').innerHTML = rows.map(function (r) {
-        return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td class="r">' + r[3] + '</td><td><span class="badge ' + r[5] + '">' + r[4] + '</span></td></tr>';
+      $('#log-body').innerHTML = month.map(function (r) {
+        var st = r.out ? 'out' : (r.date === todayKey() ? 'working' : 'open');
+        return '<tr><td>' + esc(dayLabel(r.date)) + '</td><td>' + hm(r.in) + '</td><td>' + hm(r.out) + '</td><td class="r">' + (r.out ? dur(recMins(r)) : '—') + '</td><td><span class="badge ' + STATUS[st][1] + '">' + STATUS[st][0] + '</span></td></tr>';
       }).join('') || '<tr><td colspan="5" class="small" style="text-align:center;padding:28px">No records this month.</td></tr>';
+    }
+    function loadMine() {
+      return window.RubyAuth.attMine().then(function (list) { mine = list; paintMine(); }, function (e) {
+        $('#log-body').innerHTML = '<tr><td colspan="5" class="small" style="text-align:center;padding:28px">' + esc(RubyPrefs.t(attErr(e))) + '</td></tr>';
+      });
     }
     $('#prev-month').addEventListener('click', function () { view.setMonth(view.getMonth() - 1); paintMine(); });
     $('#next-month').addEventListener('click', function () { view.setMonth(view.getMonth() + 1); paintMine(); });
 
+    /* ---------- team (admin / executive) ---------- */
+    var teamRecs = [], people = [];
     function filtered() {
       var fm = $('#f-member').value, fd = $('#f-dept').value;
-      return TEAM.filter(function (t) { return (fm === 'all' || t.id === fm) && (fd === 'all' || t.dept === fd); });
+      return teamRecs.filter(function (r) { return (fm === 'all' || r.uid === fm) && (fd === 'all' || r.department === fd); });
+    }
+    function fillFilters() {
+      var names = {}, depts = {};
+      people.forEach(function (p) { names[p.uid] = p.name; });
+      teamRecs.forEach(function (r) { names[r.uid] = names[r.uid] || r.name; if (r.department) depts[r.department] = 1; });
+      var fm = $('#f-member'), fd = $('#f-dept'), vm = fm.value, vd = fd.value;
+      fm.innerHTML = '<option value="all">' + esc(RubyPrefs.t('All members')) + '</option>' + Object.keys(names).sort(function (a, b) { return String(names[a]).localeCompare(String(names[b])); })
+        .map(function (u) { return '<option value="' + esc(u) + '">' + esc(names[u]) + '</option>'; }).join('');
+      fd.innerHTML = '<option value="all">' + esc(RubyPrefs.t('All departments')) + '</option>' + Object.keys(depts).sort().map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + '</option>'; }).join('');
+      fm.value = names[vm] ? vm : 'all'; fd.value = depts[vd] ? vd : 'all';
+    }
+    function paintTeamTable() {
+      var groups = {};
+      filtered().forEach(function (r) {
+        var g = groups[r.uid] || (groups[r.uid] = { name: r.name, dept: r.department, days: 0, done: 0, mins: 0, today: 'none' });
+        if (r.in) { g.days++; if (r.out) { g.done++; g.mins += recMins(r); } }
+        if (r.date === todayKey()) g.today = r.out ? 'out' : 'working';
+      });
+      var rows = Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+      $('#team-body').innerHTML = rows.map(function (t) {
+        return '<tr><td><span style="display:flex;gap:10px;align-items:center"><span class="avatar" style="width:30px;height:30px;font-size:11px">' + esc(initials(t.name)) + '</span><span data-no-i18n>' + esc(t.name) + '</span></span></td><td data-no-i18n>' + esc(t.dept || '—') + '</td><td class="r">' + t.days + '</td><td class="r">' + dur(t.mins) + '</td><td class="r">' + (t.done ? dur(Math.round(t.mins / t.done)) : '—') + '</td><td><span class="badge ' + STATUS[t.today][1] + '">' + STATUS[t.today][0] + '</span></td></tr>';
+      }).join('');
+      $('#no-rows').hidden = rows.length > 0;
+    }
+    function loadTeam() {
+      var from = $('#f-from').value, to = $('#f-to').value, box = $('#team-msg');
+      if (!from || !to || from > to) { box.textContent = 'Choose a valid date range.'; box.hidden = false; return; }
+      box.hidden = true; $('#team-body').innerHTML = '<tr><td colspan="6" class="small" style="text-align:center;padding:24px">Loading…</td></tr>';
+      Promise.all([window.RubyAuth.attRange(from, to), window.RubyAuth.team().catch(function () { return []; })]).then(function (res) {
+        teamRecs = res[0]; people = res[1]; fillFilters(); paintTeamTable();
+      }, function (e) {
+        $('#team-body').innerHTML = '';
+        box.textContent = e && e.code === 'permission-denied' ? 'Only administrators and executives can see team attendance. Your role in team_members must be admin or exec.' : attErr(e);
+        box.hidden = false;
+      });
     }
     function paintTeam() {
       var box = $('#team-view');
       if (!can('attendance.team.view')) { deny(box, 'attendance.team.view'); return; }
-      if (!box.dataset.ready) { box.innerHTML = $('#team-template').innerHTML; box.dataset.ready = '1'; bindTeam(); }
+      if (!box.dataset.ready) {
+        box.innerHTML = $('#team-template').innerHTML; box.dataset.ready = '1';
+        var now = new Date(); $('#f-from').value = ymd(new Date(now.getFullYear(), now.getMonth(), 1)); $('#f-to').value = ymd(now);
+        bindTeam(); loadTeam();
+      }
       $('#export-btn').hidden = !can('attendance.export');
-      var list = filtered();
-      $('#team-body').innerHTML = list.map(function (t) {
-        return '<tr><td><span style="display:flex;gap:10px;align-items:center"><span class="avatar" style="width:30px;height:30px;font-size:11px">' + t.id + '</span>' + esc(t.name) + '</span></td><td>' + esc(t.deptName) + '</td><td class="r">' + t.days + '</td><td class="r">' + dur(t.mins) + '</td><td class="r">' + t.leave + '</td><td><span class="badge ' + STATUS[t.today][1] + '">' + STATUS[t.today][0] + '</span></td></tr>';
-      }).join('');
-      $('#no-rows').hidden = list.length > 0;
     }
     function bindTeam() {
-      ['#f-member', '#f-dept'].forEach(function (s) { $(s).addEventListener('change', paintTeam); });
+      ['#f-member', '#f-dept'].forEach(function (s) { $(s).addEventListener('change', paintTeamTable); });
+      ['#f-from', '#f-to'].forEach(function (s) { $(s).addEventListener('change', loadTeam); });
       $('#export-btn').addEventListener('click', function () {
-        var rows = [['Member', 'Department', 'Days present', 'Total hours', 'Leave days']].concat(filtered().map(function (t) {
-          return [t.name, t.deptName, t.days, (t.mins / 60).toFixed(2), t.leave];
+        var list = filtered().slice().sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : String(a.name).localeCompare(String(b.name))); });
+        var rows = [['Date', 'Member', 'Department', 'Check-in', 'Check-out', 'Hours']].concat(list.map(function (r) {
+          return [r.date, r.name, r.department, hm(r.in), hm(r.out), r.out ? (recMins(r) / 60).toFixed(2) : ''];
         }));
         var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
         var url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
-        var a = document.createElement('a'); a.href = url; a.download = 'attendance-sample-' + todayKey() + '.csv';
+        var a = document.createElement('a'); a.href = url; a.download = 'attendance-' + $('#f-from').value + '_to_' + $('#f-to').value + '.csv';
         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-        audit('exported attendance report (' + (rows.length - 1) + ' rows)', 'Attendance');
-        var ok = $('#export-ok'); ok.hidden = false; ok.textContent = 'Exported ' + (rows.length - 1) + ' rows (sample data).';
+        var ok = $('#export-ok'); ok.hidden = false; ok.textContent = (TH() ? 'ส่งออกแล้ว ' : 'Exported ') + (rows.length - 1) + (TH() ? ' แถว' : ' rows.');
       });
     }
 
@@ -534,61 +654,104 @@
       });
     });
     initRoleSwitch(function () { if (!$('#team-view').hidden) { delete $('#team-view').dataset.ready; paintTeam(); } });
-    paintMine();
+    paintMine(); paintToday();
+    if (!window.RubyAuth || !window.RubyAuth.attMine) { $('#a-msg').textContent = attErr({ code: 'ruby/no-firebase' }); }
+    else {
+      attLoad().then(paintToday, function (e) { $('#a-msg').textContent = attErr(e); });
+      loadMine();
+    }
     select(location.hash === '#team' ? 'team-view' : 'mine-view');
   }
 
-  /* ================================================================== FINANCE */
-  var SEED_TX = [
-    { date: '2026-11-26', desc: 'Sample client invoice #014', cat: 'Client project', type: 'Income', amt: 180000, rc: 'invoice.pdf' },
-    { date: '2026-11-25', desc: 'Monthly payroll (sample)', cat: 'Salaries', type: 'Expense', amt: 240000, rc: 'payroll.pdf' },
-    { date: '2026-11-20', desc: 'Design software licences', cat: 'Software & tools', type: 'Expense', amt: 12400, rc: 'receipt.png' },
-    { date: '2026-11-15', desc: 'Sample client invoice #013', cat: 'Client project', type: 'Income', amt: 260000, rc: 'invoice.pdf' },
-    { date: '2026-11-05', desc: 'Office rent — November', cat: 'Office & rent', type: 'Expense', amt: 60000, rc: 'receipt.pdf' },
-    { date: '2026-11-02', desc: 'Social ads campaign', cat: 'Marketing', type: 'Expense', amt: 38000, rc: '' }
-  ];
+  /* ================================================================== FINANCE (Firestore: finance) */
   function initFinance() {
     var main = $('#finance-main');
     var tpl = $('#finance-template').innerHTML;
-    var filter = 'all';
+    var filter = 'all', list = [];
+    function money(n, short) {
+      if (short) { var k = Math.abs(n) >= 1000000 ? (n / 1000000).toFixed(1) + 'M' : Math.abs(n) >= 1000 ? Math.round(n / 1000) + 'k' : String(Math.round(n)); return '฿' + k; }
+      return '฿' + Number(n).toLocaleString(RubyPrefs.locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function monthKeys(n) {
+      var out = [], d = new Date(); d.setDate(1);
+      for (var i = n - 1; i >= 0; i--) { var x = new Date(d.getFullYear(), d.getMonth() - i, 1); out.push(x.getFullYear() + '-' + pad(x.getMonth() + 1)); }
+      return out;
+    }
+    function monLabel(key) { var p = key.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString(RubyPrefs.locale(), { month: 'short' }); }
 
-    function paint() {
-      if (!can('finance.view')) { deny(main, 'finance.view'); return; }
-      main.innerHTML = tpl;
-      var canEdit = can('finance.records.manage');
-      $('#access-label').textContent = canEdit ? 'Access: view + manage records' : 'Access: view overview & reports';
-      $('#add-panel').hidden = !canEdit;
-
-      // monthly bars (sample)
-      var labels = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'], inc = [420, 380, 510, 465, 540, 600], exp = [310, 345, 360, 330, 395, 410], max = 650;
-      $('#bars').innerHTML = labels.map(function (l, i) {
-        return '<div class="m" tabindex="0" aria-label="' + l + ': income ' + inc[i] + 'k, expenses ' + exp[i] + 'k baht"><span class="tip">' + l + ' · In ฿' + inc[i] + 'k · Out ฿' + exp[i] + 'k</span><span class="b bi" style="height:' + (inc[i] / max * 100) + '%"></span><span class="b be" style="height:' + (exp[i] / max * 100) + '%"></span></div>';
-      }).join('');
-      $('#bars-x').innerHTML = labels.map(function (l) { return '<span>' + l + '</span>'; }).join('');
-
-      // categories
-      var cats = [['Salaries', 240], ['Office & rent', 60], ['Software & tools', 52], ['Marketing', 38], ['Other', 20]];
-      $('#cats').innerHTML = cats.map(function (c) {
-        var pct = Math.round(c[1] / 410 * 100) + '%';
-        return '<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>' + c[0] + '</span><span class="num" style="font-weight:650">฿' + c[1] + 'k · ' + pct + '</span></div><div class="catbar"><i style="width:' + pct + '"></i></div></div>';
-      }).join('');
-
-      paintTx();
-      $$('[data-txf]').forEach(function (b) {
-        b.addEventListener('click', function () { filter = b.getAttribute('data-txf'); paintTx(); });
+    function paintCharts() {
+      var months = monthKeys(6), inc = {}, exp = {};
+      months.forEach(function (m) { inc[m] = 0; exp[m] = 0; });
+      var totalBal = 0, balBefore = 0, first = months[0];
+      list.forEach(function (t) {
+        var sign = t.type === 'Income' ? 1 : -1, m = String(t.date).slice(0, 7);
+        totalBal += sign * t.amt;
+        if (m < first) balBefore += sign * t.amt;
+        if (m in inc) { if (sign > 0) inc[m] += t.amt; else exp[m] += t.amt; }
       });
-      if (canEdit) bindAdd();
-      if (location.hash === '#records') { var r = $('#records'); if (r) r.scrollIntoView(); }
+      var sumInc = months.reduce(function (a, m) { return a + inc[m]; }, 0), sumExp = months.reduce(function (a, m) { return a + exp[m]; }, 0);
+      var range = monLabel(months[0]) + ' – ' + monLabel(months[5]) + ' ' + months[5].slice(0, 4);
+      $('#k-inc').textContent = money(sumInc); $('#k-exp').textContent = money(sumExp);
+      $('#k-bal').textContent = money(totalBal);
+      var net = sumInc - sumExp, kn = $('#k-net'); kn.textContent = (net >= 0 ? '+' : '−') + money(Math.abs(net)); kn.style.color = net >= 0 ? 'var(--ok)' : 'var(--ruby-text)';
+      $$('[data-range]').forEach(function (e) { e.textContent = range; });
+
+      // monthly bars
+      var max = Math.max(1, Math.max.apply(null, months.map(function (m) { return Math.max(inc[m], exp[m]); })));
+      $('#bars').innerHTML = months.map(function (m) {
+        var l = monLabel(m);
+        return '<div class="m" tabindex="0" aria-label="' + l + ': income ' + money(inc[m]) + ', expenses ' + money(exp[m]) + '"><span class="tip">' + l + ' · In ' + money(inc[m], 1) + ' · Out ' + money(exp[m], 1) + '</span><span class="b bi" style="height:' + (inc[m] / max * 100) + '%"></span><span class="b be" style="height:' + (exp[m] / max * 100) + '%"></span></div>';
+      }).join('');
+      $('#bars-x').innerHTML = months.map(function (m) { return '<span>' + monLabel(m) + '</span>'; }).join('');
+
+      // balance trend (end of each month)
+      var bal = [], run = balBefore;
+      months.forEach(function (m) { run += inc[m] - exp[m]; bal.push(run); });
+      var lo = Math.min.apply(null, bal.concat([0])), hi = Math.max.apply(null, bal.concat([1]));
+      if (hi === lo) hi = lo + 1;
+      var X = function (i) { return 60 + i * 102; }, Y = function (v) { return 210 - (v - lo) / (hi - lo) * 180; };
+      var pts = bal.map(function (v, i) { return X(i) + ',' + Y(v).toFixed(1); }).join(' ');
+      $('#trend').innerHTML =
+        '<g stroke="rgba(41,37,38,.1)"><line x1="40" y1="30" x2="590" y2="30"/><line x1="40" y1="120" x2="590" y2="120"/><line x1="40" y1="210" x2="590" y2="210" stroke="rgba(41,37,38,.25)"/></g>' +
+        '<g font-family="Inter, sans-serif" font-size="11" fill="#7A7072"><text x="0" y="34">' + esc(money(hi, 1)) + '</text><text x="0" y="214">' + esc(money(lo, 1)) + '</text></g>' +
+        '<polyline points="' + pts + '" fill="none" stroke="#B9232B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
+        bal.map(function (v, i) { return '<circle cx="' + X(i) + '" cy="' + Y(v).toFixed(1) + '" r="4.5" fill="#FFFCF5" stroke="#B9232B" stroke-width="2.5"><title>' + esc(monLabel(months[i]) + ': ' + money(v)) + '</title></circle>'; }).join('') +
+        '<g font-family="Inter, sans-serif" font-size="11" fill="#5E5557" text-anchor="middle">' + months.map(function (m, i) { return '<text x="' + X(i) + '" y="234">' + esc(monLabel(m)) + '</text>'; }).join('') + '</g>';
+      $('#trend').setAttribute('aria-label', 'Balance at the end of each month, ' + range);
+
+      // expense breakdown, this month
+      var cur = months[5], cats = {}, catTotal = 0;
+      list.forEach(function (t) { if (t.type !== 'Income' && String(t.date).slice(0, 7) === cur) { cats[t.cat] = (cats[t.cat] || 0) + t.amt; catTotal += t.amt; } });
+      $('#cat-month').textContent = new Date(+cur.slice(0, 4), +cur.slice(5) - 1, 1).toLocaleDateString(RubyPrefs.locale(), { month: 'long' });
+      $('#cat-total').textContent = money(catTotal, 1);
+      var rows = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
+      $('#cats').innerHTML = rows.map(function (c) {
+        var pct = Math.round(cats[c] / catTotal * 100) + '%';
+        return '<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>' + esc(RubyPrefs.t(c)) + '</span><span class="num" style="font-weight:650">' + money(cats[c], 1) + ' · ' + pct + '</span></div><div class="catbar"><i style="width:' + pct + '"></i></div></div>';
+      }).join('') || '<p class="small" style="margin:0">' + esc(RubyPrefs.t('No expenses recorded this month.')) + '</p>';
     }
 
-    function txs() { return store('ruby.tx') || SEED_TX.slice(); }
     function paintTx() {
+      var canEdit = can('finance.records.manage');
       $$('[data-txf]').forEach(function (b) { var on = b.getAttribute('data-txf') === filter; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-      var list = txs().filter(function (t) { return filter === 'all' || (filter === 'inc' ? t.type === 'Income' : t.type === 'Expense'); });
-      $('#tx-body').innerHTML = list.map(function (t) {
+      var rows = list.filter(function (t) { return filter === 'all' || (filter === 'inc' ? t.type === 'Income' : t.type === 'Expense'); });
+      $('#tx-body').innerHTML = rows.map(function (t) {
         var isInc = t.type === 'Income';
-        return '<tr><td>' + esc(t.date) + '</td><td style="font-weight:600">' + esc(t.desc) + '</td><td>' + esc(t.cat) + '</td><td><span class="badge ' + (isInc ? 'b-ok' : 'b-mute') + '">' + t.type + '</span></td><td>' + (t.rc ? esc(t.rc) : '<span class="badge b-warn">Missing</span>') + '</td><td class="r num" style="color:' + (isInc ? 'var(--ok)' : 'var(--ink)') + '">' + (isInc ? '+' : '−') + '฿' + Number(t.amt).toLocaleString(RubyPrefs.locale(), { minimumFractionDigits: 2 }) + '</td></tr>';
-      }).join('') || '<tr><td colspan="6" class="small" style="text-align:center;padding:28px">No transactions.</td></tr>';
+        var rc = /^https?:\/\//i.test(t.receipt) ? '<a href="' + esc(t.receipt) + '" target="_blank" rel="noopener">' + esc(RubyPrefs.t('Open')) + '</a>' : '<span class="badge b-warn">' + esc(RubyPrefs.t('Missing')) + '</span>';
+        return '<tr><td>' + esc(t.date) + '</td><td style="font-weight:600" data-no-i18n>' + esc(t.desc) + '<span class="micro" style="display:block;font-weight:500">' + esc(t.byName) + '</span></td><td>' + esc(RubyPrefs.t(t.cat)) + '</td><td><span class="badge ' + (isInc ? 'b-ok' : 'b-mute') + '">' + esc(RubyPrefs.t(t.type)) + '</span></td><td>' + rc + '</td><td class="r num" style="color:' + (isInc ? 'var(--ok)' : 'var(--ink)') + '">' + (isInc ? '+' : '−') + money(t.amt) + '</td>' +
+          (canEdit ? '<td><button type="button" class="ent-btn del" data-del-tx="' + esc(t.id) + '" aria-label="Delete transaction">✕</button></td>' : '') + '</tr>';
+      }).join('') || '<tr><td colspan="7" class="small" style="text-align:center;padding:28px">' + esc(RubyPrefs.t('No transactions yet.')) + '</td></tr>';
+      $('#tx-del-h').hidden = !canEdit;
+    }
+
+    function load() {
+      $('#tx-body').innerHTML = '<tr><td colspan="7" class="small" style="text-align:center;padding:28px">' + esc(RubyPrefs.t('Loading…')) + '</td></tr>';
+      window.RubyAuth.txList().then(function (res) { list = res; paintCharts(); paintTx(); }, function (e) {
+        if (window.console) console.warn('[Rubytious] finance:', e && e.code, e);
+        var box = $('#fin-err'); box.hidden = false;
+        box.textContent = RubyPrefs.t(e && e.code === 'permission-denied' ? 'The database refused access. Your role in team_members must be admin, exec or finance.' : 'Could not load transactions. Please try again.');
+        $('#tx-body').innerHTML = '';
+      });
     }
 
     function bindAdd() {
@@ -596,31 +759,61 @@
       $('#t-date').value = todayKey();
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        var desc = $('#t-desc'), amt = $('#t-amt'), file = $('#t-file');
+        var desc = $('#t-desc'), amt = $('#t-amt'), rc = $('#t-receipt');
         var ok = true;
         function err(input, msg) {
           var out = document.getElementById(input.getAttribute('aria-describedby'));
           input.classList.toggle('is-error', !!msg);
           if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
-          out.textContent = msg || ''; out.hidden = !msg; if (msg) ok = false;
+          out.textContent = msg ? RubyPrefs.t(msg) : ''; out.hidden = !msg; if (msg) ok = false;
         }
         err(desc, desc.value.trim() ? '' : 'Add a description.');
         err(amt, parseFloat(amt.value) > 0 ? '' : 'Enter an amount greater than 0.');
-        var f = file.files[0];
-        err(file, f && (f.size > 10 * 1024 * 1024 || !/\.(pdf|jpe?g|png)$/i.test(f.name)) ? 'PDF, JPG or PNG up to 10 MB only.' : '');
-        if (!ok) { $('[aria-invalid=true]', form).focus(); return; }
-        // Replace with: POST /api/finance/transactions (server checks finance.records.manage, stores file privately)
-        var list = txs();
-        list.unshift({ date: $('#t-date').value, desc: desc.value.trim(), cat: $('#t-cat').value, type: $('#t-type').value, amt: parseFloat(amt.value), rc: f ? f.name : '' });
-        store('ruby.tx', list);
-        audit('added ' + $('#t-type').value.toLowerCase() + ' “' + desc.value.trim() + '”', 'Finance');
-        form.reset(); $('#t-date').value = todayKey();
-        var s = $('#tx-saved'); s.hidden = false;
-        setTimeout(function () { s.hidden = true; }, 3000);
-        paintTx();
+        err(rc, !rc.value.trim() || /^https?:\/\/\S+$/i.test(rc.value.trim()) ? '' : 'Paste a full link that starts with https://');
+        if (!$('#t-date').value) ok = false;
+        if (!ok) { var f1 = $('[aria-invalid=true]', form); if (f1) f1.focus(); return; }
+        var btn = $('[type=submit]', form); btn.disabled = true;
+        var t = { date: $('#t-date').value, desc: desc.value.trim(), cat: $('#t-cat').value, type: $('#t-type').value, amt: parseFloat(amt.value), receipt: rc.value.trim() };
+        window.RubyAuth.txAdd(t).then(function () {
+          audit('added ' + t.type.toLowerCase() + ' “' + t.desc + '” ' + money(t.amt), 'Finance');
+          form.reset(); $('#t-date').value = todayKey(); btn.disabled = false;
+          var sv = $('#tx-saved'); sv.hidden = false; setTimeout(function () { sv.hidden = true; }, 3000);
+          load();
+        }, function (e2) {
+          btn.disabled = false;
+          var box = $('#fin-err'); box.hidden = false; box.textContent = RubyPrefs.t('Could not save. Only administrators and the finance team can record transactions.');
+          if (window.console) console.warn('[Rubytious] add tx:', e2 && e2.code, e2);
+        });
       });
     }
-    initRoleSwitch(paint);
+
+    function paint() {
+      if (!can('finance.view')) { deny(main, 'finance.view'); return; }
+      main.innerHTML = tpl;
+      var canEdit = can('finance.records.manage');
+      $('#access-label').textContent = RubyPrefs.t(canEdit ? 'Access: view + manage records' : 'Access: view overview & reports');
+      $('#add-panel').hidden = !canEdit;
+      $$('[data-txf]').forEach(function (b) { b.addEventListener('click', function () { filter = b.getAttribute('data-txf'); paintTx(); }); });
+      $('#tx-body').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-del-tx]'); if (!b) return;
+        var t = list.filter(function (x) { return x.id === b.getAttribute('data-del-tx'); })[0]; if (!t) return;
+        if (!confirm((TH() ? 'ลบรายการ “' : 'Delete “') + t.desc + '”?')) return;
+        window.RubyAuth.txDelete(t.id).then(function () { audit('deleted ' + t.type.toLowerCase() + ' “' + t.desc + '” ' + money(t.amt), 'Finance'); load(); },
+          function () { alert(RubyPrefs.t('Could not delete. Please try again.')); });
+      });
+      $('#export-tx').addEventListener('click', function () {
+        var rows = [['Date', 'Type', 'Category', 'Description', 'Amount', 'Receipt', 'Recorded by']].concat(list.map(function (t) { return [t.date, t.type, t.cat, t.desc, (t.type === 'Income' ? 1 : -1) * t.amt, t.receipt, t.byName]; }));
+        var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+        var url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+        var a = document.createElement('a'); a.href = url; a.download = 'finance-' + todayKey() + '.csv';
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        audit('exported finance report (' + list.length + ' rows)', 'Finance');
+      });
+      if (canEdit) bindAdd();
+      if (!window.RubyAuth || !window.RubyAuth.txList) { $('#fin-err').hidden = false; $('#fin-err').textContent = RubyPrefs.t('Could not load Firebase. Reload the page.'); return; }
+      load();
+      if (location.hash === '#records') { var r = $('#records'); if (r) r.scrollIntoView(); }
+    }
     paint();
   }
 
@@ -647,14 +840,17 @@
       ['start', 'Start date', 'month'], ['end', 'Graduation date (or expected)', 'month'], ['current', 'Currently studying', 'check'],
       ['bullets', 'Details (one per line, optional)', 'area', 'Relevant coursework, thesis, exchange programme…', 1]] },
     skills: { add: 'Add skill group', title: ['group'], fields: [
-      ['group', 'Category', 'text', 'e.g. Technical, Design, Tools'], ['items', 'Skills (separate with commas)', 'text', 'e.g. Figma, Adobe Illustrator, HTML/CSS']] },
+      ['group', 'Category', 'text', 'e.g. Technical, Design, Tools'], ['items', 'Skills (separate with commas)', 'text', 'e.g. Figma, Adobe Illustrator, HTML/CSS'],
+      ['pub', 'Show on the company website', 'check']] },
     projects: { add: 'Add project', title: ['name', 'role'], fields: [
       ['name', 'Project name', 'text', 'e.g. ConWork'], ['role', 'Your role', 'text', 'e.g. UX/UI Designer'],
       ['link', 'Link (optional)', 'text', 'e.g. github.com/you/project'], ['start', 'Start date', 'month'], ['end', 'End date', 'month'], ['current', 'Ongoing', 'check'],
-      ['bullets', 'What you did and the result (one per line)', 'area', 'Tools used, your contribution and the outcome', 1]] },
+      ['bullets', 'What you did and the result (one per line)', 'area', 'Tools used, your contribution and the outcome', 1],
+      ['pub', 'Show on the company website (name, role, year, link and description)', 'check']] },
     certs: { add: 'Add certificate or award', title: ['name', 'issuer'], fields: [
       ['name', 'Certificate / award name', 'text', 'e.g. Google Data Analytics Certificate'], ['issuer', 'Issued by', 'text', 'e.g. Google / Coursera'],
-      ['date', 'Date', 'month'], ['cred', 'Credential ID or URL (optional)', 'text', '']] },
+      ['date', 'Date', 'month'], ['cred', 'Credential ID or URL (optional)', 'text', ''],
+      ['pub', 'Show on the company website (name, issuer and year only)', 'check']] },
     langs: { add: 'Add language', title: ['name', 'level'], fields: [
       ['name', 'Language', 'text', 'e.g. English'], ['level', 'Level (CEFR)', 'level']] },
     act: { add: 'Add activity', title: ['title', 'org'], fields: [
@@ -663,6 +859,9 @@
       ['bullets', 'Details (one per line)', 'area', '', 1]] }
   };
   var ENTRY_KEYS = ['exp', 'edu', 'skills', 'projects', 'certs', 'langs', 'act'];
+  var PUBLIC_KEYS = ['skills', 'projects', 'certs'];
+  /* Each signed-in member has their own copy in this browser; Firestore (cvs/{uid}) is the real copy. */
+  function cvKey() { var s = session() || {}; return 'ruby.cv.' + (s.uid || 'local'); }
   var FONTS = {
     garamond: "'EB Garamond', Garamond, Sarabun, serif",
     times: "Tinos, 'Times New Roman', Times, Sarabun, serif",
@@ -681,7 +880,11 @@
     return d;
   }
   function loadCV(s) {
-    var d = store('ruby.cv');
+    var d = store(cvKey());
+    if (!d) {   // one-time move of the CV saved before sign-in used Firebase
+      d = store('ruby.cv');
+      if (d) { try { localStorage.removeItem('ruby.cv'); localStorage.setItem(cvKey(), JSON.stringify(d)); } catch (e) {} }
+    }
     if (!d || d.v !== 2) {
       var fresh = blankCV(s);
       if (d && d.p) { // migrate v1: keep real values, drop [placeholders]
@@ -702,9 +905,28 @@
     var draft = loadCV(s);
     var saveTimer = null;
 
+    var cloudTimer = null, cloudBusy = false, cloudAgain = false;
+    function saveCloud() {
+      clearTimeout(cloudTimer); cloudTimer = null;
+      if (!window.RubyAuth || !window.RubyAuth.cvSave) return;
+      if (cloudBusy) { cloudAgain = true; return; }
+      cloudBusy = true;
+      window.RubyAuth.cvSave(draft).then(function (r) {
+        $('#save-state').textContent = (TH() ? 'บันทึกในบัญชีของคุณแล้ว · ' : 'Saved to your account · ') + hm(Date.now());
+        paintSite(r);
+      }, function (err) {
+        $('#save-state').textContent = 'Saved on this device only — could not reach the database. It will retry on your next change.';
+        if (window.console) console.warn('[Rubytious] CV cloud save:', err && err.code, err);
+      }).then(function () {
+        cloudBusy = false;
+        if (cloudAgain) { cloudAgain = false; saveCloud(); }
+      });
+    }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && cloudTimer) saveCloud(); });
     function saveNow() {
-      try { localStorage.setItem('ruby.cv', JSON.stringify(draft)); $('#save-state').textContent = 'Saved · ' + hm(Date.now()); }
+      try { localStorage.setItem(cvKey(), JSON.stringify(draft)); $('#save-state').textContent = 'Saving…'; }
       catch (e) { $('#save-state').textContent = 'Could not save — the photo may be too large.'; }
+      clearTimeout(cloudTimer); cloudTimer = setTimeout(saveCloud, 1200);
       var p = draft.p, filled = ['name', 'headline', 'email', 'summary'].filter(function (k) { return p[k]; }).length + (draft.exp.length || draft.edu.length ? 1 : 0);
       store('ruby.cv.completion', Math.round(filled / 5 * 100));
     }
@@ -813,7 +1035,7 @@
     $('#entry-panels').addEventListener('click', function (e) {
       var b = e.target.closest('[data-act]'); if (!b) return;
       var k = b.getAttribute('data-k'), i = Number(b.getAttribute('data-i')), list = draft[k], act = b.getAttribute('data-act');
-      if (act === 'add') { list.push({}); paintPanels(k, true); changed(); return; }
+      if (act === 'add') { list.push(PUBLIC_KEYS.indexOf(k) > -1 ? { pub: true } : {}); paintPanels(k, true); changed(); return; }
       if (act === 'del') { if (!confirm(RubyPrefs.lang() === 'th' ? 'ลบรายการนี้?' : 'Delete this entry?')) return; list.splice(i, 1); }
       if (act === 'up' && i > 0) { var t = list[i - 1]; list[i - 1] = list[i]; list[i] = t; }
       if (act === 'down' && i < list.length - 1) { var t2 = list[i + 1]; list[i + 1] = list[i]; list[i] = t2; }
@@ -841,18 +1063,62 @@
       if (hd) { var k = hd.getAttribute('data-hide'); draft.hidden[k] = !draft.hidden[k]; paintSections(); changed(); }
     });
 
-    /* ---------- visibility ---------- */
-    $('#vis').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-vis]'); if (!b) return;
-      draft.vis = b.getAttribute('data-vis'); paintVis(); changed();
-    });
-    $('#consent').addEventListener('change', function () { draft.consent = this.checked; paintVis(); changed(); });
-    function paintVis() {
-      $$('[data-vis]').forEach(function (b) { var on = b.getAttribute('data-vis') === draft.vis; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
-      $('#public-box').hidden = draft.vis !== 'public';
-      $('#consent').checked = !!draft.consent;
-      $('#need-consent').hidden = !!draft.consent;
+    /* ---------- company website ---------- */
+    function paintSite(r) {
+      var el = $('#site-state'); if (!el) return;
+      r = r || {};
+      var n = PUBLIC_KEYS.reduce(function (sum, k) { return sum + draft[k].filter(function (it) { return it.pub === true; }).length; }, 0);
+      var msg, cls;
+      if (r.site === 'ok') { msg = TH() ? 'แสดงบนหน้าทีมของเราแล้ว · ' + n + ' รายการ' : 'Live on the Our Team page · ' + n + ' item(s) shown'; cls = 'b-ok'; }
+      else if (r.site === 'error') { msg = 'Could not update the website. Ask an administrator to check the team_public rules.'; cls = 'b-warn'; }
+      else if (r.site === 'not-linked' || (r.publicId === '' && r.site !== undefined)) { msg = 'Not linked to a website card yet. An administrator needs to set publicId on your profile.'; cls = 'b-mute'; }
+      else { msg = TH() ? 'ติ๊กให้แสดงบนเว็บไซต์ ' + n + ' รายการ' : n + ' item(s) ticked to show on the website'; cls = 'b-info'; }
+      el.textContent = msg; el.className = 'badge site-badge ' + cls;
     }
+
+    /* ---------- share my CV ---------- */
+    var people = [], shared = (window.__cvCloud && window.__cvCloud.sharedWith) || [];
+    function paintShare() {
+      var box = $('#share-list'); if (!box) return;
+      if (!people.length) { box.innerHTML = '<p class="hint">No other active members yet. They appear here after they sign in for the first time.</p>'; return; }
+      box.innerHTML = people.map(function (m) {
+        return '<label class="share-row"><input type="checkbox" value="' + esc(m.uid) + '"' + (shared.indexOf(m.uid) > -1 ? ' checked' : '') + '>' +
+          '<span class="avatar" aria-hidden="true">' + esc(initials(m.name)) + '</span>' +
+          '<span class="uc-txt" data-no-i18n><strong>' + esc(m.name) + '</strong><span>' + esc(m.position || m.email || '') + '</span></span></label>';
+      }).join('');
+    }
+    function loadPeople() {
+      if (!window.RubyAuth || !window.RubyAuth.team) { $('#share-list').innerHTML = '<p class="hint">Sharing needs a connection to the database.</p>'; return; }
+      window.RubyAuth.team().then(function (list) { people = list; paintShare(); }, function (err) {
+        $('#share-list').innerHTML = '<p class="err">Could not load the team list. Check the Firestore rules for directory.</p>';
+        if (window.console) console.warn('[Rubytious] team list:', err && err.code, err);
+      });
+    }
+    $('#share-save').addEventListener('click', function () {
+      var btn = this, out = $('#share-msg');
+      var uids = $$('#share-list input:checked').map(function (c) { return c.value; });
+      btn.disabled = true; out.textContent = 'Saving…'; out.className = 'pf-msg';
+      window.RubyAuth.share(uids, people).then(function (r) {
+        shared = uids; btn.disabled = false;
+        var sent = r.results.filter(function (x) { return x.status === 'sent'; }).length;
+        var noMail = r.results.some(function (x) { return x.status === 'not-configured'; });
+        var failed = r.results.filter(function (x) { return x.status === 'error'; }).map(function (x) { return x.name; });
+        var parts = ['Sharing saved.'];
+        if (sent) parts.push(TH() ? 'ส่งอีเมลแล้ว ' + sent + ' คน' : 'Email sent to ' + sent + ' person(s).');
+        if (failed.length) parts.push((TH() ? 'ส่งอีเมลไม่สำเร็จ: ' : 'Email failed for: ') + failed.join(', ') + '.');
+        if (noMail && r.added.length) parts.push('Email is not set up yet — send them this link yourself.');
+        if (TH()) parts = parts.map(function (x) { return RubyPrefs.t ? RubyPrefs.t(x) : x; });
+        out.textContent = parts.join(' '); out.className = 'pf-msg ' + (failed.length ? 'err' : 'ok');
+        $('#share-link').value = r.link; $('#share-link-row').hidden = !(noMail || failed.length);
+      }, function (err) {
+        btn.disabled = false; out.textContent = 'Could not save sharing. Please try again.'; out.className = 'pf-msg err';
+        if (window.console) console.warn('[Rubytious] share:', err && err.code, err);
+      });
+    });
+    $('#share-copy').addEventListener('click', function () {
+      var i = $('#share-link'); i.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(function () { $('#share-copy').textContent = 'Copied'; }, function () { document.execCommand('copy'); });
+    });
 
     /* ---------- preview ---------- */
     function paintPreview() {
@@ -909,21 +1175,30 @@
         try {
           var d = JSON.parse(r.result);
           if (!d || d.v !== 2 || !d.p) throw new Error('bad');
-          localStorage.setItem('ruby.cv', JSON.stringify(d)); location.reload();
+          localStorage.setItem(cvKey(), JSON.stringify(d));
+          var go = function () { location.reload(); };
+          if (window.RubyAuth && window.RubyAuth.cvSave) window.RubyAuth.cvSave(d).then(go, go); else go();
         } catch (e) { $('#save-state').textContent = RubyPrefs.lang() === 'th' ? 'ไฟล์นี้ไม่ใช่ไฟล์สำรอง CV' : 'This file is not a CV backup.'; }
         input.value = '';
       };
       r.readAsText(f);
     });
     $('#reset-cv').addEventListener('click', function () {
-      if (!confirm(RubyPrefs.lang() === 'th' ? 'ล้างข้อมูล CV ทั้งหมดในเบราว์เซอร์นี้? ย้อนกลับไม่ได้ (ควร Export backup ก่อน)' : 'Clear all CV data in this browser? This cannot be undone (export a backup first).')) return;
-      try { localStorage.removeItem('ruby.cv'); } catch (e) {}
-      location.reload();
+      if (!confirm(RubyPrefs.lang() === 'th' ? 'ล้างข้อมูล CV ทั้งหมดในบัญชีของคุณ? ย้อนกลับไม่ได้ (ควร Export backup ก่อน)' : 'Clear all CV data in your account? This cannot be undone (export a backup first).')) return;
+      var blank = blankCV(session());
+      try { localStorage.setItem(cvKey(), JSON.stringify(blank)); } catch (e) {}
+      var go = function () { location.reload(); };
+      if (window.RubyAuth && window.RubyAuth.cvSave) window.RubyAuth.cvSave(blank).then(go, go); else go();
     });
 
-    setPage(); paintPhoto(); paintPanels(); paintSections(); paintVis(); paintPreview();
+    setPage(); paintPhoto(); paintPanels(); paintSections(); paintPreview();
+    var cloud = window.__cvCloud || {};
+    paintSite({ publicId: cloud.publicId, site: cloud.publicId === '' ? 'not-linked' : undefined });
+    loadPeople();
     if (location.hash) { var tgt = $(location.hash); if (tgt) { if (tgt.tagName === 'DETAILS') tgt.open = true; tgt.scrollIntoView(); } }
-    $('#save-state').textContent = store('ruby.cv') ? 'Saved automatically in this browser' : 'Start filling in — your CV saves automatically';
+    $('#save-state').textContent = window.__cvCloudErr ? 'Could not reach the database — showing the copy saved on this device.' :
+      (cloud.cv ? 'Saved to your account' : 'Start filling in — your CV saves to your account automatically');
+    if (!cloud.cv && !window.__cvCloudErr && (draft.p.name || draft.exp.length)) saveNow();   // first upload of a CV made before
   }
 
   /* Renders CV HTML from data. Shared by the builder and the portfolio page. */
@@ -1004,8 +1279,8 @@
     function range(it) { return [mon(it.start), it.current ? (th ? 'ปัจจุบัน' : 'Present') : mon(it.end)].filter(Boolean).join(' – '); }
     function lines(t) { return String(t || '').split('\n').map(function (x) { return x.replace(/^\s*[-•*·]\s*/, '').trim(); }).filter(Boolean); }
     function href(u) { u = String(u || '').trim(); if (!u) return ''; return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
-    var VIS = { private: ['Private', 'b-mute'], company: ['Company only', 'b-info'], public: [d.consent ? 'Public' : 'Public — waiting for consent', d.consent ? 'b-ok' : 'b-warn'] }[d.vis] || ['Company only', 'b-info'];
-    $('#pf-vis').innerHTML = '<span class="badge ' + VIS[1] + '">' + VIS[0] + '</span>';
+    var nShared = ((window.__cvCloud && window.__cvCloud.sharedWith) || []).length;
+    $('#pf-vis').innerHTML = '<span class="badge ' + (nShared ? 'b-info' : 'b-mute') + '">' + (nShared ? (TH() ? 'แชร์ให้เพื่อนร่วมทีม ' + nShared + ' คน' : 'Shared with ' + nShared + ' teammate(s)') : 'Only you') + '</span>';
 
     if (!p.name && !p.headline && !d.exp.length && !d.projects.length) {
       root.innerHTML = '<div class="panel" style="padding:40px 28px;display:flex;flex-direction:column;gap:14px;align-items:flex-start"><h2 class="h3">Your portfolio is empty</h2><p class="body">Fill in your CV first. This page is built from the same information.</p><a class="btn btn-primary btn-sm" href="resume.html">Open CV builder</a></div>';
@@ -1048,70 +1323,98 @@
     root.innerHTML = html;
   }
 
-  /* ================================================================== ADMIN */
+  /* ================================================================== ADMIN (Firestore: team_members, audit) */
   var GROUPS = [
-    ['Attendance', [['attendance.own', 'Own attendance — check in/out, history'], ['attendance.team.view', 'View team attendance'], ['attendance.export', 'Export attendance reports'], ['attendance.edit', 'Correct attendance records']]],
-    ['Company finance', [['finance.view', 'View financial overview'], ['finance.reports', 'View & export financial reports'], ['finance.records.manage', 'Create / edit / delete transactions'], ['finance.receipts.upload', 'Upload supporting documents']]],
-    ['Professional profile', [['profile.own.edit', 'Edit own profile & CV'], ['profile.company.view', 'View “company only” profiles'], ['profile.publish', 'Publish public portfolio (with consent)']]],
-    ['Administration', [['users.manage', 'Manage team members'], ['roles.manage', 'Manage roles & permissions'], ['announcements.post', 'Post announcements'], ['system.settings', 'System settings']]]
+    ['Attendance', [['attendance.own', 'Own attendance — check in/out, history'], ['attendance.team.view', 'View team attendance'], ['attendance.export', 'Export attendance reports']]],
+    ['Company finance', [['finance.view', 'View financial overview & transactions'], ['finance.records.manage', 'Record and delete transactions']]],
+    ['Professional profile', [['profile.own.edit', 'Edit own profile & CV'], ['profile.publish', 'Show CV items on the company website'], ['cv.share', 'Share own CV with teammates']]],
+    ['Administration', [['announcements.post', 'Post announcements'], ['users.manage', 'Approve members, set roles and departments'], ['audit.view', 'View the audit log']]]
   ];
+  var ROLE_BADGE = { admin: 'b-ruby', exec: 'b-info', finance: 'b-warn', member: 'b-mute' };
   function initAdmin() {
     var main = $('#admin-main'), tpl = $('#admin-template').innerHTML;
-    var working, members;
-    function paint() {
-      if (!can('roles.manage')) { deny(main, 'roles.manage'); return; }
-      main.innerHTML = tpl;
-      working = perms();
-      members = store('ruby.members') || { A: 'admin', B: 'exec', C: 'finance', D: 'member' };
-      paintMatrix(); paintMembers(); paintLog(); bind();
-      if (location.hash) { var t = $(location.hash); if (t) t.scrollIntoView(); }
-    }
-    function dirty(on) { $('#dirty').hidden = !on; if (on) $('#saved').hidden = true; }
+    var members = [], me = (session() || {});
     function paintMatrix() {
-      var names = ['Administrator', 'Executive', 'Finance Team', 'Team Member'];
       $('#mx-body').innerHTML = GROUPS.map(function (g) {
-        return '<tr class="grp"><td colspan="5">' + g[0] + '</td></tr>' + g[1].map(function (p) {
-          return '<tr><td><div style="display:flex;flex-direction:column"><span style="font-weight:600">' + p[1] + '</span><span class="mono" style="color:var(--ink-3);font-size:11px">' + p[0] + '</span></div></td>' +
-            working[p[0]].map(function (v, ri) {
-              var locked = p[0] === 'roles.manage' && ri === 0;
-              return '<td><input type="checkbox" data-perm="' + p[0] + '" data-ri="' + ri + '"' + (v ? ' checked' : '') + (locked ? ' disabled' : '') + ' aria-label="' + esc(p[1]) + ' — ' + names[ri] + '"></td>';
-            }).join('') + '</tr>';
-        }).join('');
+        return '<tr><th colspan="5" scope="colgroup" style="background:var(--beige-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase">' + esc(RubyPrefs.t(g[0])) + '</th></tr>' +
+          g[1].map(function (p) {
+            return '<tr><td>' + esc(RubyPrefs.t(p[1])) + '</td>' + DEFAULT_PERMS[p[0]].map(function (v) { return '<td>' + (v ? '<span class="badge b-ok" aria-label="Allowed">✓</span>' : '<span class="micro" aria-label="Not allowed">—</span>') + '</td>'; }).join('') + '</tr>';
+          }).join('');
       }).join('');
+    }
+    function rowHTML(m) {
+      var self = m.docId === me.uid || m.email === me.email;
+      var opt = ROLE_KEYS.map(function (r) { return '<option value="' + r + '"' + ((m.role || 'member') === r ? ' selected' : '') + '>' + esc(RubyPrefs.t(ROLES[r])) + '</option>'; }).join('');
+      return '<tr data-doc="' + esc(m.docId) + '">' +
+        '<td><span style="display:flex;gap:10px;align-items:center"><span class="avatar" style="width:32px;height:32px;font-size:11px">' + esc(initials(m.name || m.email)) + '</span><span class="uc-txt" data-no-i18n><strong>' + esc(m.name || '—') + '</strong><span>' + esc(m.email || '') + '</span></span></span></td>' +
+        '<td><input class="r-input mm" data-f="position" value="' + esc(m.position || '') + '" aria-label="Position" data-no-i18n></td>' +
+        '<td><input class="r-input mm" data-f="department" value="' + esc(m.department || '') + '" aria-label="Department" data-no-i18n></td>' +
+        '<td><select class="r-input mm" data-f="role" aria-label="Role"' + (self ? ' disabled title="You can’t change your own role"' : '') + '>' + opt + '</select></td>' +
+        '<td><input class="r-input mm" data-f="publicId" value="' + esc(m.publicId || '') + '" placeholder="e.g. ops-1" aria-label="Website card ID" style="width:110px" data-no-i18n></td>' +
+        '<td><label class="chk"><input type="checkbox" data-f="active"' + (m.active === true ? ' checked' : '') + (self ? ' disabled' : '') + '> ' + esc(RubyPrefs.t('Active')) + '</label></td>' +
+        '<td><button type="button" class="btn btn-ghost btn-sm" data-save-mem disabled>' + esc(RubyPrefs.t('Save')) + '</button></td></tr>';
     }
     function paintMembers() {
-      var rows = [['A', '[Member A]', '[Department X]', 'Active', 'b-ok'], ['B', '[Member B]', '[Department X]', 'Active', 'b-ok'], ['C', '[Member C]', '[Department Y]', 'Invited', 'b-mute'], ['D', '[Member D]', '[Department Y]', 'Active', 'b-ok']];
-      $('#mem-body').innerHTML = rows.map(function (m) {
-        return '<tr><td><span style="display:flex;gap:10px;align-items:center"><span class="avatar" style="width:30px;height:30px;font-size:11px">' + m[0] + '</span>' + m[1] + '</span></td><td>' + m[2] + '</td><td><select class="r-input" data-member="' + m[0] + '" aria-label="Role for ' + m[1] + '" style="min-height:36px;padding:4px 10px;font-size:13px;width:auto">' +
-          ROLE_KEYS.map(function (r) { return '<option value="' + r + '"' + (members[m[0]] === r ? ' selected' : '') + '>' + ROLES[r] + '</option>'; }).join('') +
-          '</select></td><td><span class="badge ' + m[4] + '">' + m[3] + '</span></td></tr>';
-      }).join('');
+      var pending = members.filter(function (m) { return m.active !== true; });
+      var active = members.filter(function (m) { return m.active === true; });
+      $('#pending-count').textContent = pending.length;
+      $('#pending-wrap').hidden = !pending.length;
+      $('#pending-body').innerHTML = pending.map(rowHTML).join('');
+      $('#mem-body').innerHTML = active.map(rowHTML).join('') || '<tr><td colspan="7" class="small" style="text-align:center;padding:24px">—</td></tr>';
     }
-    function paintLog() {
-      var colors = { Roles: 'b-ruby', Finance: 'b-warn', Attendance: 'b-info', Security: 'b-mute' };
-      $('#log-list').innerHTML = (store('ruby.audit') || SEED_LOG).map(function (l) {
-        return '<div class="log"><span class="mono" style="color:var(--ink-3);flex:none;width:92px">' + esc(l.t) + '</span><span style="flex:1"><strong>' + esc(l.who) + '</strong> ' + esc(l.what) + '</span><span class="badge ' + (colors[l.area] || 'b-mute') + '">' + esc(l.area) + '</span></div>';
-      }).join('');
+    function loadMembers() {
+      window.RubyAuth.members().then(function (list) {
+        members = list.sort(function (a, b) { return String(a.name || a.email).localeCompare(String(b.name || b.email)); });
+        paintMembers();
+      }, function (e) {
+        $('#mem-err').hidden = false;
+        $('#mem-err').textContent = RubyPrefs.t(e && e.code === 'permission-denied' ? 'The database refused access. Your role in team_members must be admin.' : 'Could not load members. Please try again.');
+      });
+    }
+    function loadAudit() {
+      window.RubyAuth.auditList().then(function (list) {
+        var colors = { Roles: 'b-ruby', Members: 'b-ruby', Finance: 'b-warn', Attendance: 'b-info', Announcements: 'b-ok' };
+        $('#log-list').innerHTML = list.map(function (l) {
+          var t = l.at ? l.at.toLocaleDateString(RubyPrefs.locale(), { day: 'numeric', month: 'short' }) + ' ' + hm(l.at.getTime()) : '—';
+          return '<div class="log"><span class="mono" style="color:var(--ink-3);flex:none;width:92px">' + esc(t) + '</span><span style="flex:1" data-no-i18n><strong>' + esc(l.byName) + '</strong> ' + esc(l.what) + '</span><span class="badge ' + (colors[l.area] || 'b-mute') + '">' + esc(RubyPrefs.t(l.area)) + '</span></div>';
+        }).join('') || '<p class="small" style="margin:0">' + esc(RubyPrefs.t('Nothing recorded yet.')) + '</p>';
+      }, function () { $('#log-list').innerHTML = '<p class="small" style="margin:0">' + esc(RubyPrefs.t('Could not load the audit log.')) + '</p>'; });
     }
     function bind() {
-      $('#mx-body').addEventListener('change', function (e) {
-        var c = e.target.closest('[data-perm]'); if (!c) return;
-        working[c.getAttribute('data-perm')][Number(c.getAttribute('data-ri'))] = c.checked ? 1 : 0; dirty(true);
+      main.addEventListener('input', function (e) { var tr = e.target.closest('tr[data-doc]'); if (tr) $('[data-save-mem]', tr).disabled = false; });
+      main.addEventListener('change', function (e) { var tr = e.target.closest('tr[data-doc]'); if (tr) $('[data-save-mem]', tr).disabled = false; });
+      main.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-save-mem]'); if (!b) return;
+        var tr = b.closest('tr'), id = tr.getAttribute('data-doc');
+        var m = members.filter(function (x) { return x.docId === id; })[0] || {};
+        var f = {}; $$('[data-f]', tr).forEach(function (i) { f[i.getAttribute('data-f')] = i.type === 'checkbox' ? i.checked : i.value; });
+        b.disabled = true; b.textContent = RubyPrefs.t('Saving…');
+        window.RubyAuth.memberUpdate(id, f).then(function () {
+          var changes = [];
+          if ((m.role || 'member') !== f.role) changes.push('role → ' + f.role);
+          if ((m.active === true) !== f.active) changes.push(f.active ? 'approved / activated' : 'deactivated');
+          ['position', 'department', 'publicId'].forEach(function (k) { if (String(m[k] || '') !== String(f[k] || '').trim()) changes.push(k + ' → ' + (String(f[k] || '').trim() || '—')); });
+          audit('updated ' + (m.name || m.email) + ': ' + (changes.join(', ') || 'no change'), changes.some(function (c) { return c.indexOf('role') === 0; }) ? 'Roles' : 'Members');
+          loadMembers(); loadAudit();
+        }, function (err) {
+          b.disabled = false; b.textContent = RubyPrefs.t('Save');
+          alert(RubyPrefs.t('Could not save. Check that your role is admin and the Firestore rules are published.'));
+          if (window.console) console.warn('[Rubytious] member update:', err && err.code, err);
+        });
       });
-      $('#mem-body').addEventListener('change', function (e) {
-        var s = e.target.closest('[data-member]'); if (!s) return;
-        members[s.getAttribute('data-member')] = s.value; dirty(true);
-      });
-      $('#discard').addEventListener('click', function () { paint(); });
-      $('#reset-defaults').addEventListener('click', function () { working = JSON.parse(JSON.stringify(DEFAULT_PERMS)); paintMatrix(); dirty(true); });
-      $('#save').addEventListener('click', function () {
-        // Replace with: PUT /api/admin/roles (server re-checks roles.manage and writes an audit entry)
-        store('ruby.perms', working); store('ruby.members', members);
-        audit('updated role permissions', 'Roles');
-        dirty(false); $('#saved').hidden = false; paintLog(); renderSidebar();
+      $('#copy-signup').addEventListener('click', function () {
+        var link = new URL('signup.html', location.href).href, btn = this;
+        (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { btn.textContent = RubyPrefs.t('Copied'); }, function () { prompt('Sign-up link', link); });
       });
     }
-    initRoleSwitch(paint);
+    function paint() {
+      if (!can('users.manage')) { deny(main, 'users.manage'); return; }
+      main.innerHTML = tpl;
+      paintMatrix();
+      if (!window.RubyAuth || !window.RubyAuth.members) { $('#mem-err').hidden = false; $('#mem-err').textContent = RubyPrefs.t('Could not load Firebase. Reload the page.'); return; }
+      bind(); loadMembers(); loadAudit();
+      if (location.hash) { var t = $(location.hash); if (t) t.scrollIntoView(); }
+    }
     paint();
   }
 
@@ -1208,13 +1511,87 @@
     window.addEventListener('beforeunload', function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
   }
 
+  /* Load my CV from Firestore first, keep a copy in this browser, then build the page. */
+  function cloudFirst(init) {
+    if (!window.RubyAuth || !window.RubyAuth.cvLoad) { window.__cvCloudErr = { code: 'ruby/no-firebase' }; init(); return; }
+    var note = $('#save-state'); if (note) note.textContent = 'Loading your CV…';
+    window.RubyAuth.cvLoad().then(function (res) {
+      window.__cvCloud = res || {};
+      var sess0 = session(); if (sess0 && res && res.uid && !sess0.uid) { sess0.uid = res.uid; sess('ruby.session', sess0); }
+      if (res && res.cv && res.cv.v === 2) { try { localStorage.setItem(cvKey(), JSON.stringify(res.cv)); } catch (e) {} }
+      init();
+    }, function (err) {
+      window.__cvCloudErr = err || {};
+      if (window.console) console.warn('[Rubytious] CV load:', err && err.code, err);
+      init();
+    });
+  }
+
+  /* ================================================================== SHARED WITH ME */
+  function initShared() {
+    var list = $('#sh-list'), view = $('#sh-view'), sheet = $('#cv'), items = [];
+    function fit() {
+      var outer = $('#pv-outer'), scale = $('#pv-scale'), d = view._d; if (!d) return;
+      var pp = PAPER[d.paper] || PAPER.a4, k = Math.min(1, (outer.clientWidth || 600) / pp.w);
+      scale.style.transform = 'scale(' + k + ')'; scale.style.width = pp.w + 'px';
+      outer.style.height = Math.ceil(sheet.offsetHeight * k) + 'px';
+    }
+    function open(i) {
+      var it = items[i], d = it.cv;
+      $$('.sh-item', list).forEach(function (b, k) { b.setAttribute('aria-current', String(k === i)); });
+      if (!d || d.v !== 2) { view.hidden = false; $('#sh-title').textContent = it.name; sheet.innerHTML = '<p class="hint" style="padding:24px">This CV is empty.</p>'; return; }
+      view._d = d; view.hidden = false;
+      $('#sh-title').textContent = it.name;
+      $('#sh-updated').textContent = it.updatedAt ? it.updatedAt.toLocaleDateString(RubyPrefs.locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+      var pp = PAPER[d.paper] || PAPER.a4;
+      $('#cv-page').textContent = '@page{size:' + pp.css + ';margin:' + pp.margin + '}';
+      sheet.className = 'sheet tpl-' + d.tpl + (d.paper === 'letter' ? ' letter' : '');
+      sheet.style.setProperty('--cv-font', FONTS[d.font] || FONTS.garamond);
+      sheet.style.setProperty('--cv-size', d.size + 'pt');
+      sheet.style.setProperty('--cv-accent', d.accent);
+      sheet.setAttribute('lang', d.cvlang);
+      sheet.innerHTML = renderCV(d, {});
+      fit();
+      try { history.replaceState(null, '', '?from=' + encodeURIComponent(it.uid)); } catch (e) {}
+    }
+    if (window.ResizeObserver) new ResizeObserver(fit).observe($('#pv-outer'));
+    list.addEventListener('click', function (e) { var b = e.target.closest('.sh-item'); if (b) open(Number(b.getAttribute('data-i'))); });
+    $('#download-pdf').addEventListener('click', function () {
+      var d = view._d; if (!d) return;
+      var t = document.title; document.title = ((d.p.name || 'CV').trim().replace(/\s+/g, '_')) + '_CV';
+      setTimeout(function () { window.print(); document.title = t; }, 50);
+    });
+    if (!window.RubyAuth || !window.RubyAuth.sharedWithMe) { list.innerHTML = '<p class="err">Could not load Firebase.</p>'; return; }
+    window.RubyAuth.sharedWithMe().then(function (res) {
+      items = res;
+      if (!items.length) { list.innerHTML = '<div class="panel" style="padding:24px"><p class="small" style="margin:0">Nobody has shared a CV with you yet.</p></div>'; return; }
+      list.innerHTML = items.map(function (it, i) {
+        return '<button type="button" class="user-chip sh-item" data-i="' + i + '"><span class="avatar" aria-hidden="true">' + esc(initials(it.name)) + '</span>' +
+          '<span class="uc-txt" data-no-i18n><strong>' + esc(it.name) + '</strong><span>' + esc(it.email) + '</span></span></button>';
+      }).join('');
+      var want = new URLSearchParams(location.search).get('from');
+      var idx = Math.max(0, items.findIndex(function (x) { return x.uid === want; }));
+      open(idx);
+    }, function (err) {
+      list.innerHTML = '<p class="err">Could not load shared CVs. Check the Firestore rules for cvs.</p>';
+      if (window.console) console.warn('[Rubytious] shared CVs:', err && err.code, err);
+    });
+  }
+
   /* ================================================================== boot */
   document.addEventListener('DOMContentLoaded', function () {
     var page = document.body.getAttribute('data-page');
     if (page === 'login') { initLogin(); return; }
     if (page === 'signup') { initSignup(); return; }
-    if (!session()) { location.replace('login.html?expired=1'); return; }   // client-side route guard (demo)
+    if (!session()) { location.replace('login.html?expired=1'); return; }   // quick check; portal-auth.js verifies with Firebase
+    var roleAtStart = role();
+    document.addEventListener('rubyauth:profile', function () {
+      if (role() !== roleAtStart) { location.reload(); return; }   // an admin changed this member's role
+      renderSidebar();
+    });
     renderSidebar();
-    ({ dashboard: initDashboard, attendance: initAttendance, finance: initFinance, resume: initResume, portfolio: initPortfolio, admin: initAdmin, profile: initProfile }[page] || function () {})();
+    ({ dashboard: initDashboard, attendance: initAttendance, finance: initFinance,
+       resume: function () { cloudFirst(initResume); }, portfolio: function () { cloudFirst(initPortfolio); },
+       admin: initAdmin, profile: initProfile, shared: initShared }[page] || function () {})();
   });
 })();
