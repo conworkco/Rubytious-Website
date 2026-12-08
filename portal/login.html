@@ -6,14 +6,15 @@
 <title>Team Login — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261207a"></script>
-<script src="../assets/js/i18n.js?v=20261207a"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261207a">
+<script src="../assets/js/i18n-th.js?v=20261209c"></script>
+<script src="../assets/js/i18n.js?v=20261209c"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261207a">
-<script src="../assets/js/portal.js?v=20261207a" defer></script>
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209c">
+<script src="../assets/js/portal.js?v=20261209c" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261209c"></script>
 </head>
 <body class="r-page" data-page="login" data-floating-prefs>
 <div class="login">
@@ -27,7 +28,7 @@
       <svg class="obj float-b" style="width:90px;right:12%;bottom:14%" viewBox="0 0 200 200"><path d="M100 0C108 62 138 92 200 100C138 108 108 138 100 200C92 138 62 108 0 100C62 92 92 62 100 0Z" fill="#F7DCD6"/></svg>
     </div>
     <div style="position:relative;z-index:2;display:flex;flex-direction:column;gap:22px;max-width:460px">
-      <span style="display:inline-flex;width:fit-content;background:#FDF7E8;border-radius:22px;padding:10px 16px;box-shadow:0 20px 40px -20px rgba(40,4,8,.5)"><img class="logo-blend" src="../assets/img/rubytious-logo.png?v=20261207a" alt="Rubytious" style="height:84px;width:auto"></span>
+      <span style="display:inline-flex;width:fit-content;background:#FDF7E8;border-radius:22px;padding:10px 16px;box-shadow:0 20px 40px -20px rgba(40,4,8,.5)"><img class="logo-blend" src="../assets/img/rubytious-logo.png?v=20261209c" alt="Rubytious" style="height:84px;width:auto"></span>
       <h1 class="h1" style="color:#FFFCF5">Team <span class="serif">Portal</span></h1>
       <p style="margin:0;font-size:17px;color:rgba(255,252,245,.85)">Attendance, company finance (by permission) and your professional profile — in one private workspace for the Rubytious team.</p>
       <p class="mono" style="margin:0;color:#F7DCD6">ONE BRAND · TWO EXPERIENCES · BUILT FOR GROWTH</p>
@@ -58,17 +59,9 @@
             </div>
             <p id="lp" class="err" hidden></p>
           </div>
-          <div class="field">
-            <label class="label" for="l-role">Demo role <span class="sample" style="margin-left:6px;height:22px;font-size:10px">Prototype only</span></label>
-            <select id="l-role" class="r-input">
-              <option value="member">Team Member</option>
-              <option value="finance">Finance Team</option>
-              <option value="exec">Executive / Management</option>
-              <option value="admin">Administrator</option>
-            </select>
-          </div>
           <button type="submit" class="btn btn-primary btn-block">Sign in</button>
-          <p class="micro" style="text-align:center">Sessions expire after 30 minutes of inactivity. Accounts are created by an administrator.</p>
+          <p class="small" style="text-align:center;margin:0">New to the team? <a href="signup.html" class="text-btn" style="display:inline">Create an account</a></p>
+          <p class="micro" style="text-align:center">New accounts need administrator approval. Sessions expire after 30 minutes of inactivity.</p>
         </form>
       </div>
 
@@ -101,7 +94,7 @@
 
       <div style="display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--beige-2);font-size:13px;color:var(--ink-2)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/></svg>
-        <span>Prototype: any valid email and an 8+ character password sign in. Real sign-in must be handled by the backend — nothing here is a real security check.</span>
+        <span>Sign-in is handled by Firebase Authentication. Your password is never stored on this website.</span>
       </div>
     </div>
   </main>

@@ -1,10 +1,9 @@
 /* Rubytious Team Portal — front-end prototype
  *
- * IMPORTANT: this file is a working UI prototype. Sign-in, roles and data live in the
- * browser (sessionStorage / localStorage) so every screen can be clicked through.
- * Browser-side checks are NOT security. Before real use, replace the `API` functions
- * below with calls to a backend that does authentication, server-side permission
- * checks on every request, and stores data in a database.
+ * Sign-in and "My profile" use Firebase (see assets/js/portal-auth.js, which exposes
+ * window.RubyAuth). Attendance, finance, CV and admin screens still keep their data in
+ * this browser (localStorage) — move them to Firestore the same way as the profile.
+ * Browser-side role checks are NOT security: protect data with Firestore Security Rules.
  */
 (function () {
   'use strict';
@@ -117,11 +116,12 @@
     var html =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 12px">' +
         '<a href="dashboard.html" aria-label="Rubytious Team Portal — dashboard" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">' +
-          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261207a" alt="" width="40" height="40">' +
+          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261209c" alt="" width="40" height="40">' +
           '<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:var(--f-head);font-weight:800;font-size:15px">Rubytious</span><span style="font-size:12px;color:var(--ink-2);font-weight:550">Team Portal</span></span>' +
         '</a>' +
         '<button type="button" class="icon-btn side-toggle" aria-label="Toggle menu" aria-expanded="true" style="width:40px;height:40px">' + I.menu + '</button>' +
       '</div>' +
+      userChip(active === 'profile') +
       '<nav aria-label="Portal" style="display:flex;flex-direction:column;gap:2px">' +
         '<p class="side-group">Overview</p>' + link('dashboard', 'dashboard.html', 'dash', 'Dashboard') +
         '<p class="side-group">Workspace</p>' + link('attendance', 'attendance.html', 'clock', 'Attendance') +
@@ -140,7 +140,7 @@
           link('system', 'admin.html#audit', 'gear', 'System Settings') : '') +
         '<p class="side-group">Account</p>' +
         link('notifications', 'dashboard.html#notifications', 'bell', 'Notifications', n ? '<span class="badge b-ruby" style="margin-left:auto;height:20px;font-size:11px;padding:0 7px">' + n + '</span>' : '') +
-        link('settings', 'resume.html#personal', 'sliders', 'Settings') +
+        link('profile', 'profile.html', 'user', 'My profile') +
         '<a href="login.html" class="side-link" data-logout>' + I.out + '<span>Log out</span></a>' +
         (window.RubyPrefs ? RubyPrefs.controlsHTML() : '') +
       '</nav>';
@@ -152,7 +152,23 @@
       var collapsed = el.classList.toggle('collapsed');
       t.setAttribute('aria-expanded', String(!collapsed));
     });
-    $('[data-logout]', el).addEventListener('click', function () { sess('ruby.session', null); });
+    $('[data-logout]', el).addEventListener('click', function (e) {
+      e.preventDefault();
+      sess('ruby.session', null);
+      var go = function () { location.href = 'login.html'; };
+      if (window.RubyAuth) window.RubyAuth.signOut().then(go, go); else go();
+    });
+  }
+
+  function initials(name) {
+    return String(name || '?').trim().split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+  }
+  function userChip(on) {
+    var s = session() || {};
+    return '<a href="profile.html" class="user-chip' + (on ? ' is-active' : '') + '" aria-label="My profile"' + (on ? ' aria-current="page"' : '') + '>' +
+      '<span class="avatar" aria-hidden="true">' + esc(initials(s.name)) + '</span>' +
+      '<span class="uc-txt" data-no-i18n><strong>' + esc(s.name || '') + '</strong><span>' + esc(s.position || s.email || '') + '</span></span>' +
+    '</a>';
   }
 
   /* ------------------------------------------------------------------ role preview switch */
@@ -178,6 +194,22 @@
   }
 
   /* ================================================================== LOGIN */
+  var LOGIN_ERR = {
+    'auth/invalid-credential': 'Email or password is incorrect.',
+    'auth/wrong-password': 'Email or password is incorrect.',
+    'auth/user-not-found': 'Email or password is incorrect.',
+    'auth/invalid-email': 'Enter a valid work email.',
+    'auth/user-disabled': 'This account has been disabled. Contact an administrator.',
+    'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
+    'auth/network-request-failed': 'No connection. Check your internet and try again.',
+    'auth/operation-not-allowed': 'Email/Password sign-in is not turned on in Firebase Authentication yet.',
+    'auth/configuration-not-found': 'Email/Password sign-in is not turned on in Firebase Authentication yet.',
+    'permission-denied': 'Signed in, but Firestore rules do not allow reading your profile.',
+    'ruby/no-profile': 'Signed in, but there is no team_members profile with this email.',
+    'ruby/inactive': 'Your account is waiting for administrator approval.',
+    'ruby/no-firebase': 'Could not load Firebase. Check your internet connection and reload the page.',
+    other: 'Sign-in failed. Please try again.'
+  };
   function initLogin() {
     var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     var views = { login: $('#view-login'), forgot: $('#view-forgot'), sent: $('#view-sent') };
@@ -201,16 +233,22 @@
       e.preventDefault();
       var bad = false;
       if (!EMAIL.test(email.value.trim())) { fieldErr(email, 'Enter a valid work email.'); bad = true; } else fieldErr(email);
-      if (pw.value.length < 8) { fieldErr(pw, 'Password must be at least 8 characters.'); bad = true; } else fieldErr(pw);
+      if (pw.value.length < 6) { fieldErr(pw, 'Password must be at least 6 characters.'); bad = true; } else fieldErr(pw);
       if (bad) { (email.getAttribute('aria-invalid') ? email : pw).focus(); return; }
       var btn = $('[type=submit]', form);
+      var alertBox = $('#login-alert');
+      alertBox.hidden = true;
+      if (!window.RubyAuth) { alertBox.textContent = LOGIN_ERR['ruby/no-firebase']; alertBox.hidden = false; return; }
       btn.disabled = true; btn.textContent = 'Signing in…';
-      // DEMO ONLY — replace with: POST /api/auth/login  → server sets an httpOnly session cookie.
-      setTimeout(function () {
-        var name = email.value.trim().split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-        sess('ruby.session', { email: email.value.trim(), name: name || 'Demo Member', role: $('#l-role').value, last: Date.now() });
+      window.RubyAuth.signIn(email.value.trim(), pw.value).then(function () {
         location.href = 'dashboard.html';
-      }, 600);
+      }, function (err) {
+        btn.disabled = false; btn.textContent = 'Sign in';
+        alertBox.textContent = LOGIN_ERR[err && err.code] || LOGIN_ERR.other;
+        alertBox.hidden = false;
+        if (window.console) console.warn('[Rubytious] sign-in failed:', err && err.code, err);
+        pw.focus();
+      });
     });
     $('#go-forgot').addEventListener('click', function () { $('#f-email').value = email.value; show('forgot'); });
     $$('[data-go-login]').forEach(function (b) { b.addEventListener('click', function () { show('login'); }); });
@@ -219,11 +257,73 @@
       var f = $('#f-email');
       if (!EMAIL.test(f.value.trim())) { fieldErr(f, 'Enter a valid work email.'); f.focus(); return; }
       fieldErr(f);
-      // Replace with: POST /api/auth/forgot — always return the same response to avoid account enumeration.
-      $('#sent-email').textContent = f.value.trim();
-      show('sent');
+      // Always show the same message, whether or not the email has an account.
+      var done = function () { $('#sent-email').textContent = f.value.trim(); show('sent'); };
+      if (window.RubyAuth) window.RubyAuth.resetPassword(f.value.trim()).then(done, done); else done();
     });
     if (/expired/.test(location.search)) { var a = $('#login-alert'); a.textContent = 'Your session expired. Please sign in again.'; a.hidden = false; }
+  }
+
+  /* ================================================================== SIGN UP */
+  var SIGNUP_ERR = {
+    'auth/email-already-in-use': 'This email already has an account. Sign in, or use “Forgot password?” on the sign-in page.',
+    'auth/invalid-email': 'Enter a valid email.',
+    'auth/weak-password': 'Password is too weak. Use at least 8 characters with letters and numbers.',
+    'auth/network-request-failed': 'No connection. Check your internet and try again.',
+    'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
+    'auth/operation-not-allowed': 'Email/Password sign-in is not turned on in Firebase Authentication yet.',
+    'auth/configuration-not-found': 'Email/Password sign-in is not turned on in Firebase Authentication yet.',
+    'permission-denied': 'Your account was created, but Firestore rules blocked saving your profile. Ask an administrator to check the rules.',
+    'ruby/no-firebase': 'Could not load Firebase. Check your internet connection and reload the page.',
+    other: 'Sign-up failed. Please try again.'
+  };
+  function initSignup() {
+    var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    var form = $('#signup-form'), alertBox = $('#signup-alert');
+    var name = $('#s-name'), nick = $('#s-nick'), phone = $('#s-phone'), email = $('#s-email'), pw = $('#s-pw'), pw2 = $('#s-pw2');
+    function fieldErr(input, msg) {
+      var out = document.getElementById(input.getAttribute('aria-describedby'));
+      input.classList.toggle('is-error', !!msg);
+      if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+      if (out) { out.textContent = msg || ''; out.hidden = !msg; }
+      return !!msg;
+    }
+    function showView(id) {
+      ['#view-signup', '#view-pending', '#view-ready'].forEach(function (v) { $(v).hidden = v !== id; });
+      var h = $('h2', $(id)); if (h) h.focus();
+    }
+    $('#s-pw-toggle').addEventListener('click', function () {
+      var showing = pw.type === 'text';
+      pw.type = pw2.type = showing ? 'password' : 'text';
+      this.textContent = showing ? 'Show' : 'Hide';
+      this.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      alertBox.hidden = true;
+      var bad = [
+        fieldErr(name, name.value.trim().length < 2 ? 'Enter your full name.' : ''),
+        fieldErr(phone, phone.value.trim() && !/^[+0-9 ()-]{6,20}$/.test(phone.value.trim()) ? 'Phone number can only contain digits, spaces, +, - and brackets.' : ''),
+        fieldErr(email, !EMAIL.test(email.value.trim()) ? 'Enter a valid email.' : ''),
+        fieldErr(pw, (pw.value.length < 8 || !/[A-Za-z]/.test(pw.value) || !/[0-9]/.test(pw.value)) ? 'Use at least 8 characters with letters and numbers.' : ''),
+        fieldErr(pw2, pw2.value !== pw.value ? 'Passwords do not match.' : '')
+      ];
+      var first = [name, phone, email, pw, pw2][bad.indexOf(true)];
+      if (first) { first.focus(); return; }
+      if (!window.RubyAuth) { alertBox.textContent = SIGNUP_ERR['ruby/no-firebase']; alertBox.hidden = false; return; }
+      var btn = $('[type=submit]', form);
+      btn.disabled = true; btn.textContent = 'Creating account…';
+      window.RubyAuth.signUp({ email: email.value.trim(), password: pw.value, name: name.value.trim(), nickname: nick.value.trim(), phone: phone.value.trim() }).then(function (res) {
+        $('#pending-email').textContent = email.value.trim();
+        showView(res.status === 'ready' ? '#view-ready' : '#view-pending');
+      }, function (err) {
+        btn.disabled = false; btn.textContent = 'Create account';
+        alertBox.textContent = SIGNUP_ERR[err && err.code] || SIGNUP_ERR.other;
+        alertBox.hidden = false;
+        if (window.console) console.warn('[Rubytious] sign-up failed:', err && err.code, err);
+        alertBox.scrollIntoView({ block: 'center' });
+      });
+    });
   }
 
   /* ================================================================== DASHBOARD */
@@ -242,6 +342,8 @@
     var initials = s.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
     $$('[data-initials]').forEach(function (e) { e.textContent = initials; });
     $('#user-name').textContent = s.name;
+    var dep = $('#user-dept');
+    if (dep) { dep.textContent = s.department || ''; dep.hidden = !s.department; }
     var now = new Date(), h = now.getHours();
     $('#today').textContent = now.toLocaleDateString(RubyPrefs.locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     $('#greeting').textContent = h < 12 ? 'Good morning' : (h < 18 ? 'Good afternoon' : 'Good evening');
@@ -1013,12 +1115,106 @@
     paint();
   }
 
+  /* ================================================================== MY PROFILE (Firebase) */
+  var PROFILE_ERR = {
+    'permission-denied': 'Firestore rules do not allow this. Check the rules for team_members.',
+    'ruby/no-profile': 'There is no team_members profile with your sign-in email yet.',
+    'ruby/inactive': 'This profile is not active.',
+    'ruby/signed-out': 'You are signed out. Please sign in again.',
+    unavailable: 'No connection. Check your internet and try again.',
+    other: 'Something went wrong. Please try again.'
+  };
+  function fmtDate(v) {
+    if (!v) return '—';
+    var d = v.toDate ? v.toDate() : (v instanceof Date ? v : new Date(v));
+    if (isNaN(d)) return '—';
+    return d.toLocaleDateString(RubyPrefs.locale(), { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + hm(d.getTime());
+  }
+
+  function initProfile() {
+    var form = $('#profile-form'), msg = $('#pf-msg'), saveBtn = $('#pf-save'), resetBtn = $('#pf-reset');
+    var loading = $('#pf-loading'), body = $('#pf-body'), errBox = $('#pf-error');
+    var original = {};
+
+    function fields() { return $$('[data-f]', form); }
+    function values() { var o = {}; fields().forEach(function (i) { o[i.getAttribute('data-f')] = i.value.trim(); }); return o; }
+    function isDirty() { var v = values(); return Object.keys(v).some(function (k) { return v[k] !== (original[k] || ''); }); }
+    function setMsg(text, kind) { msg.textContent = text || ''; msg.className = 'pf-msg' + (kind ? ' ' + kind : ''); }
+    function refreshDirty() { var d = isDirty(); saveBtn.disabled = !d; resetBtn.hidden = !d; if (d) setMsg('Unsaved changes'); }
+
+    function paint(res) {
+      var d = res.data;
+      $$('[data-show]').forEach(function (el) {
+        var k = el.getAttribute('data-show');
+        var v = k === 'email' ? (d.email || res.user.email) : d[k];
+        el.textContent = v ? String(v) : '—';
+      });
+      $('#pf-avatar').textContent = initials(d.name || res.user.email);
+      $('#pf-created').textContent = fmtDate(d.createdAt);
+      $('#pf-updated').textContent = fmtDate(d.updatedAt);
+      $('#pf-docid').textContent = res.docId;
+      var st = $('#pf-status');
+      st.textContent = d.active === true ? 'Active' : 'Inactive';
+      st.className = 'badge ' + (d.active === true ? 'b-ok' : 'b-mute');
+      original = {};
+      fields().forEach(function (i) { var k = i.getAttribute('data-f'); original[k] = String(d[k] || ''); i.value = original[k]; });
+      refreshDirty(); setMsg('');
+      renderSidebar();
+    }
+
+    function fail(err) {
+      loading.hidden = true; body.hidden = true;
+      errBox.textContent = PROFILE_ERR[err && err.code] || PROFILE_ERR.other;
+      errBox.hidden = false;
+      if (window.console) console.warn('[Rubytious] profile:', err && err.code, err);
+    }
+
+    if (!window.RubyAuth) { fail({ code: 'unavailable' }); return; }
+    window.RubyAuth.loadProfile().then(function (res) {
+      loading.hidden = true; body.hidden = false; paint(res);
+    }, fail);
+
+    form.addEventListener('input', refreshDirty);
+    resetBtn.addEventListener('click', function () {
+      fields().forEach(function (i) { i.value = original[i.getAttribute('data-f')] || ''; });
+      refreshDirty(); setMsg('');
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = values();
+      var nameIn = $('[data-f="name"]', form);
+      if (!v.name) { setMsg('Display name cannot be empty.', 'err'); nameIn.focus(); return; }
+      if (v.phone && !/^[+0-9 ()-]{6,20}$/.test(v.phone)) { setMsg('Phone number can only contain digits, spaces, +, - and brackets.', 'err'); $('[data-f="phone"]', form).focus(); return; }
+      saveBtn.disabled = true; saveBtn.textContent = 'Saving…'; setMsg('');
+      window.RubyAuth.saveProfile(v).then(function (data) {
+        saveBtn.textContent = 'Save changes';
+        window.RubyAuth.loadProfile().then(function (res) { paint(res); setMsg('Saved', 'ok'); }, function () { setMsg('Saved', 'ok'); });
+      }, function (err) {
+        saveBtn.textContent = 'Save changes'; saveBtn.disabled = false;
+        setMsg(PROFILE_ERR[err && err.code] || PROFILE_ERR.other, 'err');
+        if (window.console) console.warn('[Rubytious] save profile:', err && err.code, err);
+      });
+    });
+    $('#pf-pw').addEventListener('click', function () {
+      var s = session() || {}, b = this;
+      b.disabled = true;
+      window.RubyAuth.resetPassword(s.email).then(function () {
+        $('#pf-pw-msg').textContent = 'Password reset link sent to your email.';
+      }, function () {
+        b.disabled = false;
+        $('#pf-pw-msg').textContent = 'Could not send the link. Please try again.';
+      });
+    });
+    window.addEventListener('beforeunload', function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+  }
+
   /* ================================================================== boot */
   document.addEventListener('DOMContentLoaded', function () {
     var page = document.body.getAttribute('data-page');
     if (page === 'login') { initLogin(); return; }
+    if (page === 'signup') { initSignup(); return; }
     if (!session()) { location.replace('login.html?expired=1'); return; }   // client-side route guard (demo)
     renderSidebar();
-    ({ dashboard: initDashboard, attendance: initAttendance, finance: initFinance, resume: initResume, portfolio: initPortfolio, admin: initAdmin }[page] || function () {})();
+    ({ dashboard: initDashboard, attendance: initAttendance, finance: initFinance, resume: initResume, portfolio: initPortfolio, admin: initAdmin, profile: initProfile }[page] || function () {})();
   });
 })();

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join the Team — Rubytious Team Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#B9232B">
+<script src="../assets/js/i18n-th.js?v=20261209c"></script>
+<script src="../assets/js/i18n.js?v=20261209c"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209c">
+<script src="../assets/js/portal.js?v=20261209c" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261209c"></script>
+</head>
+<body class="r-page" data-page="signup" data-floating-prefs>
+<div class="login">
+  <section class="brand-side" aria-label="Rubytious Team Portal">
+    <a href="../index.html" class="link-arrow" style="color:#FFFCF5!important;border-color:rgba(255,252,245,.4);width:fit-content;position:relative;z-index:2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to website</a>
+    <div aria-hidden="true" style="position:absolute;inset:0">
+      <div class="obj ear float-a" style="--rot:-18deg;width:90px;height:260px;left:52%;top:12%;transform:rotate(-18deg)"></div>
+      <div class="obj ear float-b" style="--rot:10deg;width:90px;height:280px;left:66%;top:8%;transform:rotate(10deg)"></div>
+      <div class="obj orb-ivory float-a" style="width:120px;height:120px;left:46%;top:50%"></div>
+      <div class="obj glass" style="width:300px;height:190px;right:-40px;top:40%;border-radius:32px;opacity:.8"></div>
+      <svg class="obj float-b" style="width:90px;right:12%;bottom:14%" viewBox="0 0 200 200"><path d="M100 0C108 62 138 92 200 100C138 108 108 138 100 200C92 138 62 108 0 100C62 92 92 62 100 0Z" fill="#F7DCD6"/></svg>
+    </div>
+    <div style="position:relative;z-index:2;display:flex;flex-direction:column;gap:22px;max-width:460px">
+      <span style="display:inline-flex;width:fit-content;background:#FDF7E8;border-radius:22px;padding:10px 16px;box-shadow:0 20px 40px -20px rgba(40,4,8,.5)"><img class="logo-blend" src="../assets/img/rubytious-logo.png?v=20261209c" alt="Rubytious" style="height:84px;width:auto"></span>
+      <h1 class="h1" style="color:#FFFCF5">Team <span class="serif">Portal</span></h1>
+      <p style="margin:0;font-size:17px;color:rgba(255,252,245,.85)">Attendance, company finance (by permission) and your professional profile — in one private workspace for the Rubytious team.</p>
+      <p class="mono" style="margin:0;color:#F7DCD6">ONE BRAND · TWO EXPERIENCES · BUILT FOR GROWTH</p>
+    </div>
+  </section>
+
+  <main class="form-side">
+    <div style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:28px">
+      <div id="view-signup">
+        <form id="signup-form" novalidate style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <p class="eyebrow">Rubytious team members</p>
+            <h2 class="h2" tabindex="-1">Create your account</h2>
+            <p class="small">After you sign up, an administrator approves your account before you can sign in.</p>
+          </div>
+          <div id="signup-alert" class="alert alert-err" role="alert" hidden></div>
+          <div class="field">
+            <label class="label" for="s-name">Full name</label>
+            <input id="s-name" type="text" autocomplete="name" class="r-input" maxlength="80" aria-describedby="sn" required>
+            <p id="sn" class="err" hidden></p>
+          </div>
+          <div class="fgrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+            <div class="field">
+              <label class="label" for="s-nick">Nickname <span class="opt">(optional)</span></label>
+              <input id="s-nick" type="text" autocomplete="nickname" class="r-input" maxlength="40">
+            </div>
+            <div class="field">
+              <label class="label" for="s-phone">Phone <span class="opt">(optional)</span></label>
+              <input id="s-phone" type="tel" autocomplete="tel" class="r-input" maxlength="20" aria-describedby="sph">
+              <p id="sph" class="err" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="s-email">Email</label>
+            <input id="s-email" type="email" autocomplete="email" class="r-input" placeholder="name@email.com" aria-describedby="se" required>
+            <p id="se" class="err" hidden></p>
+          </div>
+          <div class="field">
+            <label class="label" for="s-pw">Password</label>
+            <div class="pw">
+              <input id="s-pw" type="password" autocomplete="new-password" class="r-input" aria-describedby="sp" style="padding-right:72px" required>
+              <button type="button" id="s-pw-toggle" aria-label="Show password">Show</button>
+            </div>
+            <p id="sp" class="err" hidden></p>
+            <p class="hint" style="margin:0">At least 8 characters, with letters and numbers.</p>
+          </div>
+          <div class="field">
+            <label class="label" for="s-pw2">Confirm password</label>
+            <input id="s-pw2" type="password" autocomplete="new-password" class="r-input" aria-describedby="sp2" required>
+            <p id="sp2" class="err" hidden></p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Create account</button>
+          <p class="small" style="text-align:center;margin:0">Already have an account? <a href="login.html" class="text-btn" style="display:inline">Sign in</a></p>
+        </form>
+      </div>
+
+      <div id="view-pending" role="status" hidden>
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="orb" aria-hidden="true" style="width:64px;height:64px"></div>
+          <h2 class="h2" tabindex="-1">Waiting for approval</h2>
+          <p class="small">Your account <strong id="pending-email" data-no-i18n></strong> has been created. An administrator will check it and turn it on. After that, sign in with the email and password you just set.</p>
+          <a href="login.html" class="btn btn-ghost">Back to sign in</a>
+        </div>
+      </div>
+
+      <div id="view-ready" role="status" hidden>
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="orb" aria-hidden="true" style="width:64px;height:64px"></div>
+          <h2 class="h2" tabindex="-1">Your account is ready</h2>
+          <p class="small">An administrator already set up a profile for this email. You can sign in now.</p>
+          <a href="login.html" class="btn btn-primary">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

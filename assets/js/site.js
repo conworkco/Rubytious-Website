@@ -50,7 +50,7 @@
     el.innerHTML =
       '<nav aria-label="Main" class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:24px;height:80px">' +
         '<a href="index.html" aria-label="Rubytious — home" style="display:flex;align-items:center;flex:none">' +
-          '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261207a" alt="Rubytious" width="83" height="62" style="height:62px;width:auto">' +
+          '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261209c" alt="Rubytious" width="83" height="62" style="height:62px;width:auto">' +
         '</a>' +
         '<div class="nav-desktop" style="align-items:center;gap:34px;margin-left:auto">' + navLinks(active) +
         '</div>' +
@@ -87,7 +87,7 @@
         '<div class="foot-grid">' +
           '<div style="display:flex;flex-direction:column;gap:20px;max-width:340px">' +
             '<a href="index.html" aria-label="Rubytious — home" style="display:inline-flex;width:fit-content;background:#FDF7E8;border-radius:20px;padding:10px 16px">' +
-              '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261207a" alt="Rubytious" style="height:76px;width:auto"></a>' +
+              '<img class="logo-blend" src="assets/img/rubytious-logo.png?v=20261209c" alt="Rubytious" style="height:76px;width:auto"></a>' +
             '<p style="margin:0;color:rgba(249,244,232,.72);font-size:15px">' + SITE.description + '</p>' +
             '<p style="margin:0;color:#F3A7A1;font-family:var(--f-head);font-weight:700;font-size:14px">' + SITE.tagline + '</p>' +
           '</div>' +
@@ -245,18 +245,24 @@
     var thumbs = Array.prototype.slice.call(root.querySelectorAll('.ts-thumb'));
     var strip = root.querySelector('.ts-thumbs');
     var img = root.querySelector('.ts-img');
+    var isFullMode = root.getAttribute('data-team-mode') === 'full';
     var el = {
       group: root.querySelector('.ts-group'), name: root.querySelector('.ts-name'),
-      role: root.querySelector('.ts-role'), abbr: root.querySelector('.ts-abbr'), nick: root.querySelector('.ts-nick')
+      role: root.querySelector('.ts-role'), abbr: root.querySelector('.ts-abbr'),
+      nick: root.querySelector('.ts-nick'), bio: root.querySelector('.ts-bio')
     };
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var tr = function (s) { return window.RubyPrefs ? RubyPrefs.t(s) : s; };
     var cur = Math.max(0, thumbs.findIndex(function (b) { return b.getAttribute('aria-current') === 'true'; }));
 
+    function preloadThumbs() {
+      thumbs.forEach(function (b) { var src = b.getAttribute('data-img'); if (src) { var p = new Image(); p.src = src; } });
+    }
     // preload the big portraits so switching is instant
-    thumbs.forEach(function (b) { var p = new Image(); p.src = b.getAttribute('data-img'); });
+    preloadThumbs();
 
     function show(i, dir) {
+      if (!thumbs.length) return;
       i = (i + thumbs.length) % thumbs.length;
       if (i === cur && dir !== 0) return;
       var b = thumbs[i];
@@ -270,6 +276,17 @@
       el.nick.innerHTML = bil('(' + esc(b.getAttribute('data-nick-th')) + ')', '(' + esc(b.getAttribute('data-nick-en')) + ')');
       el.role.textContent = b.getAttribute('data-title');
       el.abbr.textContent = b.getAttribute('data-abbr');
+      if (el.bio) {
+        var bioTh = isFullMode ? (b.getAttribute('data-bio-th') || '').trim() : '';
+        var bioEn = isFullMode ? (b.getAttribute('data-bio-en') || '').trim() : '';
+        if (bioTh || bioEn) {
+          el.bio.innerHTML = bil(esc(bioTh || bioEn), esc(bioEn || bioTh));
+          el.bio.hidden = false;
+        } else {
+          el.bio.innerHTML = '';
+          el.bio.hidden = true;
+        }
+      }
       img.src = b.getAttribute('data-img');
       img.alt = b.getAttribute('data-name-en') + ' (' + b.getAttribute('data-name-th') + '), ' + tr(b.getAttribute('data-title'));
       root.style.setProperty('--ts-dx', (dir < 0 ? -40 : 40) + 'px');
@@ -280,7 +297,12 @@
       cur = i;
     }
 
-    thumbs.forEach(function (b, k) { b.addEventListener('click', function () { show(k, k < cur ? -1 : 1); }); });
+    strip.addEventListener('click', function (e) {
+      var b = e.target.closest('.ts-thumb');
+      if (!b) return;
+      var k = thumbs.indexOf(b);
+      if (k > -1) show(k, k < cur ? -1 : 1);
+    });
     root.querySelector('.ts-prev').addEventListener('click', function () { show(cur - 1, -1); });
     root.querySelector('.ts-next').addEventListener('click', function () { show(cur + 1, 1); });
     root.addEventListener('keydown', function (e) {
@@ -303,6 +325,15 @@
     }
     fromHash();
     window.addEventListener('hashchange', fromHash);
+
+    window.RubyTeamShowcase = {
+      refresh: function () {
+        thumbs = Array.prototype.slice.call(root.querySelectorAll('.ts-thumb'));
+        preloadThumbs();
+        cur = Math.max(0, thumbs.findIndex(function (b) { return b.getAttribute('aria-current') === 'true'; }));
+        show(cur, 0);
+      }
+    };
   }
 
   /* ---- Scroll reveal fallback for browsers without scroll-driven animations ---- */

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Rubytious Firebase Test</title>
+</head>
+
+<body>
+
+    <h1>Firebase Connection Test</h1>
+    <p id="status">Connecting...</p>
+    <pre id="details"></pre>
+
+    <script type="module">
+        import { collection, getDocs, query, where } from
+            "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        import { db } from "./assets/js/firebase.js";
+
+        const statusEl = document.getElementById("status");
+        const detailsEl = document.getElementById("details");
+
+        try {
+            const q = query(collection(db, "team_public"), where("active", "==", true));
+            const snap = await getDocs(q);
+            const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            statusEl.textContent = `Firebase Connected! Loaded ${docs.length} active document(s) from team_public.`;
+            detailsEl.textContent = JSON.stringify(docs, null, 2);
+        } catch (err) {
+            statusEl.textContent = `Firebase SDK initialized, Firestore read blocked/failed: ${err.code || err.message}`;
+            detailsEl.textContent = String(err);
+        }
+    </script>
+
+</body>
+
+</html>

@@ -669,6 +669,7 @@ html[data-theme="dark"] .member-figure::before{background:radial-gradient(60% 60
 html[lang="th"] .l-en{display:none}
 html:not([lang="th"]) .l-th{display:none}
 .ts-nick{margin:-6px 0 0;font-family:var(--f-head);font-weight:600;font-size:clamp(18px,1.8vw,24px);color:var(--ruby-text)}
+.ts-bio{margin:2px 0 0;font-size:clamp(15px,1.25vw,17px);line-height:1.6;color:var(--ink-2);max-width:44ch}
 .ts.anim .ts-nick{animation-delay:.04s}
 /* product banners (16:9, shown whole — the banner artwork carries its own text) */
 .prod-banner{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--paper)}
@@ -961,3 +962,37 @@ span.pf-photo{display:flex;align-items:center;justify-content:center}
   .bstep strong{font-size:14px}
   .app-hero{height:44px}
 }
+
+/* portal: user chip in the sidebar */
+.user-chip{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px;border-radius:14px;background:var(--glass-paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:background .2s,box-shadow .2s}
+.user-chip:hover,.user-chip.is-active{background:var(--paper);box-shadow:var(--sh-1)}
+.user-chip.is-active{border-color:var(--ruby-text)}
+.user-chip .avatar{width:38px;height:38px;font-size:13px}
+.uc-txt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.uc-txt strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uc-txt span{font-size:12px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:899px){.sidebar.collapsed .user-chip{display:none}}
+
+/* portal: my profile */
+.prof{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:980px}
+@media (min-width:1000px){.prof{grid-template-columns:320px minmax(0,1fr);align-items:start}}
+.prof-card{padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;position:relative;overflow:hidden;background:linear-gradient(170deg,var(--paper) 60%,var(--rose))}
+.prof-card .avatar{width:96px;height:96px;font-size:32px;box-shadow:0 0 0 4px var(--paper),0 12px 30px -12px rgba(109,23,32,.45)}
+.prof-card h2{margin:6px 0 0;font-size:22px;font-family:var(--f-head);overflow-wrap:anywhere}
+.prof-meta{width:100%;display:flex;flex-direction:column;gap:0;margin-top:8px;text-align:left}
+.prof-meta div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.prof-meta dt{color:var(--ink-3);flex:none}
+.prof-meta dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.prof-form{padding:28px;display:flex;flex-direction:column;gap:18px}
+.prof-form .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.prof-form .full{grid-column:1/-1}
+@media (max-width:640px){.prof-form .fgrid{grid-template-columns:1fr}.prof-card,.prof-form{padding:20px}}
+.ro{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;background:var(--beige-2);color:var(--ink-2);font-size:14.5px;overflow-wrap:anywhere}
+.prof-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pf-msg{margin:0;font-size:13.5px;font-weight:600;color:var(--ink-3)}
+.pf-msg.ok{color:var(--ok)}
+.pf-msg.err{color:var(--ruby-text)}
+.prof-skel{height:220px;border-radius:var(--r-lg);background:linear-gradient(90deg,var(--beige-2),var(--paper),var(--beige-2));background-size:200% 100%;animation:skel 1.2s linear infinite}
+@keyframes skel{to{background-position:-200% 0}}
+.label .opt{font-weight:500;color:var(--ink-3)}
+@media (max-width:480px){#signup-form .fgrid{grid-template-columns:1fr!important}}
