@@ -50,8 +50,8 @@ import {
   orderBy,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { auth, db } from "./firebase.js?v=20261210a";
-import { EMAILJS } from "./email-config.js?v=20261210a";
+import { auth, db } from "./firebase.js?v=20261210d";
+import { EMAILJS } from "./email-config.js?v=20261210d";
 
 const COLLECTION = "team_members";
 const EDITABLE = ["name", "nickname", "phone", "bio", "photo"];
@@ -339,6 +339,21 @@ window.RubyAuth = {
     const out = {};
     res.docs.forEach((d) => { out[d.id] = d.data(); });
     return out;
+  },
+
+  /* Per-person settings that must follow the member to every device:
+     which notifications they read, and their business-card edits. user_state/{uid}, owner only. */
+  async userState() {
+    const user = await me();
+    const snap = await getDoc(doc(db, "user_state", user.uid));
+    return snap.exists() ? snap.data() : {};
+  },
+  async saveUserState(fields) {
+    const user = await me();
+    const allowed = ["readIds", "card", "cardStyle", "cardQr"];
+    const data = { updatedAt: serverTimestamp() };
+    allowed.forEach((k) => { if (k in fields) data[k] = k === "readIds" ? (fields[k] || []).slice(-200).map(String) : clean(fields[k]); });
+    await setDoc(doc(db, "user_state", user.uid), data, { mergeFields: Object.keys(data) });
   },
 
   /* Save who may read my CV and email the people who were just added. */

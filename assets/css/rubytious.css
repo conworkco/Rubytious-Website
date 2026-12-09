@@ -1717,3 +1717,140 @@ span.pf-photo{display:flex;align-items:center;justify-content:center}
   .pf2-photo{align-items:flex-start}
   .pf2-cover{height:96px}
 }
+
+/* dashboard: notification layout (all sizes) */
+.ntf-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ntf-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ntf-t{margin:0;line-height:1.4}
+.ntf-b{margin:0}
+.ntf-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ntf .dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:7px;border:2px solid var(--nc,var(--line-2))}
+.att-clock{display:none}
+
+/* dashboard on phones */
+@media (max-width:899px){
+  .dash{gap:14px!important}
+  /* welcome: ruby hero */
+  section[aria-labelledby="welcome"]{flex-wrap:nowrap!important;align-items:center!important;gap:14px!important;padding:20px!important;
+    background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.1) 1px,transparent 0) 0 0/16px 16px,linear-gradient(130deg,#6D1720,#B9232B 60%,#D8434A)!important;border:0!important;color:#FFFCF5;box-shadow:0 18px 40px -22px rgba(109,23,32,.7)}
+  section[aria-labelledby="welcome"] .avatar{width:62px!important;height:62px!important;font-size:20px!important;box-shadow:0 0 0 3px rgba(255,255,255,.35)!important;flex:none}
+  section[aria-labelledby="welcome"] #today{color:rgba(255,252,245,.75);font-size:12.5px;margin:0}
+  section[aria-labelledby="welcome"] h1{font-size:21px!important;line-height:1.3;color:#FFFCF5;margin:0}
+  section[aria-labelledby="welcome"] #user-name{color:#FFE3DF!important;font-family:var(--f-head)!important;font-style:normal}
+  section[aria-labelledby="welcome"] .badge{background:rgba(255,255,255,.16)!important;color:#FFFCF5!important;height:24px;font-size:11.5px}
+  section[aria-labelledby="welcome"] .badge::before{background:#FFE3DF}
+  /* attendance: big clock + tinted stats */
+  section[aria-labelledby="att-today"]{padding:18px!important;gap:12px!important}
+  .att-clock{display:block;margin:0 0 -4px;font-family:var(--f-head);font-weight:800;font-size:44px;line-height:1;letter-spacing:-.02em;color:var(--ink)}
+  section[aria-labelledby="att-today"]>div:nth-of-type(2){gap:8px!important}
+  section[aria-labelledby="att-today"]>div:nth-of-type(2)>div{padding:10px 12px;border-radius:12px;background:var(--beige-2)}
+  section[aria-labelledby="att-today"]>div:nth-of-type(2) .num{font-size:18px!important}
+  #btn-in,#btn-out{min-height:52px;font-size:15px}
+  #att-hint{margin:0}
+  /* quick actions: one row of 4 icon tiles */
+  section[aria-labelledby="qa-title"]{padding:16px!important;gap:12px!important}
+  section[aria-labelledby="qa-title"]>div{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+  .qa{min-height:0;padding:12px 4px;align-items:center;text-align:center;gap:8px;font-size:11.5px;line-height:1.25;border-radius:14px}
+  .qa-ic{width:42px;height:42px;border-radius:50%}
+  /* profile completion */
+  section[aria-labelledby="pc-title"]{padding:16px!important;gap:14px!important}
+  section[aria-labelledby="pc-title"] .ring-chart{width:72px;height:72px}
+  section[aria-labelledby="pc-title"] h2{font-size:16px}
+  /* notifications as cards */
+  #notifications{padding:16px!important}
+  #notifications>div:first-child{align-items:center!important}
+  #notifications h2{font-size:17px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  #notifications #unread-count{margin-left:0!important}
+  #mark-all{width:100%}
+  #note-list{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .ntf{flex-wrap:nowrap;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+  .ntf:not(.is-read){border-color:color-mix(in srgb,var(--nc) 35%,var(--line));box-shadow:inset 3px 0 0 var(--nc)}
+  .ntf-top .badge{height:22px;font-size:11px;flex:none}
+  .ntf-act{justify-content:flex-end}
+  .ntf-act .btn{min-height:34px;padding:0 12px;font-size:12.5px}
+  .ntf-del{color:var(--ruby-text)!important}
+  /* announcement form folds away */
+  #post-form{margin-top:12px;padding:0;border:1px dashed var(--line-2);border-radius:16px;gap:0}
+  #post-form h3{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;font-size:15px;color:var(--ruby-text)}
+  #post-form h3::before{content:"+";width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--rose);font-size:18px;line-height:1}
+  #post-form.open h3::before{content:"−"}
+  #post-form:not(.open)>:not(h3){display:none}
+  #post-form.open{padding-bottom:16px;border-style:solid}
+  #post-form.open>:not(h3){margin:0 16px}
+  #post-form.open .post-grid{margin-bottom:12px}
+}
+
+/* ===== Document type picker + 5 resume templates ===== */
+.cv-ed .doc-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cv-ed .doc-seg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 14px;white-space:normal}
+.cv-ed .doc-seg button strong{font-size:15px}
+.cv-ed .doc-seg button small{font-size:12px;font-weight:500;color:var(--ink-3)}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tpl-grid .tplbtn{flex:none}
+
+/* CV — academic format (thick rules between sections, numbered lists, date column) */
+.sheet.fmt-cv{padding:22mm;line-height:1.42}
+.fmt-cv .ac-top{display:flex;gap:7mm;align-items:center;padding-bottom:8pt;border-bottom:2.4pt solid #111}
+.fmt-cv .ac-photo{width:30mm;height:36mm;object-fit:cover;flex:none}
+.fmt-cv .ac-id{flex:1;min-width:0;text-align:center}
+.fmt-cv .ac-id p{margin-top:2pt}
+.fmt-cv .ac-name{font-size:1.25em;font-weight:700;letter-spacing:.01em;margin:0 0 3pt!important}
+.fmt-cv .ac-sec{padding:7pt 0 8pt;border-bottom:2.4pt solid #111;break-inside:auto}
+.fmt-cv .ac-sec>h2{font-size:1.05em;font-weight:700;margin:0 0 4pt;break-after:avoid;page-break-after:avoid}
+.fmt-cv .ac-ol{margin:0;padding-left:30pt}
+.fmt-cv .ac-ol li{margin:2pt 0;padding-left:4pt;break-inside:avoid}
+.fmt-cv .ac-para{padding-left:22pt}
+.fmt-cv .ac-dl{padding-left:22pt}
+.fmt-cv .ac-row{display:grid;grid-template-columns:46mm minmax(0,1fr);gap:4mm;margin-top:3pt;break-inside:avoid}
+.fmt-cv .ac-row:first-child{margin-top:0}
+.fmt-cv .ac-desc{margin-top:2pt;text-align:justify}
+
+/* Resume — Executive (navy sidebar, gold headline) */
+.sheet.tpl-exec{padding:0}
+.tpl-exec .ex{display:grid;grid-template-columns:33% minmax(0,1fr);min-height:297mm}
+.sheet.letter.tpl-exec .ex{min-height:11in}
+.tpl-exec .ex-side{background:var(--cv-accent);color:#fff;padding:14mm 7mm 12mm 8mm}
+.tpl-exec .ex-photo{display:block;width:36mm;height:36mm;border-radius:50%;object-fit:cover;margin:0 auto 8mm;border:1.2mm solid rgba(255,255,255,.9)}
+.tpl-exec .ex-side .ex-sec{margin-top:9pt}
+.tpl-exec .ex-side .ex-sec>h2{color:#fff;font-size:1em;letter-spacing:.09em;text-transform:uppercase;font-weight:700;margin:0 0 4pt;padding-bottom:3pt;border-bottom:.8pt solid rgba(255,255,255,.55)}
+.tpl-exec .ex-side p{margin-top:2.5pt;font-size:.93em;overflow-wrap:anywhere}
+.tpl-exec .ex-side .ex-ul{list-style:none;padding-left:0;margin:0}
+.tpl-exec .ex-side .ex-ul li{position:relative;padding-left:9pt;font-size:.93em}
+.tpl-exec .ex-side .ex-ul li::before{content:"";position:absolute;left:0;top:.5em;width:3.5pt;height:3.5pt;background:#fff}
+.tpl-exec .ex-edu{margin-top:4pt;font-size:.93em;display:flex;flex-direction:column}
+.tpl-exec .ex-edu small{font-size:.9em;opacity:.85;margin-top:1pt}
+.tpl-exec .ex-main{padding:14mm 11mm 12mm 9mm}
+.tpl-exec .ex-name{color:var(--cv-accent);font-size:2.25em;font-weight:800;line-height:1.05;letter-spacing:.01em;margin:0}
+.tpl-exec .ex-head{color:#B8925A;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:4pt!important}
+.tpl-exec .ex-sub{color:#4a4a4e;font-style:italic;margin-top:1pt!important}
+.tpl-exec .ex-main .ex-sec{margin-top:11pt}
+.tpl-exec .ex-main .ex-sec>h2{color:var(--cv-accent);font-size:1.05em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 5pt;padding-bottom:2.5pt;border-bottom:1.4pt solid var(--cv-accent);break-after:avoid;page-break-after:avoid}
+.tpl-exec .ex-just{text-align:justify}
+.tpl-exec .ex-main .ex-ul{list-style:none;padding-left:0;margin:0}
+.tpl-exec .ex-main .ex-ul li{position:relative;padding-left:11pt;margin-top:3pt}
+.tpl-exec .ex-main .ex-ul li::before{content:"";position:absolute;left:1pt;top:.5em;width:4pt;height:4pt;background:var(--cv-accent)}
+.tpl-exec .ex-job{margin-top:7pt;break-inside:avoid}
+.tpl-exec .ex-job:first-of-type{margin-top:0}
+.tpl-exec .ex-job h3{color:var(--cv-accent);font-size:1em;font-weight:700;margin:0}
+.tpl-exec .ex-date{font-style:italic;color:#55555a;font-size:.93em}
+.tpl-exec .ex-job ul{list-style:none;padding-left:0}
+.tpl-exec .ex-job li{position:relative;padding-left:11pt}
+.tpl-exec .ex-job li::before{content:"";position:absolute;left:1pt;top:.5em;width:4pt;height:4pt;background:var(--cv-accent)}
+
+/* Resume — Minimal (centred light header, hairline headings, airy spacing) */
+.tpl-minimal{line-height:1.5}
+.tpl-minimal .cv-top{flex-direction:row-reverse;align-items:center;padding-bottom:10pt;border-bottom:.6pt solid #c9c9cd}
+.tpl-minimal .cv-name{font-weight:300;font-size:2.5em;letter-spacing:.02em;color:var(--cv-accent)}
+.tpl-minimal .cv-headline{text-transform:uppercase;letter-spacing:.16em;font-size:.86em;color:#6a6a6e;margin-top:4pt}
+.tpl-minimal .cv-contact{color:#6a6a6e}
+.tpl-minimal .cv-photo{border-radius:50%;width:26mm;height:26mm}
+.tpl-minimal .cv-sec{margin-top:14pt;display:grid;grid-template-columns:31mm minmax(0,1fr);column-gap:5mm;row-gap:0}
+.tpl-minimal .cv-sec>*{grid-column:2;min-width:0}
+.tpl-minimal .cv-sec>h2{grid-column:1;grid-row:1/span 40;border:0;padding:0;margin:0;font-size:.8em;letter-spacing:.16em;color:var(--cv-accent);font-weight:700;line-height:1.9}
+.tpl-minimal .cv-sec>.e+.e{margin-top:7pt}
+.cv-ol{margin:0;padding-left:14pt}
+.cv-ol li{margin:2pt 0}
+
+@media print{
+  .sheet.tpl-exec .ex{min-height:296mm}
+}

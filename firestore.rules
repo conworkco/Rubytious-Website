@@ -144,6 +144,15 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Per-person settings that follow the member to every device (read notifications, business card).
+    match /user_state/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['readIds', 'card', 'cardStyle', 'cardQr', 'updatedAt'])
+        && request.resource.data.get('readIds', []).size() <= 200;
+      allow delete: if false;
+    }
+
     match /audit/{id} {
       allow read: if isAdmin();
       allow create: if isActiveMember()

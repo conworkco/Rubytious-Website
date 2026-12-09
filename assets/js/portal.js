@@ -1,8 +1,7 @@
 /* Rubytious Team Portal — front-end prototype
  *
- * Sign-in and "My profile" use Firebase (see assets/js/portal-auth.js, which exposes
- * window.RubyAuth). Attendance, finance, CV and admin screens still keep their data in
- * this browser (localStorage) — move them to Firestore the same way as the profile.
+ * Everything is stored in Firebase (see assets/js/portal-auth.js, which exposes window.RubyAuth),
+ * so a member sees the same data on every device. localStorage is only a fast local copy.
  * Browser-side role checks are NOT security: protect data with Firestore Security Rules.
  */
 (function () {
@@ -108,7 +107,7 @@
     var html =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 12px">' +
         '<a href="dashboard.html" aria-label="Rubytious Team Portal — dashboard" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">' +
-          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261210a" alt="" width="40" height="40">' +
+          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261210d" alt="" width="40" height="40">' +
           '<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:var(--f-head);font-weight:800;font-size:15px">Rubytious</span><span style="font-size:12px;color:var(--ink-2);font-weight:550">Team Portal</span></span>' +
         '</a>' +
         '<button type="button" class="icon-btn side-toggle" aria-label="Toggle menu" aria-expanded="true" style="width:40px;height:40px">' + I.menu + '</button>' +
@@ -185,7 +184,7 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) toggleSheet(false); });
     }
     top.innerHTML =
-      '<a href="dashboard.html" class="m-brand" aria-label="Rubytious Team Portal — dashboard"><img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261210a" alt="" width="34" height="34"></a>' +
+      '<a href="dashboard.html" class="m-brand" aria-label="Rubytious Team Portal — dashboard"><img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261210d" alt="" width="34" height="34"></a>' +
       '<p class="m-title">' + esc(RubyPrefs.t(TITLES[active] || 'Team Portal')) + '</p>' +
       '<a href="dashboard.html#notifications" class="m-icon" aria-label="Notifications">' + I.bell + (unread ? '<span class="m-dot">' + unread + '</span>' : '') + '</a>' +
       '<a href="profile.html" class="m-me" aria-label="My profile">' + avatarHTML(s0.name, s0.photo) + '</a>';
@@ -502,9 +501,25 @@
     /* ---------- notifications: reminders + announcements (Firestore) ---------- */
     var colors = { warn: 'var(--warn)', ruby: 'var(--ruby-text)', info: 'var(--info)', mute: 'var(--ink-3)' };
     var posts = [], postsLoaded = false;
-    var readKey = 'ruby.read.' + (s.uid || 'local');
-    function readSet() { return store(readKey) || []; }
-    function setRead(ids) { store(readKey, ids.slice(-200)); }
+    var readKey = 'ruby.read.' + (s.uid || 'local'), readIds = store(readKey) || [], readTimer = null;
+    function readSet() { return readIds.slice(); }
+    function setRead(ids) {
+      readIds = ids.filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(-200);
+      store(readKey, readIds);
+      clearTimeout(readTimer);
+      readTimer = setTimeout(function () {
+        if (window.RubyAuth && window.RubyAuth.saveUserState) window.RubyAuth.saveUserState({ readIds: readIds }).catch(function (e) { if (window.console) console.warn('[Rubytious] read state:', e && e.code, e); });
+      }, 600);
+    }
+    if (window.RubyAuth && window.RubyAuth.userState) {
+      window.RubyAuth.userState().then(function (st) {
+        var cloud = Array.isArray(st.readIds) ? st.readIds : [];
+        var merged = cloud.concat(readIds).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(-200);
+        var changed = merged.length !== cloud.length;
+        readIds = merged; store(readKey, readIds); paintNotes();
+        if (changed) setRead(readIds);
+      }, function () {});
+    }
     function notes() {
       var list = [], att = attToday();
       if (ATT.loaded && !att.in) list.push({ id: 'r-att-' + todayKey(), title: 'Attendance reminder', body: 'You have not checked in today.', tag: 'Attendance', kind: 'warn' });
@@ -521,18 +536,22 @@
       $('#unread-count').textContent = TH() ? 'ยังไม่อ่าน ' + unread : unread + ' unread';
       $('#bell-dot').hidden = !unread;
       $('#bell').setAttribute('aria-label', 'Notifications, ' + unread + ' unread');
-      var canDel = can('announcements.post');
+      var canDel = role() === 'admin';
       $('#note-list').innerHTML = list.map(function (n) {
         var meta = n.by ? '<p class="micro" style="margin:2px 0 0" data-no-i18n>' + esc(n.by) + (n.at ? ' · ' + esc(n.at.toLocaleDateString(RubyPrefs.locale(), { day: 'numeric', month: 'short' })) + ' ' + hm(n.at.getTime()) : '') + '</p>' : '';
         var title = n.postId ? '<span data-no-i18n>' + esc(n.title) + '</span>' : esc(RubyPrefs.t(n.title));
         var body = n.postId ? '<span data-no-i18n>' + esc(n.body) + '</span>' : esc(TH() && n.id.indexOf('r-cv') === 0 ? 'CV ของคุณครบ ' + cvPct + '%' : RubyPrefs.t(n.body));
-        return '<div class="ntf">' +
+        return '<div class="ntf' + (n.read ? ' is-read' : '') + '" style="--nc:' + colors[n.kind] + '">' +
           '<span class="dot" style="background:' + (n.read ? 'transparent' : colors[n.kind]) + '" aria-hidden="true"></span>' +
-          '<div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px"><p style="margin:0;font-weight:' + (n.read ? 500 : 700) + '">' + (n.read ? '' : '<span class="sr-only">Unread: </span>') + title + '</p><p class="small" style="white-space:pre-line">' + body + '</p>' + meta + '</div>' +
-          '<span class="badge b-' + n.kind + '">' + esc(n.tag) + '</span>' +
-          (n.link ? '<a class="btn btn-ghost btn-sm" href="' + n.link + '">Open</a>' : '') +
-          '<button type="button" class="btn btn-ghost btn-sm" data-note="' + esc(n.id) + '">' + (n.read ? 'Mark unread' : 'Mark read') + '</button>' +
-          (n.postId && (canDel || n.mine) ? '<button type="button" class="btn btn-ghost btn-sm" data-del-post="' + esc(n.postId) + '">Delete</button>' : '') +
+          '<div class="ntf-main">' +
+            '<div class="ntf-top"><p class="ntf-t" style="font-weight:' + (n.read ? 500 : 700) + '">' + (n.read ? '' : '<span class="sr-only">Unread: </span>') + title + '</p><span class="badge b-' + n.kind + '">' + esc(n.tag) + '</span></div>' +
+            '<p class="small ntf-b" style="white-space:pre-line">' + body + '</p>' + meta +
+            '<div class="ntf-act">' +
+              (n.link ? '<a class="btn btn-ghost btn-sm" href="' + n.link + '">Open</a>' : '') +
+              '<button type="button" class="btn btn-ghost btn-sm" data-note="' + esc(n.id) + '">' + (n.read ? 'Mark unread' : 'Mark read') + '</button>' +
+              (n.postId && (canDel || (n.mine && can('announcements.post'))) ? '<button type="button" class="btn btn-ghost btn-sm ntf-del" data-del-post="' + esc(n.postId) + '">Delete</button>' : '') +
+            '</div>' +
+          '</div>' +
         '</div>';
       }).join('') || '<p class="small" style="padding:12px 0;margin:0">' + (postsLoaded ? 'No notifications.' : 'Loading…') + '</p>';
       renderSidebar();
@@ -563,6 +582,15 @@
     /* ---------- post an announcement (admin / executive) ---------- */
     var postForm = $('#post-form');
     postForm.hidden = !can('announcements.post');
+    var postH = $('h3', postForm);
+    if (postH) {
+      postH.setAttribute('role', 'button'); postH.setAttribute('tabindex', '0'); postH.setAttribute('aria-expanded', 'false');
+      var togglePost = function () { var o = postForm.classList.toggle('open'); postH.setAttribute('aria-expanded', String(o)); if (o) { var t0 = $('#post-title'); if (t0) t0.focus(); } };
+      postH.addEventListener('click', togglePost);
+      postH.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePost(); } });
+    }
+    function tick() { var c = $('#att-clock'); if (c) c.textContent = hm(Date.now()); }
+    tick(); setInterval(tick, 15000);
     postForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var t = $('#post-title'), b = $('#post-body'), msg = $('#post-msg');
@@ -920,11 +948,22 @@
   /* ================================================================== RESUME */
   // Section headings printed on the CV, per CV language (independent of the portal UI language).
   var CV_H = {
-    en: { summary: 'Professional Summary', exp: 'Work Experience', edu: 'Education', skills: 'Skills', projects: 'Projects', certs: 'Certifications & Awards', langs: 'Languages', act: 'Activities & Leadership', contact: 'Contact', present: 'Present' },
-    th: { summary: 'ข้อมูลโดยสรุป', exp: 'ประสบการณ์การทำงาน', edu: 'ประวัติการศึกษา', skills: 'ทักษะ', projects: 'โครงการและผลงาน', certs: 'ใบรับรองและรางวัล', langs: 'ภาษา', act: 'กิจกรรมและความเป็นผู้นำ', contact: 'ติดต่อ', present: 'ปัจจุบัน' }
+    en: { summary: 'Professional Summary', exp: 'Work Experience', edu: 'Education', skills: 'Skills', projects: 'Projects', certs: 'Certifications', langs: 'Languages', act: 'Activities & Leadership', contact: 'Contact', present: 'Present',
+      comp: 'Key Competencies', pubs: 'Publications', awards: 'Awards',
+      /* CV (academic format) */
+      cvPos: 'Position', cvDept: 'Department / Faculty / Institute', cvMember: 'Membership', cvExp: 'Work experience:', cvProj: 'Ongoing and Completed Research Project',
+      cvPub: 'Publication', cvCert: 'Certificates', cvSkills: 'Skills & Abilities:', cvAwards: 'Awards', cvInterest: 'Areas of Interest:', cvLang: 'Language Skills', email: 'E-mail',
+      /* executive resume */
+      exProfile: 'Profile', exExp: 'Professional Experience', exCert: 'Certifications & Training', exTools: 'Tools', exCore: 'Core Skills' },
+    th: { summary: 'ข้อมูลโดยสรุป', exp: 'ประสบการณ์การทำงาน', edu: 'ประวัติการศึกษา', skills: 'ทักษะ', projects: 'โครงการและผลงาน', certs: 'ใบรับรอง', langs: 'ภาษา', act: 'กิจกรรมและความเป็นผู้นำ', contact: 'ติดต่อ', present: 'ปัจจุบัน',
+      comp: 'ความสามารถหลัก', pubs: 'ผลงานตีพิมพ์', awards: 'รางวัล',
+      cvPos: 'ตำแหน่ง', cvDept: 'หน่วยงาน / คณะ / สถาบัน', cvMember: 'การเป็นสมาชิก', cvExp: 'ประสบการณ์การทำงาน', cvProj: 'โครงการวิจัยที่ดำเนินการอยู่และเสร็จสิ้นแล้ว',
+      cvPub: 'ผลงานตีพิมพ์', cvCert: 'ใบรับรอง', cvSkills: 'ทักษะและความสามารถ', cvAwards: 'รางวัล', cvInterest: 'ความสนใจ', cvLang: 'ทักษะด้านภาษา', email: 'อีเมล',
+      exProfile: 'ข้อมูลโดยสรุป', exExp: 'ประสบการณ์การทำงาน', exCert: 'ใบรับรองและการอบรม', exTools: 'เครื่องมือ', exCore: 'ทักษะหลัก' }
   };
   // Editor labels (portal UI language — translated by i18n.js)
-  var LABELS = { summary: 'Professional summary', exp: 'Work experience', edu: 'Education', skills: 'Skills', projects: 'Projects & portfolio', certs: 'Certifications & awards', langs: 'Languages', act: 'Activities & leadership' };
+  var LABELS = { summary: 'Professional summary', exp: 'Work experience', edu: 'Education', skills: 'Skills', projects: 'Projects & research', certs: 'Certificates & training', langs: 'Languages', act: 'Activities & leadership',
+    comp: 'Key competencies', pubs: 'Publications', awards: 'Awards' };
   var LEVELS = ['Native', 'Fluent (C2)', 'Advanced (C1)', 'Upper-intermediate (B2)', 'Intermediate (B1)', 'Elementary (A2)', 'Beginner (A1)'];
   var LEVELS_TH = ['ภาษาแม่', 'คล่องแคล่ว (C2)', 'ดีมาก (C1)', 'ดี (B2)', 'ปานกลาง (B1)', 'พื้นฐาน (A2)', 'เริ่มต้น (A1)'];
   // field: [key, label, type, placeholder, full-width]
@@ -944,21 +983,28 @@
       ['pub', 'Show on the company website', 'check']] },
     projects: { add: 'Add project', title: ['name', 'role'], fields: [
       ['name', 'Project name', 'text', 'e.g. ConWork'], ['role', 'Your role', 'text', 'e.g. UX/UI Designer'],
+      ['org', 'Organisation (optional)', 'text', 'e.g. Naresuan University, Thailand'], ['status', 'Status (optional)', 'text', 'e.g. Completed / Ongoing'],
       ['link', 'Link (optional)', 'text', 'e.g. github.com/you/project'], ['start', 'Start date', 'month'], ['end', 'End date', 'month'], ['current', 'Ongoing', 'check'],
       ['bullets', 'What you did and the result (one per line)', 'area', 'Tools used, your contribution and the outcome', 1],
       ['pub', 'Show on the company website (name, role, year, link and description)', 'check']] },
-    certs: { add: 'Add certificate or award', title: ['name', 'issuer'], fields: [
+    certs: { add: 'Add certificate', title: ['name', 'issuer'], fields: [
       ['name', 'Certificate / award name', 'text', 'e.g. Google Data Analytics Certificate'], ['issuer', 'Issued by', 'text', 'e.g. Google / Coursera'],
       ['date', 'Date', 'month'], ['cred', 'Credential ID or URL (optional)', 'text', ''],
       ['pub', 'Show on the company website (name, issuer and year only)', 'check']] },
     langs: { add: 'Add language', title: ['name', 'level'], fields: [
       ['name', 'Language', 'text', 'e.g. English'], ['level', 'Level (CEFR)', 'level']] },
+    comp: { add: 'Add competency', title: ['title'], fields: [
+      ['title', 'Competency', 'text', 'e.g. Digital Project Management & Strategy', 1], ['desc', 'Description', 'area', 'One or two lines that prove it', 1]] },
+    pubs: { add: 'Add publication', title: ['citation'], fields: [
+      ['citation', 'Citation', 'area', 'Authors. (Year). Title. Journal / Conference.', 1]] },
+    awards: { add: 'Add award', title: ['name'], fields: [
+      ['name', 'Award', 'text', 'e.g. First runner-up, Smart Start Idea'], ['by', 'Given by (optional)', 'text', 'e.g. GSB Startup, Naresuan University'], ['date', 'Date', 'month']] },
     act: { add: 'Add activity', title: ['title', 'org'], fields: [
       ['title', 'Role / activity', 'text', 'e.g. President'], ['org', 'Organisation / club', 'text', 'e.g. Student Union'],
       ['start', 'Start date', 'month'], ['end', 'End date', 'month'], ['current', 'Ongoing', 'check'],
       ['bullets', 'Details (one per line)', 'area', '', 1]] }
   };
-  var ENTRY_KEYS = ['exp', 'edu', 'skills', 'projects', 'certs', 'langs', 'act'];
+  var ENTRY_KEYS = ['exp', 'edu', 'comp', 'skills', 'projects', 'pubs', 'certs', 'awards', 'langs', 'act'];
   function svg(d, w) { return '<svg width="' + (w || 16) + '" height="' + (w || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   var ICO = {
     up: svg('<path d="M6 15l6-6 6 6"/>'), down: svg('<path d="M6 9l6 6 6-6"/>'),
@@ -982,15 +1028,21 @@
     garamond: "'EB Garamond', Garamond, Sarabun, serif",
     times: "Tinos, 'Times New Roman', Times, Sarabun, serif",
     arial: "Arimo, Arial, Helvetica, Sarabun, sans-serif",
-    calibri: "Carlito, Calibri, Sarabun, sans-serif"
+    calibri: "Carlito, Calibri, Sarabun, sans-serif",
+    sarabun: "Sarabun, 'TH Sarabun New', Tahoma, sans-serif"
   };
   var PAPER = { a4: { w: 793.7, h: 1122.5, margin: '18mm', css: 'A4' }, letter: { w: 816, h: 1056, margin: '0.75in', css: 'letter' } };
+  /* page margins per format: the CV format uses 25 mm like the sample; Executive is full-bleed (its sidebar reaches the edge) */
+  function pageMargin(d) { var pp = PAPER[d.paper] || PAPER.a4; return d.doc === 'cv' ? '22mm' : (d.tpl === 'exec' ? '0' : pp.margin); }
+  function marginPx(d) { return d.doc === 'cv' ? 83 : (d.tpl === 'exec' ? 0 : (d.paper === 'letter' ? 72 : 68)); }
+  function sheetClass(d) { return 'sheet ' + (d.doc === 'cv' ? 'fmt-cv' : 'tpl-' + d.tpl) + (d.paper === 'letter' ? ' letter' : ''); }
 
   function blankCV(s) {
     var d = { v: 2, tpl: 'classic', font: 'garamond', size: '10.5', paper: 'a4', cvlang: 'en', accent: '#1F3A5F', photo: null, showPhoto: false,
       vis: 'company', consent: false,
-      p: { name: '', headline: '', email: '', phone: '', location: '', link: '', web: '', summary: '' },
-      order: ['summary', 'exp', 'edu', 'skills', 'projects', 'certs', 'langs', 'act'], hidden: {} };
+      doc: 'resume',
+      p: { prefix: '', name: '', headline: '', email: '', phone: '', location: '', address: '', link: '', web: '', summary: '', affiliation: '', membership: '', interests: '' },
+      order: ['summary', 'comp', 'exp', 'edu', 'skills', 'projects', 'pubs', 'certs', 'awards', 'langs', 'act'], hidden: {} };
     ENTRY_KEYS.forEach(function (k) { d[k] = []; });
     if (s) { d.p.name = s.name || ''; d.p.email = s.email || ''; }
     return d;
@@ -1044,7 +1096,7 @@
       catch (e) { $('#save-state').textContent = 'Could not save — the photo may be too large.'; }
       clearTimeout(cloudTimer); cloudTimer = setTimeout(saveCloud, 1200);
       var p = draft.p, filled = ['name', 'headline', 'email', 'summary'].filter(function (k) { return p[k]; }).length + (draft.exp.length || draft.edu.length ? 1 : 0);
-      store('ruby.cv.completion', Math.round(filled / 5 * 100));
+      
     }
     function changed() { $('#save-state').textContent = 'Saving…'; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500); paintPreview(); }
 
@@ -1058,9 +1110,22 @@
     function paintSeg(sel, attr, key) {
       $$(sel + ' [' + attr + ']').forEach(function (b) { var on = b.getAttribute(attr) === String(draft[key]); b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     }
-    var SEGS = [['#tpls', 'data-tpl', 'tpl'], ['#fonts', 'data-font', 'font'], ['#sizes', 'data-size', 'size'], ['#papers', 'data-paper', 'paper'], ['#cvlangs', 'data-cvlang', 'cvlang'], ['#accents', 'data-accent', 'accent']];
-    SEGS.forEach(function (g) { bindSeg(g[0], g[1], g[2], g[2] === 'paper' ? setPage : null); paintSeg(g[0], g[1], g[2]); });
-    function setPage() { var pp = PAPER[draft.paper]; $('#cv-page').textContent = '@page{size:' + pp.css + ';margin:' + pp.margin + '}'; }
+    var SEGS = [['#docs', 'data-doc', 'doc'], ['#tpls', 'data-tpl', 'tpl'], ['#fonts', 'data-font', 'font'], ['#sizes', 'data-size', 'size'], ['#papers', 'data-paper', 'paper'], ['#cvlangs', 'data-cvlang', 'cvlang'], ['#accents', 'data-accent', 'accent']];
+    SEGS.forEach(function (g) { bindSeg(g[0], g[1], g[2], g[2] === 'paper' || g[2] === 'tpl' ? setPage : (g[2] === 'doc' ? docChanged : null)); paintSeg(g[0], g[1], g[2]); });
+    function setPage() { var pp = PAPER[draft.paper]; $('#cv-page').textContent = '@page{size:' + pp.css + ';margin:' + pageMargin(draft) + '}'; }
+    function docChanged() {
+      // the CV format looks like the Thai university sample: Sarabun, numbered lists, rules between sections
+      if (draft.doc === 'cv' && !draft._fontPicked) { draft.font = 'sarabun'; draft.size = '11'; paintSeg('#fonts', 'data-font', 'font'); paintSeg('#sizes', 'data-size', 'size'); }
+      paintDocUI(); setPage();
+    }
+    function paintDocUI() {
+      var cv = draft.doc === 'cv';
+      $('#tpl-field').hidden = cv; $('#accent-field').hidden = cv;
+      $$('.cv-only').forEach(function (e) { e.hidden = !cv; });
+      $('#doc-hint').textContent = RubyPrefs.t(cv ? 'Academic CV format: photo, address, positions, education, research, publications, certificates, skills, awards and interests.' : 'Resume: one or two pages for job applications. Pick a template below.');
+    }
+    $('#fonts').addEventListener('click', function () { draft._fontPicked = true; });
+    paintDocUI();
 
     /* ---------- personal ---------- */
     $$('[data-p]').forEach(function (input) {
@@ -1268,14 +1333,14 @@
     /* ---------- preview ---------- */
     function paintPreview() {
       var el = $('#cv');
-      el.className = 'sheet tpl-' + draft.tpl + (draft.paper === 'letter' ? ' letter' : '');
+      el.className = sheetClass(draft);
       el.style.setProperty('--cv-font', FONTS[draft.font] || FONTS.garamond);
       el.style.setProperty('--cv-size', draft.size + 'pt');
       el.style.setProperty('--cv-accent', draft.accent);
       el.setAttribute('lang', draft.cvlang);
       el.innerHTML = renderCV(draft, { preview: true });
       fit();
-      $('#pv-label').textContent = (draft.paper === 'letter' ? 'US LETTER' : 'A4') + ' · ' + ({ garamond: 'GARAMOND', times: 'TIMES NEW ROMAN', arial: 'ARIAL', calibri: 'CALIBRI' })[draft.font] + ' · ' + draft.size + ' PT';
+      $('#pv-label').textContent = (draft.paper === 'letter' ? 'US LETTER' : 'A4') + ' · ' + ({ garamond: 'GARAMOND', times: 'TIMES NEW ROMAN', arial: 'ARIAL', calibri: 'CALIBRI', sarabun: 'SARABUN' })[draft.font] + ' · ' + draft.size + ' PT';
     }
     function fit() {
       var outer = $('#pv-outer'), scale = $('#pv-scale'), sheet = $('#cv'), pp = PAPER[draft.paper];
@@ -1286,7 +1351,7 @@
       outer.style.height = Math.ceil(h * k) + 'px';
       $$('.pv-guide', outer).forEach(function (g) { g.remove(); });
       // printable height per page = paper height minus top+bottom margins
-      var mPx = draft.paper === 'letter' ? 72 : 68, usable = pp.h - 2 * mPx, content = h - 2 * mPx;
+      var mPx = marginPx(draft), usable = pp.h - 2 * mPx, content = h - 2 * mPx;
       var pages = Math.max(1, Math.ceil((content - 1) / usable));
       for (var n = 1; n < pages; n++) {
         var g = document.createElement('div'); g.className = 'pv-guide';
@@ -1377,7 +1442,8 @@
       skills: function () { return d.skills.filter(function (it) { return it.group || it.items; }).map(function (it) {
         return '<p class="sk-line">' + (it.group ? '<strong>' + esc(it.group) + ':</strong> ' : '') + esc(it.items || '') + '</p>'; }).join(''); },
       projects: function () { return d.projects.map(function (it) {
-        return '<div class="e">' + row('<strong>' + ph(it.name, th ? 'ชื่อโครงการ' : 'Project name') + '</strong>' + (it.role ? ' <span class="e-sub">· ' + esc(it.role) + '</span>' : ''), range(it)) +
+        return '<div class="e">' + row('<strong>' + ph(it.name, th ? 'ชื่อโครงการ' : 'Project name') + '</strong>' + (it.role ? ' <span class="e-sub">· ' + esc(it.role) + '</span>' : ''), [range(it), it.status ? esc(it.status) : ''].filter(Boolean).join(' · ')) +
+          (it.org ? '<p class="e-sub">' + esc(it.org) + '</p>' : '') +
           (it.link ? '<p>' + esc(it.link) + '</p>' : '') + bullets(it.bullets) + '</div>'; }).join(''); },
       certs: function () { return d.certs.map(function (it) {
         return '<div class="e">' + row('<strong>' + ph(it.name, th ? 'ชื่อใบรับรอง' : 'Certificate') + '</strong>' + (it.issuer ? ' — ' + esc(it.issuer) : ''), mon(it.date)) +
@@ -1386,14 +1452,96 @@
         if (!l.length) return '';
         if (d.tpl === 'twocol') return l.map(function (it) { return '<p class="sk-line"><strong>' + esc(it.name) + '</strong>' + (lvl(it.level) ? ' — ' + esc(lvl(it.level)) : '') + '</p>'; }).join('');
         return '<p>' + l.map(function (it) { return '<strong>' + esc(it.name) + '</strong>' + (lvl(it.level) ? ' (' + esc(lvl(it.level)) + ')' : ''); }).join('; ') + '</p>'; },
+      comp: function () { return arr('comp').filter(function (c) { return c.title || c.desc; }).map(function (c) { return '<p class="sk-line"><strong>' + esc(c.title || '') + '</strong>' + (c.desc ? (/[:：]\s*$/.test(c.title || '') ? ' ' : ' — ') + esc(c.desc) : '') + '</p>'; }).join(''); },
+      pubs: function () { var l = arr('pubs').filter(function (x) { return x.citation; }); return l.length ? '<ol class="cv-ol">' + l.map(function (x) { return '<li>' + esc(x.citation) + '</li>'; }).join('') + '</ol>' : ''; },
+      awards: function () { return arr('awards').filter(function (x) { return x.name; }).map(function (x) { return '<div class="e">' + row('<strong>' + esc(x.name) + '</strong>' + (x.by ? ' — ' + esc(x.by) : ''), mon(x.date)) + '</div>'; }).join(''); },
       act: function () { return d.act.map(function (it) {
         return '<div class="e">' + row('<strong>' + ph(it.title, th ? 'บทบาท' : 'Role') + '</strong>' + (it.org ? ', <span class="e-sub">' + esc(it.org) + '</span>' : ''), range(it)) + bullets(it.bullets) + '</div>'; }).join(''); }
     };
     function sec(k) {
       if (d.hidden[k]) return '';
+      if (!R[k]) return '';
       var body = R[k](); if (!body) return '';
       return '<section class="cv-sec"><h2>' + L[k] + '</h2>' + body + '</section>';
     }
+    function arr(k) { return d[k] || []; }
+    function lines(t) { return String(t || '').split('\n').map(function (x) { return x.replace(/^\s*[-•*·\d.]+\s*/, '').trim(); }).filter(Boolean); }
+    function monLong(v) {
+      if (!v) return '';
+      var a = v.split('-'); if (a.length < 2) return esc(v);
+      return new Date(Number(a[0]), Number(a[1]) - 1, 1).toLocaleDateString(th ? 'th-TH' : 'en-GB', { month: 'long', year: 'numeric' });
+    }
+    function yr(v) { return v ? (th ? String(Number(String(v).slice(0, 4)) + 543) : String(v).slice(0, 4)) : ''; }
+    function sentence(parts) { var t = parts.filter(Boolean).map(function (x) { return String(x).trim(); }).filter(Boolean).join(', '); return t ? esc(t.replace(/[.\s]+$/, '')) + '.' : ''; }
+
+    /* ======================= CV — academic format (like the attached sample) ======================= */
+    if (d.doc === 'cv') {
+      var hide = function (k) { return d.hidden[k]; };
+      var S = function (title, body) { return body ? '<section class="ac-sec"><h2>' + esc(title) + '</h2>' + body + '</section>' : ''; };
+      var ol = function (items) { items = items.filter(Boolean); return items.length ? '<ol class="ac-ol">' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' : ''; };
+      var dl = function (rows) { rows = rows.filter(function (r) { return r[1]; }); return rows.length ? '<div class="ac-dl">' + rows.map(function (r) { return '<div class="ac-row"><span class="ac-when">' + r[0] + '</span><div class="ac-what">' + r[1] + '</div></div>'; }).join('') + '</div>' : ''; };
+      var nm = (p.prefix ? esc(p.prefix) + ' ' : '') + (p.name ? esc(/^[\x00-\x7F]*$/.test(p.name) ? p.name.toUpperCase() : p.name) : (pv ? '<span class="ph">' + (th ? 'ชื่อ นามสกุล' : 'YOUR NAME') + '</span>' : ''));
+      var addr = p.address || p.location;
+      var contactLine = [p.phone ? esc(p.phone) : '', p.email ? esc(L.email) + ': ' + esc(p.email) : ''].filter(Boolean).join('&nbsp;&nbsp;');
+      var cur = arr('exp').filter(function (e) { return e.current && (e.title || e.org); });
+      var langLine = arr('langs').filter(function (l) { return l.name; }).map(function (l) { return esc(l.name) + (lvl(l.level) ? ' (' + esc(lvl(l.level)) + ')' : ''); }).join(', ');
+      var skillItems = arr('skills').filter(function (g) { return g.items; }).map(function (g) { return (g.group ? '<strong>' + esc(g.group) + ':</strong> ' : '') + esc(g.items); });
+      if (langLine) skillItems.push('<strong>' + esc(L.cvLang) + ':</strong> ' + langLine);
+      return '<header class="ac-top">' + (d.showPhoto && d.photo ? '<img class="ac-photo" src="' + d.photo + '" alt="">' : '') +
+          '<div class="ac-id"><p class="ac-name">' + nm + '</p>' + (addr ? '<p>' + esc(addr) + '</p>' : (pv ? '<p class="ph">' + (th ? 'ที่อยู่' : 'Address, city, postcode, country') + '</p>' : '')) +
+          (contactLine ? '<p>' + contactLine + '</p>' : '') + '</div></header>' +
+        (hide('exp') ? '' : S(L.cvPos, ol(cur.map(function (e) { return sentence([e.title, e.org]); })))) +
+        (hide('edu') ? '' : S(L.edu, dl(arr('edu').map(function (e) { return [[yr(e.start), e.current ? L.present.toLowerCase() : yr(e.end)].filter(Boolean).join(' – '), sentence([e.degree, e.school, e.location])]; })))) +
+        S(L.cvDept, p.affiliation ? '<p class="ac-para">' + esc(p.affiliation).replace(/\n/g, '<br>') + '</p>' : '') +
+        S(L.cvMember, lines(p.membership).length ? '<p class="ac-para">' + lines(p.membership).map(esc).join('<br>') + '</p>' : '') +
+        (hide('exp') ? '' : S(L.cvExp, dl(arr('exp').map(function (e) {
+          var when = [monLong(e.start), e.current ? L.present.toLowerCase() : monLong(e.end)].filter(Boolean).join(' – ');
+          var desc = lines(e.bullets).map(esc).join(' ');
+          return [when ? when + ':' : '', '<p class="ac-role">' + sentence([e.title, e.org, e.location]) + '</p>' + (desc ? '<p class="ac-desc">' + desc + '</p>' : '')];
+        })))) +
+        (hide('projects') ? '' : S(L.cvProj, ol(arr('projects').filter(function (x) { return x.name; }).map(function (x) {
+          return sentence([x.name + (x.role ? ' (' + x.role + ')' : ''), x.org]).replace(/\.$/, '') + (x.status ? '. (' + esc(x.status) + ')' : '.');
+        })))) +
+        (hide('pubs') ? '' : S(L.cvPub, ol(arr('pubs').filter(function (x) { return x.citation; }).map(function (x) { return esc(x.citation.trim()); })))) +
+        (hide('certs') ? '' : S(L.cvCert, dl(arr('certs').filter(function (x) { return x.name; }).map(function (x) { return [x.date ? monLong(x.date) + ':' : '', esc([x.name, x.issuer].filter(Boolean).join(', '))]; })))) +
+        (hide('skills') && hide('langs') ? '' : S(L.cvSkills, ol(skillItems))) +
+        (hide('awards') ? '' : S(L.cvAwards, ol(arr('awards').filter(function (x) { return x.name; }).map(function (x) { return sentence([x.name, x.by, x.date ? yr(x.date) : '']); })))) +
+        S(L.cvInterest, ol(lines(p.interests).map(esc)));
+    }
+
+    /* ======================= Resume — Executive (navy sidebar, like the second sample) ======================= */
+    if (d.tpl === 'exec') {
+      var exSec = function (title, body, cls) { return body ? '<section class="ex-sec ' + (cls || '') + '"><h2>' + esc(title) + '</h2>' + body + '</section>' : ''; };
+      var ul = function (items) { items = items.filter(Boolean); return items.length ? '<ul class="ex-ul">' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : ''; };
+      var side = (d.showPhoto && d.photo ? '<img class="ex-photo" src="' + d.photo + '" alt="">' : '') +
+        exSec(L.contact, [p.location, opt.hideContact ? '' : p.phone, p.email, p.link, p.web].filter(Boolean).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('')) +
+        (d.hidden.langs ? '' : exSec(L.langs, arr('langs').filter(function (l) { return l.name; }).map(function (l) { return '<p>' + esc(l.name) + (lvl(l.level) ? ' — ' + esc(lvl(l.level)) : '') + '</p>'; }).join(''))) +
+        (d.hidden.skills ? '' : arr('skills').filter(function (g) { return g.items; }).map(function (g, i) {
+          return exSec(g.group || (i ? L.exTools : L.exCore), ul(String(g.items).split(',').map(function (x) { return x.trim() ? esc(x.trim()) : ''; })));
+        }).join('')) +
+        (d.hidden.edu ? '' : exSec(L.edu, arr('edu').map(function (e) {
+          return '<div class="ex-edu"><strong>' + esc(e.degree || '') + '</strong>' + (e.gpa ? '<span>' + esc(e.gpa) + '</span>' : '') +
+            '<span>' + esc([e.school, e.current ? L.present : yr(e.end)].filter(Boolean).join(', ')) + '</span>' + (lines(e.bullets).length ? '<small>' + lines(e.bullets).map(esc).join(' ') + '</small>' : '') + '</div>';
+        }).join('')));
+      var curRole = arr('exp').filter(function (e) { return e.current; })[0];
+      var mainS = '<h1 class="ex-name">' + ph(p.name ? (/^[\x00-\x7F]*$/.test(p.name) ? p.name.toUpperCase() : p.name) : '', th ? 'ชื่อ นามสกุล' : 'YOUR NAME') + '</h1>' +
+        (p.headline || pv ? '<p class="ex-head">' + ph(p.headline, th ? 'สายงาน' : 'PROFESSIONAL HEADLINE') + '</p>' : '') +
+        (curRole && curRole.title ? '<p class="ex-sub">' + esc(curRole.title) + '</p>' : '') +
+        (d.hidden.summary ? '' : exSec(L.exProfile, p.summary ? '<p class="ex-just">' + esc(p.summary).replace(/\n/g, '<br>') + '</p>' : '')) +
+        (d.hidden.comp ? '' : exSec(L.comp, ul(arr('comp').filter(function (c) { return c.title || c.desc; }).map(function (c) { return '<strong>' + esc(c.title || '') + '</strong> ' + esc(c.desc || ''); })))) +
+        (d.hidden.exp ? '' : exSec(L.exExp, arr('exp').map(function (e) {
+          return '<div class="ex-job"><h3>' + esc([e.title, e.org].filter(Boolean).join(', ')) + '</h3><p class="ex-date">' + range(e) + '</p>' + bullets(e.bullets) + '</div>';
+        }).join(''))) +
+        (d.hidden.projects ? '' : exSec(L.projects, arr('projects').filter(function (x) { return x.name; }).map(function (x) {
+          return '<div class="ex-job"><h3>' + esc(x.name) + (x.role ? ' — ' + esc(x.role) : '') + '</h3><p class="ex-date">' + [range(x), esc(x.status || '')].filter(Boolean).join(' · ') + '</p>' + bullets(x.bullets) + '</div>';
+        }).join(''))) +
+        (d.hidden.certs ? '' : exSec(L.exCert, ul(arr('certs').filter(function (c) { return c.name; }).map(function (c) { return '<strong>' + esc(c.name) + '</strong>' + (c.issuer ? ' (' + esc(c.issuer) + ')' : '') + (c.date ? ', ' + monLong(c.date) : ''); })))) +
+        (d.hidden.pubs ? '' : exSec(L.pubs, ul(arr('pubs').filter(function (x) { return x.citation; }).map(function (x) { return esc(x.citation); })))) +
+        (d.hidden.awards ? '' : exSec(L.awards, ul(arr('awards').filter(function (x) { return x.name; }).map(function (x) { return '<strong>' + esc(x.name) + '</strong>' + [x.by, x.date ? yr(x.date) : ''].filter(Boolean).map(function (y) { return ', ' + esc(y); }).join(''); })))) +
+        (d.hidden.act ? '' : exSec(L.act, ul(arr('act').filter(function (x) { return x.title; }).map(function (x) { return '<strong>' + esc(x.title) + '</strong>' + (x.org ? ', ' + esc(x.org) : '') + (range(x) ? ' (' + range(x) + ')' : ''); }))));
+      return '<div class="ex"><aside class="ex-side">' + side + '</aside><div class="ex-main">' + mainS + '</div></div>';
+    }
+
     var contacts = [p.email, opt.hideContact ? '' : p.phone, p.location, p.link, p.web].filter(Boolean).map(esc);
     if (opt.hideContact) contacts = [p.location, p.link, p.web].filter(Boolean).map(esc);
     var photo = d.showPhoto && d.photo ? '<img class="cv-photo" src="' + d.photo + '" alt="">' : '';
@@ -1447,7 +1595,7 @@
       return true;
     }
     var logo = new Image(), mark = new Image(), ready = 0;
-    logo.src = '../assets/img/rubytious-logo.png?v=20261210a'; mark.src = '../assets/img/rubytious-mark.png?v=20261210a';
+    logo.src = '../assets/img/rubytious-logo.png?v=20261210d'; mark.src = '../assets/img/rubytious-mark.png?v=20261210d';
     var HEAD = '"Plus Jakarta Sans","IBM Plex Sans Thai",sans-serif', BODY = '"Inter","IBM Plex Sans Thai",sans-serif';
 
     function tinted(img, color) {                // logo recoloured (white logo on the ruby card)
@@ -1581,7 +1729,14 @@
       $('#bc-qr-url').textContent = qrMode === 'none' ? '' : qrUrl();
       $$('.bc-style [data-style]').forEach(function (b) { var on = b.getAttribute('data-style') === style; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     }
-    function save() { store(key, data); store(key + '.style', style); store(key + '.qr', qrMode); }
+    var cardTimer = null;
+    function save() {
+      store(key, data); store(key + '.style', style); store(key + '.qr', qrMode);
+      clearTimeout(cardTimer);
+      cardTimer = setTimeout(function () {
+        if (window.RubyAuth && window.RubyAuth.saveUserState) window.RubyAuth.saveUserState({ card: data, cardStyle: style, cardQr: qrMode }).catch(function (e) { if (window.console) console.warn('[Rubytious] card save:', e && e.code, e); });
+      }, 800);
+    }
     function png(canvas, side) {
       var a = document.createElement('a');
       a.href = canvas.toDataURL('image/png');
@@ -1603,7 +1758,7 @@
       $('#bc-print-front').src = $('#bc-front').toDataURL('image/png'); $('#bc-print-back').src = $('#bc-back').toDataURL('image/png');
       setTimeout(function () { window.print(); }, 100);
     });
-    $('#bc-reset').addEventListener('click', function () { data = Object.assign({}, base); try { localStorage.removeItem(key); } catch (e) {} paintForm(); draw(); });
+    $('#bc-reset').addEventListener('click', function () { data = Object.assign({}, base); try { localStorage.removeItem(key); } catch (e) {} if (window.RubyAuth && window.RubyAuth.saveUserState) window.RubyAuth.saveUserState({ card: {} }).catch(function () {}); paintForm(); draw(); });
 
     paintForm();
     [logo, mark].forEach(function (im) { im.onload = draw; });
@@ -1612,7 +1767,15 @@
 
     // fill the blanks from the profile and CV in Firestore (only fields the member hasn't changed here)
     if (window.RubyAuth && window.RubyAuth.cvLoad) {
-      Promise.all([window.RubyAuth.loadProfile().catch(function () { return null; }), window.RubyAuth.cvLoad().catch(function () { return null; })]).then(function (r) {
+      Promise.all([window.RubyAuth.loadProfile().catch(function () { return null; }), window.RubyAuth.cvLoad().catch(function () { return null; }),
+        window.RubyAuth.userState ? window.RubyAuth.userState().catch(function () { return {}; }) : Promise.resolve({})]).then(function (r) {
+        var st = r[2] || {};
+        if (st.card && typeof st.card === 'object') {
+          var keep = {}; Object.keys(st.card).forEach(function (k) { keep[k] = st.card[k]; });
+          store(key, keep); data = Object.assign({}, base, keep);
+        }
+        if (st.cardStyle) { style = st.cardStyle; store(key + '.style', style); }
+        if (st.cardQr) { qrMode = st.cardQr; store(key + '.qr', qrMode); }
         var pd = (r[0] && r[0].data) || {}, cv = (r[1] && r[1].cv) || {}, p = cv.p || {};
         publicId = pd.publicId || (r[1] && r[1].publicId) || '';
         var fresh = { name: p.name || pd.name || base.name, name2: '', line: '', nick: pd.nickname || '', position: fullTitle(pd.position || base.position), department: pd.department || base.department,
@@ -2029,7 +2192,7 @@
       var people = nodes.filter(function (n) { return !n.virtual; });
       var roots = nodes.filter(function (n) { return !n.parent || !byKey[n.parent]; });
       var html = roots.length > 1
-        ? '<ul class="org-tree"><li><div class="org-root"><img src="../assets/img/rubytious-mark.png?v=20261210a" alt="" width="40" height="40"><strong>Rubytious</strong></div><ul>' + roots.map(branch).join('') + '</ul></li></ul>'
+        ? '<ul class="org-tree"><li><div class="org-root"><img src="../assets/img/rubytious-mark.png?v=20261210d" alt="" width="40" height="40"><strong>Rubytious</strong></div><ul>' + roots.map(branch).join('') + '</ul></li></ul>'
         : '<ul class="org-tree">' + roots.map(branch).join('') + '</ul>';
       box.innerHTML = people.length ? html : '<p class="small" style="padding:24px">' + esc(RubyPrefs.t('No members yet.')) + '</p>';
       var noAccount = people.filter(function (n) { return !n.hasAccount; }).length;
@@ -2166,8 +2329,8 @@
       $('#sh-title').textContent = it.name;
       $('#sh-updated').textContent = it.updatedAt ? it.updatedAt.toLocaleDateString(RubyPrefs.locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
       var pp = PAPER[d.paper] || PAPER.a4;
-      $('#cv-page').textContent = '@page{size:' + pp.css + ';margin:' + pp.margin + '}';
-      sheet.className = 'sheet tpl-' + d.tpl + (d.paper === 'letter' ? ' letter' : '');
+      $('#cv-page').textContent = '@page{size:' + pp.css + ';margin:' + pageMargin(d) + '}';
+      sheet.className = sheetClass(d);
       sheet.style.setProperty('--cv-font', FONTS[d.font] || FONTS.garamond);
       sheet.style.setProperty('--cv-size', d.size + 'pt');
       sheet.style.setProperty('--cv-accent', d.accent);

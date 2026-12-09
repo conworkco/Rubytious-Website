@@ -6,16 +6,16 @@
 <title>CV / Resume Builder — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261210a"></script>
-<script src="../assets/js/i18n.js?v=20261210a"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261210a">
+<script src="../assets/js/i18n-th.js?v=20261210d"></script>
+<script src="../assets/js/i18n.js?v=20261210d"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261210d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Tinos:ital,wght@0,400;0,700;1,400&family=Arimo:ital,wght@0,400;0,600;0,700;1,400&family=Carlito:ital,wght@0,400;0,700;1,400&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261210a">
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261210d">
 <style id="cv-page">@page{size:A4;margin:18mm}</style>
-<script src="../assets/js/portal.js?v=20261210a" defer></script>
-<script type="module" src="../assets/js/portal-auth.js?v=20261210a"></script>
+<script src="../assets/js/portal.js?v=20261210d" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261210d"></script>
 </head>
 <body class="portal" data-page="resume">
 <div class="shell">
@@ -41,11 +41,20 @@
         <details class="panel panel-ed" open>
           <summary><span class="sum-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg></span><span>Format &amp; font</span></summary>
           <div class="pbody">
-            <div class="field"><span class="label">Template</span>
-              <div id="tpls" role="radiogroup" aria-label="CV template" style="display:flex;gap:8px;flex-wrap:wrap">
+            <div class="field"><span class="label">Document type</span>
+              <div class="seg doc-seg" id="docs" role="radiogroup" aria-label="Document type">
+                <button type="button" role="radio" data-doc="resume"><strong>Resume</strong><small>1–2 pages · job applications</small></button>
+                <button type="button" role="radio" data-doc="cv"><strong>CV</strong><small>Full record · academic format</small></button>
+              </div>
+              <p class="hint" id="doc-hint" style="margin:6px 0 0"></p>
+            </div>
+            <div class="field" id="tpl-field"><span class="label">Resume template</span>
+              <div id="tpls" role="radiogroup" aria-label="Resume template" class="tpl-grid">
                 <button type="button" role="radio" class="tplbtn" data-tpl="classic"><span class="tpl-n">Classic</span><span class="micro">Harvard style · best for ATS</span></button>
                 <button type="button" role="radio" class="tplbtn" data-tpl="modern"><span class="tpl-n">Modern</span><span class="micro">Single column · accent colour</span></button>
                 <button type="button" role="radio" class="tplbtn" data-tpl="twocol"><span class="tpl-n">Two-column</span><span class="micro">Europass style · with photo</span></button>
+                <button type="button" role="radio" class="tplbtn" data-tpl="exec"><span class="tpl-n">Executive</span><span class="micro">Navy sidebar · photo · key competencies</span></button>
+                <button type="button" role="radio" class="tplbtn" data-tpl="minimal"><span class="tpl-n">Minimal</span><span class="micro">Clean, airy · centred header</span></button>
               </div>
             </div>
             <div class="field"><span class="label">Font</span>
@@ -54,6 +63,7 @@
                 <button type="button" role="radio" class="fontbtn" data-font="times" style="font-family:Tinos,'Times New Roman',serif">Times New Roman</button>
                 <button type="button" role="radio" class="fontbtn" data-font="arial" style="font-family:Arimo,Arial,sans-serif">Arial / Helvetica</button>
                 <button type="button" role="radio" class="fontbtn" data-font="calibri" style="font-family:Carlito,Calibri,sans-serif">Calibri</button>
+                <button type="button" role="radio" class="fontbtn" data-font="sarabun" style="font-family:Sarabun,Tahoma,sans-serif">Sarabun</button>
               </div>
               <p class="hint">Standard résumé fonts. Thai text uses Sarabun, the standard Thai document font.</p>
             </div>
@@ -73,7 +83,7 @@
                   <button type="button" role="radio" data-cvlang="en">English</button><button type="button" role="radio" data-cvlang="th">ภาษาไทย</button>
                 </div>
               </div>
-              <div class="field"><span class="label">Accent colour</span>
+              <div class="field" id="accent-field"><span class="label">Accent colour</span>
                 <div class="seg" id="accents" role="radiogroup" aria-label="Accent colour">
                   <button type="button" role="radio" class="swatch" data-accent="#1F3A5F" style="background:#1F3A5F" aria-label="Navy"></button>
                   <button type="button" role="radio" class="swatch" data-accent="#B9232B" style="background:#B9232B" aria-label="Ruby"></button>
@@ -105,6 +115,7 @@
             <div class="pi-group">
               <p class="pi-h">About you</p>
               <div class="fgrid">
+                <div class="field full cv-only" hidden><label class="label" for="cv-prefix">Title (Mr. / Ms. / Dr.)</label><input id="cv-prefix" data-p="prefix" class="r-input" placeholder="e.g. Mr."></div>
                 <div class="field full"><label class="label" for="cv-name">Full name</label><input id="cv-name" data-p="name" class="r-input" autocomplete="name" placeholder="e.g. Jane Smith"></div>
                 <div class="field full"><label class="label" for="cv-head">Professional headline</label><input id="cv-head" data-p="headline" class="r-input" placeholder="e.g. Product Designer · UX/UI"></div>
               </div>
@@ -115,6 +126,7 @@
               <div class="fgrid">
                 <div class="field"><label class="label" for="cv-email">Email</label><span class="in-ic"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="cv-email" data-p="email" type="email" class="r-input" autocomplete="email" placeholder="name@email.com"></span></div>
                 <div class="field"><label class="label" for="cv-phone">Phone</label><span class="in-ic"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><input id="cv-phone" data-p="phone" type="tel" class="r-input" autocomplete="tel" placeholder="+66 81 234 5678"></span></div>
+                <div class="field full cv-only" hidden><label class="label" for="cv-addr">Full address</label><input id="cv-addr" data-p="address" class="r-input" autocomplete="street-address" placeholder="e.g. 99 Moo 9, Tha Pho, Mueang Phitsanulok, Phitsanulok 65000, Thailand"></div>
                 <div class="field full"><label class="label" for="cv-loc">City, country</label><span class="in-ic"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input id="cv-loc" data-p="location" class="r-input" placeholder="e.g. Bangkok, Thailand"></span></div>
               </div>
             </div>
@@ -123,7 +135,7 @@
               <p class="pi-h">Links</p>
               <div class="fgrid">
                 <div class="field"><label class="label" for="cv-li">LinkedIn</label><span class="in-ic"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.5 7"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg><input id="cv-li" data-p="link" class="r-input" placeholder="linkedin.com/in/yourname"></span></div>
-                <div class="field"><label class="label" for="cv-web">Portfolio / website</label><span class="in-ic"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><input id="cv-web" data-p="web" class="r-input" placeholder="yourportfolio.com"></span></div>
+                <div class="field"><label class="label" for="cv-web">Website</label><span class="in-ic"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><input id="cv-web" data-p="web" class="r-input" placeholder="yourportfolio.com"></span></div>
               </div>
             </div>
 
@@ -131,6 +143,16 @@
               <div class="pi-row"><label class="pi-h" for="cv-sum">Professional summary</label><span class="micro" id="sum-count" aria-live="polite" data-no-i18n></span></div>
               <textarea id="cv-sum" data-p="summary" class="r-input" rows="5" placeholder="2–4 sentences: who you are, your strongest skills and what you want to do next."></textarea>
               <p class="hint" style="margin:0">Aim for about 300–600 characters.</p>
+            </div>
+
+            <div class="pi-group cv-only" hidden>
+              <p class="pi-h">CV details</p>
+              <div class="fgrid">
+                <div class="field full"><label class="label" for="cv-aff">Department / Faculty / Institute</label><textarea id="cv-aff" data-p="affiliation" class="r-input" rows="2" placeholder="e.g. Faculty of Agriculture, Natural Resources and Environment, Naresuan University, Thailand"></textarea></div>
+                <div class="field full"><label class="label" for="cv-mem">Membership</label><textarea id="cv-mem" data-p="membership" class="r-input" rows="2" placeholder="One per line, e.g. Smart Farming Technology Lab"></textarea></div>
+                <div class="field full"><label class="label" for="cv-int">Areas of interest</label><textarea id="cv-int" data-p="interests" class="r-input" rows="3" placeholder="One per line, e.g. Computer Vision"></textarea></div>
+              </div>
+              <p class="hint" style="margin:0">Your current jobs (marked “I currently work here”) are listed under “Position” at the top of the CV.</p>
             </div>
           </div>
         </details>

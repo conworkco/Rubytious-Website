@@ -6,15 +6,15 @@
 <title>Dashboard — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261210a"></script>
-<script src="../assets/js/i18n.js?v=20261210a"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261210a">
+<script src="../assets/js/i18n-th.js?v=20261210d"></script>
+<script src="../assets/js/i18n.js?v=20261210d"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261210d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261210a">
-<script src="../assets/js/portal.js?v=20261210a" defer></script>
-<script type="module" src="../assets/js/portal-auth.js?v=20261210a"></script>
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261210d">
+<script src="../assets/js/portal.js?v=20261210d" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261210d"></script>
 </head>
 <body class="portal" data-page="dashboard">
 <div class="shell">
@@ -42,7 +42,7 @@
       </section>
 
       <section class="c4 panel" aria-labelledby="att-today" style="padding:24px;display:flex;flex-direction:column;gap:16px">
-        <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="att-today" class="h4">Today’s attendance</h2><span id="att-status" class="badge b-mute" role="status">Not checked in</span></div>
+        <p class="att-clock" id="att-clock" aria-hidden="true" data-no-i18n></p><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="att-today" class="h4">Today’s attendance</h2><span id="att-status" class="badge b-mute" role="status">Not checked in</span></div>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
           <div><p class="stat-label">Check-in</p><p class="num" id="att-in" style="font-size:20px;margin:4px 0 0">—</p></div>
           <div><p class="stat-label">Check-out</p><p class="num" id="att-out" style="font-size:20px;margin:4px 0 0">—</p></div>
