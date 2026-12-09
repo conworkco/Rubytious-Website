@@ -9,8 +9,8 @@
  * Google sign-in uses Google Identity Services with the drive.file scope: the portal can only
  * see and change files it created itself, never the rest of the member's Drive.
  */
-import { GOOGLE } from "./google-config.js?v=20261209y";
-import { auth, db } from "./firebase.js?v=20261209y";
+import { GOOGLE } from "./google-config.js?v=20261210a";
+import { auth, db } from "./firebase.js?v=20261210a";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   collection, query, where, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc, serverTimestamp

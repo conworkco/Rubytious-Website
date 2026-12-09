@@ -1085,6 +1085,9 @@ window.RUBY_TH = {
   "New members sign up with the link, then appear under “Waiting for approval”.": "สมาชิกใหม่สมัครผ่านลิงก์ แล้วจะขึ้นในส่วน “รอการอนุมัติ”",
   "Light": "สีขาว",
   "The chart shows members who have signed in. Set “Reports to” in Team Management to change the reporting lines.": "ผังแสดงเฉพาะสมาชิกที่เข้าสู่ระบบแล้ว ตั้งค่า “รายงานต่อ” ในหน้าจัดการทีมเพื่อเปลี่ยนสายบังคับบัญชา",
+  "CV": "CV",
+  "More": "เพิ่มเติม",
+  "Menu": "เมนู",
   /* ---------- Portal: admin ---------- */
   "Roles & permissions": "บทบาทและสิทธิ์",
   "Permissions belong to roles, never to named people.": "สิทธิ์ผูกกับบทบาท ไม่ผูกกับตัวบุคคล",

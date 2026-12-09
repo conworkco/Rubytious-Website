@@ -108,7 +108,7 @@
     var html =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 12px">' +
         '<a href="dashboard.html" aria-label="Rubytious Team Portal — dashboard" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">' +
-          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261209y" alt="" width="40" height="40">' +
+          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261210a" alt="" width="40" height="40">' +
           '<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:var(--f-head);font-weight:800;font-size:15px">Rubytious</span><span style="font-size:12px;color:var(--ink-2);font-weight:550">Team Portal</span></span>' +
         '</a>' +
         '<button type="button" class="icon-btn side-toggle" aria-label="Toggle menu" aria-expanded="true" style="width:40px;height:40px">' + I.menu + '</button>' +
@@ -138,6 +138,7 @@
     el.className = 'sidebar';
     el.innerHTML = html;
     paintIdWarning();
+    renderMobileNav(active, n);
     var t = $('.side-toggle', el);
     if (window.matchMedia('(max-width: 899px)').matches) { el.classList.add('collapsed'); t.setAttribute('aria-expanded', 'false'); }
     t.addEventListener('click', function () {
@@ -150,6 +151,76 @@
       var go = function () { location.href = 'login.html'; };
       if (window.RubyAuth) window.RubyAuth.signOut().then(go, go); else go();
     });
+  }
+
+  /* ------------------------------------------------------------------ phone navigation
+     Phones (< 900 px) get a slim top bar and a bottom tab bar; everything else lives in "More". */
+  var TITLES = { dashboard: 'Dashboard', org: 'Organization chart', attendance: 'Attendance', finance: 'Company Finance', resume: 'CV / Resume Builder',
+    portfolio: 'My business card', certs: 'Certificates & Achievements', shared: 'CVs shared with me', team: 'Team Management', attAdmin: 'Attendance',
+    system: 'Team Management', profile: 'My profile', notifications: 'Notifications' };
+  function renderMobileNav(active, unread) {
+    var s0 = session() || {};
+    var tabs = [['dashboard', 'dashboard.html', 'dash', 'Home'], ['attendance', 'attendance.html', 'clock', 'Attendance'],
+      ['resume', 'resume.html', 'doc', 'CV'], ['finance', 'finance.html', 'chart', 'Finance']];
+    var inTabs = tabs.some(function (t) { return t[0] === active; });
+    var top = $('#m-top'), nav = $('#m-nav'), sheet = $('#m-sheet');
+    if (!top) {
+      top = document.createElement('header'); top.id = 'm-top'; top.className = 'm-top';
+      nav = document.createElement('nav'); nav.id = 'm-nav'; nav.className = 'm-nav'; nav.setAttribute('aria-label', 'Portal');
+      sheet = document.createElement('div'); sheet.id = 'm-sheet'; sheet.className = 'm-sheet'; sheet.hidden = true;
+      document.body.insertBefore(top, document.body.firstChild);
+      document.body.appendChild(nav); document.body.appendChild(sheet);
+      nav.addEventListener('click', function (e) {
+        if (e.target.closest('[data-more]')) { e.preventDefault(); toggleSheet(); }
+      });
+      sheet.addEventListener('click', function (e) {
+        if (e.target === sheet || e.target.closest('[data-close-sheet]')) toggleSheet(false);
+        var lo = e.target.closest('[data-logout]');
+        if (lo) {
+          e.preventDefault(); sess('ruby.session', null);
+          var go = function () { location.href = 'login.html'; };
+          if (window.RubyAuth) window.RubyAuth.signOut().then(go, go); else go();
+        }
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) toggleSheet(false); });
+    }
+    top.innerHTML =
+      '<a href="dashboard.html" class="m-brand" aria-label="Rubytious Team Portal — dashboard"><img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261210a" alt="" width="34" height="34"></a>' +
+      '<p class="m-title">' + esc(RubyPrefs.t(TITLES[active] || 'Team Portal')) + '</p>' +
+      '<a href="dashboard.html#notifications" class="m-icon" aria-label="Notifications">' + I.bell + (unread ? '<span class="m-dot">' + unread + '</span>' : '') + '</a>' +
+      '<a href="profile.html" class="m-me" aria-label="My profile">' + avatarHTML(s0.name, s0.photo) + '</a>';
+    nav.innerHTML = tabs.map(function (t) {
+      var on = t[0] === active;
+      return '<a href="' + t[1] + '" class="m-tab' + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + I[t[2]] + '<span>' + esc(RubyPrefs.t(t[3])) + '</span></a>';
+    }).join('') +
+      '<a href="#" class="m-tab' + (!inTabs ? ' on' : '') + '" data-more aria-haspopup="dialog" aria-expanded="false">' + I.menu + '<span>' + esc(RubyPrefs.t('More')) + '</span></a>';
+    function item(id, href, icon, label, extra) {
+      var on = id === active;
+      return '<a href="' + href + '" class="m-item' + (on ? ' on' : '') + '">' + I[icon] + '<span>' + esc(RubyPrefs.t(label)) + '</span>' + (extra || '') + '</a>';
+    }
+    sheet.innerHTML = '<div class="m-panel" role="dialog" aria-modal="true" aria-label="' + esc(RubyPrefs.t('Menu')) + '">' +
+      '<span class="m-grab" aria-hidden="true"></span>' +
+      '<a href="profile.html" class="m-user">' + avatarHTML(s0.name, s0.photo) + '<span><strong data-no-i18n>' + esc(s0.name || '') + '</strong><small data-no-i18n>' + esc(s0.position || s0.email || '') + '</small></span></a>' +
+      '<p class="m-group">' + esc(RubyPrefs.t('Overview')) + '</p><div class="m-grid">' +
+        item('org', 'org.html', 'team', 'Organization chart') + item('notifications', 'dashboard.html#notifications', 'bell', 'Notifications', unread ? '<b class="m-badge">' + unread + '</b>' : '') + '</div>' +
+      '<p class="m-group">' + esc(RubyPrefs.t('My professional profile')) + '</p><div class="m-grid">' +
+        item('portfolio', 'portfolio.html', 'case', 'My business card') + item('certs', 'works.html', 'award', 'Certificates & Achievements') +
+        item('shared', 'shared-cv.html', 'team', 'CVs shared with me') + item('profile', 'profile.html', 'user', 'My profile') + '</div>' +
+      (role() === 'admin' ? '<p class="m-group">' + esc(RubyPrefs.t('Administration')) + '</p><div class="m-grid">' +
+        item('team', 'admin.html#members', 'team', 'Team Management') + item('attAdmin', 'attendance.html#team', 'cal', 'Attendance Management') +
+        item('system', 'admin.html#audit', 'gear', 'Audit log') + '</div>' : '') +
+      '<div class="m-foot">' + (window.RubyPrefs ? RubyPrefs.controlsHTML() : '') +
+        '<a href="login.html" class="btn btn-ghost btn-sm" data-logout>' + I.out + esc(RubyPrefs.t('Log out')) + '</a></div>' +
+      '<button type="button" class="m-close" data-close-sheet aria-label="' + esc(RubyPrefs.t('Close')) + '">' + esc(RubyPrefs.t('Close')) + '</button>' +
+    '</div>';
+    if (window.RubyPrefs && RubyPrefs.paintControls) RubyPrefs.paintControls();
+  }
+  function toggleSheet(force) {
+    var sheet = $('#m-sheet'), more = $('#m-nav [data-more]'); if (!sheet) return;
+    var open = force === undefined ? sheet.hidden : force;
+    sheet.hidden = !open; document.documentElement.classList.toggle('m-lock', open);
+    if (more) more.setAttribute('aria-expanded', String(open));
+    if (open) { var f = $('.m-panel a', sheet); if (f) f.focus(); } else if (more) more.focus();
   }
 
   /* Warn when the member's team_members document is not stored under their UID. */
@@ -1376,7 +1447,7 @@
       return true;
     }
     var logo = new Image(), mark = new Image(), ready = 0;
-    logo.src = '../assets/img/rubytious-logo.png?v=20261209y'; mark.src = '../assets/img/rubytious-mark.png?v=20261209y';
+    logo.src = '../assets/img/rubytious-logo.png?v=20261210a'; mark.src = '../assets/img/rubytious-mark.png?v=20261210a';
     var HEAD = '"Plus Jakarta Sans","IBM Plex Sans Thai",sans-serif', BODY = '"Inter","IBM Plex Sans Thai",sans-serif';
 
     function tinted(img, color) {                // logo recoloured (white logo on the ruby card)
@@ -1958,7 +2029,7 @@
       var people = nodes.filter(function (n) { return !n.virtual; });
       var roots = nodes.filter(function (n) { return !n.parent || !byKey[n.parent]; });
       var html = roots.length > 1
-        ? '<ul class="org-tree"><li><div class="org-root"><img src="../assets/img/rubytious-mark.png?v=20261209y" alt="" width="40" height="40"><strong>Rubytious</strong></div><ul>' + roots.map(branch).join('') + '</ul></li></ul>'
+        ? '<ul class="org-tree"><li><div class="org-root"><img src="../assets/img/rubytious-mark.png?v=20261210a" alt="" width="40" height="40"><strong>Rubytious</strong></div><ul>' + roots.map(branch).join('') + '</ul></li></ul>'
         : '<ul class="org-tree">' + roots.map(branch).join('') + '</ul>';
       box.innerHTML = people.length ? html : '<p class="small" style="padding:24px">' + esc(RubyPrefs.t('No members yet.')) + '</p>';
       var noAccount = people.filter(function (n) { return !n.hasAccount; }).length;
