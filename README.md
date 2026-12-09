@@ -40,7 +40,7 @@ All finance figures are sample data and are labeled as such in the UI.
 - Theme colors are CSS variables in `assets/css/rubytious.css`, in `:root` for light and `html[data-theme="dark"]` for dark.
 
 ## After changing CSS or JS: bump the version
-Every page loads its CSS and JS as `…rubytious.css?v=20261209x`. When you change a CSS or JS file,
+Every page loads its CSS and JS as `…rubytious.css?v=20261209y`. When you change a CSS or JS file,
 change that version so browsers download the new file instead of a cached copy.
 Run this in the project folder with a new value:
 ```

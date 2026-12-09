@@ -16,5 +16,5 @@
  * The Client ID is not a secret. The app can only see files it created itself (drive.file scope).
  */
 export const GOOGLE = {
-  clientId: ""
+  clientId: "25385076681-e12ub9paoma49cur9t1vkkvm21l2vtgf.apps.googleusercontent.com"
 };
