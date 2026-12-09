@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificates &amp; Achievements — Rubytious Team Portal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#B9232B">
+<script src="../assets/js/i18n-th.js?v=20261209x"></script>
+<script src="../assets/js/i18n.js?v=20261209x"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209x">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209x">
+<script src="../assets/js/portal.js?v=20261209x" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261209x"></script>
+<script type="module" src="../assets/js/works.js?v=20261209x"></script>
+</head>
+<body class="portal" data-page="works">
+<div class="shell">
+  <div class="side"><aside id="portal-sidebar" data-active="certs" aria-label="Portal navigation"></aside></div>
+  <main class="content">
+    <div class="page-head">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <p class="eyebrow">My professional profile</p>
+        <h1 class="h2" style="font-size:clamp(28px,3vw,40px)">Certificates &amp; achievements</h1>
+        <p class="small">Certificates, activity photos and project files — saved in your own Google Drive, one folder per piece of work.</p>
+      </div>
+      <div class="wk-stats" aria-label="Summary">
+        <span class="wk-stat k-cert"><b id="wk-n-cert">0</b><span>Certificates</span></span>
+        <span class="wk-stat k-activity"><b id="wk-n-activity">0</b><span>Activities</span></span>
+        <span class="wk-stat k-project"><b id="wk-n-project">0</b><span>Projects</span></span>
+      </div>
+    </div>
+
+    <section class="panel wk-drive" id="wk-drive" aria-live="polite">
+      <span class="wk-drive-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7l6 10.5-3.5 6h-12L2.5 13.5z"/><path d="M8.5 3l6.5 11.5M15.5 3L9 14.5M2.5 13.5h19"/></svg></span>
+      <div class="wk-drive-txt"><strong id="wk-drive-t">Google Drive</strong><span class="small" id="wk-drive-s">Checking…</span></div>
+      <button type="button" id="wk-connect" class="btn btn-dark btn-sm" hidden>Connect Google Drive</button>
+    </section>
+
+    <div class="wk-layout">
+      <section class="panel wk-form-card" aria-labelledby="wk-new-h">
+        <div class="wk-form-head"><span class="wk-form-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><div><h2 id="wk-new-h" class="h4" style="margin:0">Add new work</h2><p class="micro" style="margin:2px 0 0">Saved as a new folder in your Google Drive</p></div></div>
+        <form id="wk-form" novalidate>
+          <p class="wk-step"><span>1</span>About this work</p>
+          <div class="field"><label class="label" for="wk-title">Title</label><input id="wk-title" class="r-input" maxlength="100" placeholder="e.g. Claude 101 certificate" required data-no-i18n><p class="hint" style="margin:0">A folder with this name is created in your Google Drive.</p></div>
+          <div class="field"><span class="label">Type</span>
+            <div class="seg wk-kind" role="radiogroup" aria-label="Type">
+              <button type="button" role="radio" data-kind="cert" class="on" aria-checked="true">Certificate</button>
+              <button type="button" role="radio" data-kind="activity" aria-checked="false">Activity</button>
+              <button type="button" role="radio" data-kind="project" aria-checked="false">Project</button>
+            </div>
+          </div>
+          <div class="fgrid">
+            <div class="field"><label class="label" for="wk-date">Date</label><input id="wk-date" type="date" class="r-input"></div>
+            <div class="field"><label class="label" for="wk-org">Issued by / organiser</label><input id="wk-org" class="r-input" maxlength="80" placeholder="e.g. Anthropic" data-no-i18n></div>
+          </div>
+          <div class="field"><label class="label" for="wk-desc">Description (optional)</label><textarea id="wk-desc" class="r-input" rows="3" maxlength="500" data-no-i18n></textarea></div>
+          <p class="wk-step"><span>2</span>Files</p>
+          <label class="wk-drop" id="wk-drop" for="wk-files"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><strong>Drop files here or click to choose</strong><span class="small">Images or PDF · up to 20 MB each · up to 20 files</span><input id="wk-files" type="file" multiple accept="image/*,application/pdf" class="sr-only"></label>
+          <ul class="wk-files" id="wk-file-list"></ul>
+          <p class="wk-step"><span>3</span>Who can see it</p>
+          <label class="switch"><input type="checkbox" id="wk-public" checked><span class="sw" aria-hidden="true"></span> Show on the company website (anyone with the link can view these files)</label>
+          <div class="wk-progress" id="wk-progress" hidden><div class="wk-bar"><i id="wk-bar-i"></i></div><span class="micro" id="wk-progress-t" data-no-i18n></span></div>
+          <div class="prof-actions"><button type="submit" class="btn btn-primary btn-block" id="wk-submit">Upload to Google Drive</button><p id="wk-msg" class="pf-msg" role="status" aria-live="polite"></p></div>
+        </form>
+      </section>
+
+      <section class="wk-list-wrap" aria-labelledby="wk-list-h">
+        <div class="wk-list-head">
+          <h2 id="wk-list-h" class="h4" style="margin:0">My works <span class="badge b-mute" id="wk-count" data-no-i18n></span></h2>
+          <div class="seg fin-filter" role="group" aria-label="Filter">
+            <button type="button" data-wf="all" class="on" aria-pressed="true">All</button><button type="button" data-wf="cert" aria-pressed="false">Certificates</button><button type="button" data-wf="activity" aria-pressed="false">Activities</button><button type="button" data-wf="project" aria-pressed="false">Projects</button>
+          </div>
+        </div>
+        <div class="wk-grid" id="wk-grid"><p class="small">Loading…</p></div>
+        <input type="file" id="wk-more" multiple accept="image/*,application/pdf" class="sr-only" aria-hidden="true" tabindex="-1">
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

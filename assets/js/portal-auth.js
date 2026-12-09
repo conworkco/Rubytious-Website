@@ -50,11 +50,11 @@ import {
   orderBy,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { auth, db } from "./firebase.js?v=20261209m";
-import { EMAILJS } from "./email-config.js?v=20261209m";
+import { auth, db } from "./firebase.js?v=20261209x";
+import { EMAILJS } from "./email-config.js?v=20261209x";
 
 const COLLECTION = "team_members";
-const EDITABLE = ["name", "nickname", "phone", "bio"];
+const EDITABLE = ["name", "nickname", "phone", "bio", "photo"];
 const ROLES = ["admin", "exec", "finance", "member"];
 
 let profileRef = null;   // where the signed-in member's document lives
@@ -90,6 +90,7 @@ function toSession(user, data) {
     role,
     position: data.position || "",
     department: data.department || "",
+    photo: typeof data.photo === "string" && data.photo.indexOf("data:image/") === 0 ? data.photo : "",
     uid: user.uid,
     // The Security Rules find a member by UID. A profile stored under another ID (Auto-ID) only half works.
     idMismatch: data.__docId ? data.__docId !== user.uid : false,
@@ -115,9 +116,16 @@ async function loadProfile() {
   setDoc(doc(db, "directory", user.uid), {
     name: String(found.data.name || "").trim() || user.email.split("@")[0],
     position: String(found.data.position || ""),
+    department: String(found.data.department || ""),
+    reportsTo: String(found.data.reportsTo || ""),
+    publicId: String(found.data.publicId || ""),
+    nickname: String(found.data.nickname || "").slice(0, 40),
+    bio: String(found.data.bio || "").slice(0, 300),
+    photo: typeof found.data.photo === "string" && found.data.photo.indexOf("data:image/") === 0 ? found.data.photo : "",
     email: user.email,
     updatedAt: serverTimestamp()
   }).catch((e) => console.warn("[Rubytious] directory:", e.code || e));
+  syncPublicCard(found.data);
   return { user, data: found.data, docId: found.ref.id };
 }
 
@@ -132,6 +140,23 @@ function toRec(snap) {
   const t = (v) => (v && v.toDate ? v.toDate().getTime() : null);
   return { id: snap.id, uid: x.uid, name: x.name || "", department: x.department || "", date: x.date,
     in: t(x.checkIn), out: t(x.checkOut), note: x.note || "" };
+}
+
+/* Copy the member's own profile (team_members) to their public card (team_public/{publicId}),
+   so the member page shows what they keep up to date in the portal. Writes only when something changed. */
+async function syncPublicCard(data) {
+  const user = auth.currentUser;
+  if (!user || !data || !data.publicId || data.active !== true) return;
+  const t = (v) => String(v || "").trim();
+  const card = { uid: user.uid, memberName: t(data.name), nickname: t(data.nickname), bio: t(data.bio).slice(0, 600),
+    position: t(data.position), department: t(data.department),
+    photo: typeof data.photo === "string" && data.photo.indexOf("data:image/") === 0 ? data.photo : "" };
+  const key = "ruby.cardsync." + data.publicId, sig = JSON.stringify(card);
+  try { if (sessionStorage.getItem(key) === sig) return; } catch (e) { /* ignore */ }
+  try {
+    await updateDoc(doc(db, "team_public", data.publicId), Object.assign({}, card, { profileUpdatedAt: serverTimestamp() }));
+    try { sessionStorage.setItem(key, sig); } catch (e) { /* ignore */ }
+  } catch (e) { console.warn("[Rubytious] public card sync:", e.code || e); }
 }
 
 /* ---------------------------------------------------------------- CV */
@@ -161,7 +186,14 @@ function publicPart(cv) {
       name: t(it.name, 100), role: t(it.role, 80), year: year(it.start),
       link: /^(https?:\/\/)?[\w-]+(\.[\w-]+)+\S*$/i.test(String(it.link || "").trim()) ? t(it.link, 200) : "",
       desc: t(String(it.bullets || "").split("\n").map((x) => x.replace(/^\s*[-•*·]\s*/, "").trim()).filter(Boolean).join(" · "), 600)
-    }))
+    })),
+    // shown on the member page (member.html) — contact details only when the member switches them on
+    education: (cv.site || {}).edu === false ? [] : (cv.edu || []).map((it) => ({ degree: t(it.degree, 120), school: t(it.school, 120) })).filter((it) => it.degree || it.school).slice(0, 3),
+    email: (cv.site || {}).email === true ? t((cv.p || {}).email, 120) : "",
+    phone: (cv.site || {}).phone === true ? t((cv.p || {}).phone, 40) : "",
+    values: t((cv.site || {}).values, 80),
+    valuesDesc: t((cv.site || {}).valuesDesc, 300),
+    vision: t((cv.site || {}).vision, 600)
       .filter((it) => it.name)
   };
 }
@@ -241,9 +273,11 @@ window.RubyAuth = {
     EDITABLE.forEach((k) => {
       if (k in fields) update[k] = String(fields[k] || "").trim();
     });
+    if ("photo" in update && update.photo && update.photo.indexOf("data:image/") !== 0) delete update.photo;
     update.updatedAt = serverTimestamp();
     await updateDoc(profileRef, update);
     Object.assign(profileData, update, { updatedAt: new Date() });
+    syncPublicCard(profileData);
     const user = auth.currentUser;
     if (user) saveSession(toSession(user, profileData));
     return profileData;
@@ -273,7 +307,7 @@ window.RubyAuth = {
     let site = "not-linked";
     if (profileData.publicId) {
       try {
-        await updateDoc(doc(db, "team_public", profileData.publicId), Object.assign(publicPart(cv), { cvUpdatedAt: serverTimestamp() }));
+        await updateDoc(doc(db, "team_public", profileData.publicId), Object.assign(publicPart(cv), { uid: user.uid, cvUpdatedAt: serverTimestamp() }));
         site = "ok";
       } catch (e) {
         console.warn("[Rubytious] website sync:", e.code || e);
@@ -290,6 +324,21 @@ window.RubyAuth = {
     return res.docs.filter((d) => d.id !== user.uid)
       .map((d) => Object.assign({ uid: d.id }, d.data()))
       .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  },
+
+  /* Everyone in the team directory, me included (organization chart). */
+  async directoryAll() {
+    await me();
+    const res = await getDocs(collection(db, "directory"));
+    return res.docs.map((d) => Object.assign({ uid: d.id }, d.data()));
+  },
+
+  /* Public website cards keyed by id (ceo, cto, ops-1 …) — readable by anyone. */
+  async publicCards() {
+    const res = await getDocs(collection(db, "team_public"));
+    const out = {};
+    res.docs.forEach((d) => { out[d.id] = d.data(); });
+    return out;
   },
 
   /* Save who may read my CV and email the people who were just added. */
@@ -384,11 +433,19 @@ window.RubyAuth = {
     return res.docs.map((d) => Object.assign({ docId: d.id }, d.data()));
   },
   async memberUpdate(docId, fields) {
-    const allowed = ["active", "role", "position", "department", "publicId"];
+    const allowed = ["active", "role", "position", "department", "publicId", "reportsTo"];
     const update = {};
     allowed.forEach((k) => { if (k in fields) update[k] = k === "active" ? fields[k] === true : String(fields[k] || "").trim(); });
     update.updatedAt = serverTimestamp();
     await updateDoc(doc(db, COLLECTION, docId), update);
+    // keep the team directory (org chart) in step — only for profiles stored under the member's UID
+    try { await updateDoc(doc(db, "directory", docId), { position: update.position || "", department: update.department || "", reportsTo: update.reportsTo || "", updatedAt: serverTimestamp() }); }
+    catch (e) { /* the member has not signed in yet, so there is no directory entry */ }
+    // keep the public card's position / department in step (admins may update any card)
+    if (update.publicId) {
+      try { await updateDoc(doc(db, "team_public", update.publicId), { position: update.position || "", department: update.department || "", profileUpdatedAt: serverTimestamp() }); }
+      catch (e) { console.warn("[Rubytious] public card (admin):", e.code || e); }
+    }
   },
 
   /* ---------- attendance ---------- */

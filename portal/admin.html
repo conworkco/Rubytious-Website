@@ -6,15 +6,15 @@
 <title>Team Management — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261209m"></script>
-<script src="../assets/js/i18n.js?v=20261209m"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209m">
+<script src="../assets/js/i18n-th.js?v=20261209x"></script>
+<script src="../assets/js/i18n.js?v=20261209x"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209x">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209m">
-<script src="../assets/js/portal.js?v=20261209m" defer></script>
-<script type="module" src="../assets/js/portal-auth.js?v=20261209m"></script>
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209x">
+<script src="../assets/js/portal.js?v=20261209x" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261209x"></script>
 </head>
 <body class="portal" data-page="admin">
 <div class="shell">
@@ -31,41 +31,37 @@
     <div id="admin-main"></div>
 
     <template id="admin-template">
-      <div style="display:flex;flex-direction:column;gap:24px">
+      <div class="tm">
+        <div class="tm-stats" id="tm-stats" aria-live="polite"></div>
         <div id="mem-err" class="alert alert-err" role="alert" hidden></div>
 
-        <section id="pending-wrap" class="panel pending" aria-labelledby="pend-t" style="padding-top:8px" hidden>
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px;gap:12px;flex-wrap:wrap">
-            <h2 id="pend-t" class="h4">Waiting for approval <span class="badge b-warn" id="pending-count"></span></h2>
-            <span class="micro">Fill in position and department, tick Active, then Save.</span>
+        <section id="pending-wrap" class="panel tm-section tm-pending" aria-labelledby="pend-t" hidden>
+          <div class="tm-head">
+            <div><h2 id="pend-t" class="h4">Waiting for approval <span class="badge b-warn" id="pending-count" data-no-i18n></span></h2>
+            <p class="micro">Fill in position and department, then approve.</p></div>
           </div>
-          <div class="scroll-x"><table class="tbl mem-tbl"><thead><tr><th scope="col">Member</th><th scope="col">Position</th><th scope="col">Department</th><th scope="col">Role</th><th scope="col">Website card</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Save</span></th></tr></thead><tbody id="pending-body"></tbody></table></div>
+          <div class="tm-list" id="pending-body"></div>
         </section>
 
-        <section id="members" class="panel" aria-labelledby="mem-t" style="padding-top:8px;scroll-margin-top:16px">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px;gap:12px;flex-wrap:wrap">
-            <h2 id="mem-t" class="h4">Team members</h2>
-            <button type="button" id="copy-signup" class="btn btn-dark btn-sm">Copy sign-up link</button>
+        <section id="members" class="panel tm-section" aria-labelledby="mem-t" style="scroll-margin-top:16px">
+          <div class="tm-head">
+            <div><h2 id="mem-t" class="h4">Team members <span class="badge b-mute" id="mem-count" data-no-i18n></span></h2>
+            <p class="micro">New members sign up with the link, then appear under “Waiting for approval”.</p></div>
+            <button type="button" id="copy-signup" class="btn btn-dark btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.5 7"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg>Copy sign-up link</button>
           </div>
-          <p class="micro" style="padding:0 24px 12px;margin:0">New members sign up with the link, then appear under “Waiting for approval”. “Website card” is the ID of their card on the Our Team page (ceo, cto, ops-1 …).</p>
-          <div class="scroll-x"><table class="tbl mem-tbl"><thead><tr><th scope="col">Member</th><th scope="col">Position</th><th scope="col">Department</th><th scope="col">Role</th><th scope="col">Website card</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Save</span></th></tr></thead><tbody id="mem-body"><tr><td colspan="7" class="small" style="text-align:center;padding:24px">Loading…</td></tr></tbody></table></div>
-        </section>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px">
-          <section id="roles" class="panel" aria-labelledby="mx-t" style="padding-top:8px;scroll-margin-top:16px">
-            <div style="padding:16px 24px"><h2 id="mx-t" class="h4" style="margin:0">What each role can do</h2><p class="micro" style="margin:6px 0 0">Enforced by the Firestore Security Rules.</p></div>
-            <div class="scroll-x">
-              <table class="tbl mx">
-                <thead><tr><th scope="col">Permission</th><th scope="col">Administrator</th><th scope="col">Executive / Mgmt</th><th scope="col">Finance Team</th><th scope="col">Team Member</th></tr></thead>
-                <tbody id="mx-body"></tbody>
-              </table>
+          <div class="tm-tools">
+            <span class="in-ic tm-search"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="tm-q" type="search" class="r-input" placeholder="Search name, email, position" aria-label="Search members"></span>
+            <div class="seg fin-filter" role="group" aria-label="Filter by role" id="tm-roles">
+              <button type="button" data-rf="all" class="on" aria-pressed="true">All</button><button type="button" data-rf="admin" aria-pressed="false">Administrator</button><button type="button" data-rf="exec" aria-pressed="false">Executive</button><button type="button" data-rf="finance" aria-pressed="false">Finance</button><button type="button" data-rf="member" aria-pressed="false">Member</button>
             </div>
-          </section>
-          <section id="audit" class="panel" aria-labelledby="audit-t" style="padding:24px;scroll-margin-top:16px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 id="audit-t" class="h4">Audit log</h2><span class="micro">Latest 60 entries</span></div>
-            <div id="log-list"><p class="small" style="margin:0">Loading…</p></div>
-          </section>
-        </div>
+          </div>
+          <div class="tm-list" id="mem-body"><p class="small" style="padding:8px 0">Loading…</p></div>
+        </section>
+
+        <section id="audit" class="panel tm-section" aria-labelledby="audit-t" style="scroll-margin-top:16px">
+          <div class="tm-head"><div><h2 id="audit-t" class="h4">Audit log</h2><p class="micro">Latest 60 entries</p></div></div>
+          <div id="log-list"><p class="small" style="margin:0">Loading…</p></div>
+        </section>
       </div>
     </template>
   </main>

@@ -108,7 +108,7 @@
     var html =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 12px">' +
         '<a href="dashboard.html" aria-label="Rubytious Team Portal — dashboard" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">' +
-          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261209m" alt="" width="40" height="40">' +
+          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261209x" alt="" width="40" height="40">' +
           '<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:var(--f-head);font-weight:800;font-size:15px">Rubytious</span><span style="font-size:12px;color:var(--ink-2);font-weight:550">Team Portal</span></span>' +
         '</a>' +
         '<button type="button" class="icon-btn side-toggle" aria-label="Toggle menu" aria-expanded="true" style="width:40px;height:40px">' + I.menu + '</button>' +
@@ -116,20 +116,18 @@
       userChip(active === 'profile') +
       '<nav aria-label="Portal" style="display:flex;flex-direction:column;gap:2px">' +
         '<p class="side-group">Overview</p>' + link('dashboard', 'dashboard.html', 'dash', 'Dashboard') +
+        link('org', 'org.html', 'team', 'Organization chart') +
         '<p class="side-group">Workspace</p>' + link('attendance', 'attendance.html', 'clock', 'Attendance') +
         link('finance', 'finance.html', 'chart', 'Company Finance') +
         '<p class="side-group">My professional profile</p>' +
-        link('personal', 'resume.html#personal', 'user', 'Personal Information') +
         link('resume', 'resume.html', 'doc', 'CV / Resume Builder') +
-        link('portfolio', 'portfolio.html', 'case', 'My Portfolio') +
-        link('certs', 'resume.html#ed-certs', 'award', 'Certificates &amp; Achievements') +
+        link('portfolio', 'portfolio.html', 'case', 'My business card') +
+        link('certs', 'works.html', 'award', 'Certificates &amp; Achievements') +
         link('shared', 'shared-cv.html', 'team', 'CVs shared with me') +
         (role() === 'admin' ?
           '<p class="side-group">Administration</p>' +
           link('team', 'admin.html#members', 'team', 'Team Management') +
           link('attAdmin', 'attendance.html#team', 'cal', 'Attendance Management') +
-          link('finAdmin', 'finance.html#records', 'cash', 'Financial Management') +
-          link('roles', 'admin.html#roles', 'shield', 'Roles &amp; Permissions') +
           link('system', 'admin.html#audit', 'gear', 'Audit log') : '') +
         '<p class="side-group">Account</p>' +
         link('notifications', 'dashboard.html#notifications', 'bell', 'Notifications', n ? '<span class="badge b-ruby" style="margin-left:auto;height:20px;font-size:11px;padding:0 7px">' + n + '</span>' : '') +
@@ -174,10 +172,16 @@
   function initials(name) {
     return String(name || '?').trim().split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
   }
+  /* Avatar: the member's photo if they uploaded one, otherwise their initials. */
+  function avatarHTML(name, photo, cls, style) {
+    var ok = typeof photo === 'string' && (photo.indexOf('data:image/') === 0 || /^\.\.\/assets\/img\/[\w\/.-]+(\?v=\w+)?$/.test(photo));
+    return '<span class="avatar' + (cls ? ' ' + cls : '') + (ok ? ' has-photo' : '') + '" aria-hidden="true"' +
+      ' style="' + (style || '') + (ok ? ';background-image:url(' + photo + ')' : '') + '">' + (ok ? '' : esc(initials(name))) + '</span>';
+  }
   function userChip(on) {
     var s = session() || {};
     return '<a href="profile.html" class="user-chip' + (on ? ' is-active' : '') + '" aria-label="My profile"' + (on ? ' aria-current="page"' : '') + '>' +
-      '<span class="avatar" aria-hidden="true">' + esc(initials(s.name)) + '</span>' +
+      avatarHTML(s.name, s.photo) +
       '<span class="uc-txt" data-no-i18n><strong>' + esc(s.name || '') + '</strong><span>' + esc(s.position || s.email || '') + '</span></span>' +
     '</a>';
   }
@@ -363,7 +367,9 @@
   function initDashboard() {
     var s = session();
     var initials = s.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
-    $$('[data-initials]').forEach(function (e) { e.textContent = initials; });
+    $$('[data-initials]').forEach(function (e) {
+      if (s.photo) { e.textContent = ''; e.classList.add('has-photo'); e.style.backgroundImage = 'url(' + s.photo + ')'; } else e.textContent = initials;
+    });
     $('#user-name').textContent = s.name;
     var dep = $('#user-dept');
     if (dep) { dep.textContent = s.department || ''; dep.hidden = !s.department; }
@@ -637,8 +643,10 @@
       });
     }
 
+    if (!can('attendance.team.view')) { var tt = $('#tab-team'); if (tt) tt.parentNode.removeChild(tt); }
     var tabs = $$('[role=tab]');
     function select(id) {
+      if (id === 'team-view' && !can('attendance.team.view')) id = 'mine-view';
       tabs.forEach(function (t) {
         var on = t.getAttribute('aria-controls') === id;
         t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
@@ -1130,6 +1138,18 @@
       el.textContent = msg; el.className = 'badge site-badge ' + cls;
     }
 
+    /* ---------- member page extras (values, vision, what to show) ---------- */
+    if (!draft.site) draft.site = { values: '', valuesDesc: '', vision: '', edu: true, email: false, phone: false };
+    $$('[data-site]').forEach(function (i) {
+      var k = i.getAttribute('data-site'); i.value = draft.site[k] || '';
+      i.addEventListener('input', function () { draft.site[k] = i.value; changed(); });
+    });
+    $$('[data-site-flag]').forEach(function (i) {
+      var k = i.getAttribute('data-site-flag'); i.checked = draft.site[k] !== false && (k === 'edu' || draft.site[k] === true);
+      i.addEventListener('change', function () { draft.site[k] = i.checked; changed(); });
+    });
+    if (window.__cvCloud && window.__cvCloud.publicId) { $('#site-link').href = '../member.html?id=' + encodeURIComponent(window.__cvCloud.publicId); $('#site-link').textContent = RubyPrefs.t('Open my member page'); }
+
     /* ---------- share my CV ---------- */
     var people = [], shared = (window.__cvCloud && window.__cvCloud.sharedWith) || [];
     function paintShare() {
@@ -1326,55 +1346,214 @@
   window.RubyRenderCV = renderCV;
 
   /* ================================================================== PORTFOLIO (web view of the CV data) */
-  function initPortfolio() {
-    var d = loadCV(session()), p = d.p, root = $('#pf');
-    var th = RubyPrefs.lang() === 'th';
-    function mon(v) { if (!v) return ''; var a = v.split('-'); return new Date(Number(a[0]), Number(a[1]) - 1, 1).toLocaleDateString(RubyPrefs.locale(), { month: 'short', year: 'numeric' }); }
-    function range(it) { return [mon(it.start), it.current ? (th ? 'ปัจจุบัน' : 'Present') : mon(it.end)].filter(Boolean).join(' – '); }
-    function lines(t) { return String(t || '').split('\n').map(function (x) { return x.replace(/^\s*[-•*·]\s*/, '').trim(); }).filter(Boolean); }
-    function href(u) { u = String(u || '').trim(); if (!u) return ''; return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
-    var nShared = ((window.__cvCloud && window.__cvCloud.sharedWith) || []).length;
-    $('#pf-vis').innerHTML = '<span class="badge ' + (nShared ? 'b-info' : 'b-mute') + '">' + (nShared ? (TH() ? 'แชร์ให้เพื่อนร่วมทีม ' + nShared + ' คน' : 'Shared with ' + nShared + ' teammate(s)') : 'Only you') + '</span>';
+  /* ================================================================== BUSINESS CARD (portfolio.html) */
+  function initCard() {
+    var W = 1063, H = 650;                         // 90 × 55 mm at 300 dpi
+    var s0 = session() || {}, key = 'ruby.card.' + (s0.uid || 'local');
+    var SITE = 'https://conworkco.github.io/Rubytious-Website/';
+    var base = { name: s0.name || '', name2: '', nick: '', position: s0.position || '', department: s0.department || '', phone: '', email: s0.email || '', line: '', web: '' };
+    var data = Object.assign({}, base, store(key) || {}), style = (store(key + '.style') || 'ivory');
+    var qrMode = store(key + '.qr') || 'site', publicId = '', qrLib = null;
+    function qrUrl() { return qrMode === 'member' && publicId ? SITE + 'member.html?id=' + encodeURIComponent(publicId) : SITE; }
+    function loadQr() {
+      if (window.qrcode) return Promise.resolve(window.qrcode);
+      if (qrLib) return qrLib;
+      qrLib = new Promise(function (resolve, reject) {
+        var sc = document.createElement('script');
+        sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+        sc.onload = function () { resolve(window.qrcode); }; sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+      return qrLib;
+    }
+    function drawQr(g, text, x, y, size) {
+      if (!window.qrcode) return false;
+      var q = window.qrcode(0, 'M'); q.addData(text); q.make();
+      var n = q.getModuleCount(), cell = Math.floor(size / (n + 2)), pad = Math.round((size - cell * n) / 2);
+      g.fillStyle = '#fff'; g.fillRect(x, y, size, size);
+      g.fillStyle = '#292526';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(x + pad + c * cell, y + pad + r * cell, cell, cell);
+      return true;
+    }
+    var logo = new Image(), mark = new Image(), ready = 0;
+    logo.src = '../assets/img/rubytious-logo.png?v=20261209x'; mark.src = '../assets/img/rubytious-mark.png?v=20261209x';
+    var HEAD = '"Plus Jakarta Sans","IBM Plex Sans Thai",sans-serif', BODY = '"Inter","IBM Plex Sans Thai",sans-serif';
 
-    if (!p.name && !p.headline && !d.exp.length && !d.projects.length) {
-      root.innerHTML = '<div class="panel" style="padding:40px 28px;display:flex;flex-direction:column;gap:14px;align-items:flex-start"><h2 class="h3">Your portfolio is empty</h2><p class="body">Fill in your CV first. This page is built from the same information.</p><a class="btn btn-primary btn-sm" href="resume.html">Open CV builder</a></div>';
-      return;
+    function tinted(img, color) {                // logo recoloured (white logo on the ruby card)
+      var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      var g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+      return c;
     }
-    var links = [p.link, p.web].filter(Boolean).map(function (u) { return '<a class="chip" href="' + esc(href(u)) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\//, '')) + '</a>'; }).join('');
-    var html = '<section class="panel pf-hero">' +
-      (d.photo ? '<img class="pf-photo" src="' + d.photo + '" alt="">' : '<span class="avatar pf-photo" aria-hidden="true">' + esc((p.name || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</span>') +
-      '<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><h2 class="h2" style="font-size:clamp(28px,3.4vw,44px)">' + esc(p.name) + '</h2>' +
-      (p.headline ? '<p class="lead" style="margin:0">' + esc(p.headline) + '</p>' : '') +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">' + (p.location ? '<span class="chip">' + esc(p.location) + '</span>' : '') + (p.email ? '<a class="chip" href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' : '') + links + '</div></div></section>';
-    if (p.summary) html += '<section class="panel pf-sec"><h3 class="h4">About</h3><p class="body" style="white-space:pre-line">' + esc(p.summary) + '</p></section>';
-    if (d.projects.length) html += '<section class="pf-sec-plain"><h3 class="h4">Projects</h3><div class="pf-grid">' + d.projects.map(function (it) {
-      var l = lines(it.bullets);
-      return '<article class="panel pf-card"><p class="micro mono">' + esc(range(it)) + '</p><h4 class="h4" style="margin:0">' + esc(it.name || '') + '</h4>' + (it.role ? '<p class="small" style="margin:0;font-weight:600">' + esc(it.role) + '</p>' : '') +
-        (l.length ? '<ul class="pf-ul">' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
-        (it.link ? '<a class="link-arrow" href="' + esc(href(it.link)) + '" target="_blank" rel="noopener" style="margin-top:auto">' + (th ? 'ดูผลงาน' : 'View project') + '</a>' : '') + '</article>';
-    }).join('') + '</div></section>';
-    function timeline(title, list, a, b) {
-      if (!list.length) return '';
-      return '<section class="panel pf-sec"><h3 class="h4">' + title + '</h3>' + list.map(function (it) {
-        var l = lines(it.bullets);
-        return '<div class="pf-tl"><p class="micro mono">' + esc(range(it)) + '</p><div><p style="margin:0;font-weight:700">' + esc(it[a] || '') + '</p><p class="small" style="margin:2px 0 0">' + esc([it[b], it.location].filter(Boolean).join(' · ')) + '</p>' +
-          (l.length ? '<ul class="pf-ul">' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
-      }).join('') + '</section>';
+    function fit(g, text, font, maxW, size, min) {
+      var sz = size; do { g.font = font.replace('{s}', sz); if (g.measureText(text).width <= maxW) break; sz -= 2; } while (sz > min);
+      return sz;
     }
-    html += timeline('Experience', d.exp, 'title', 'org');
-    html += timeline('Education', d.edu, 'school', 'degree');
-    var sk = d.skills.filter(function (s) { return s.items; });
-    if (sk.length) html += '<section class="panel pf-sec"><h3 class="h4">Skills</h3>' + sk.map(function (s) {
-      return '<div style="display:flex;flex-direction:column;gap:8px">' + (s.group ? '<p class="micro mono" style="margin:0">' + esc(s.group) + '</p>' : '') + '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
-        s.items.split(',').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('') + '</div></div>';
-    }).join('') + '</section>';
-    html += timeline('Activities & leadership', d.act, 'title', 'org');
-    var extra = '';
-    if (d.certs.length) extra += '<div style="display:flex;flex-direction:column;gap:10px"><p class="micro mono" style="margin:0">Certifications &amp; awards</p>' + d.certs.map(function (c) { return '<p style="margin:0"><strong>' + esc(c.name || '') + '</strong>' + (c.issuer ? ' — ' + esc(c.issuer) : '') + (c.date ? ' <span class="small">· ' + esc(mon(c.date)) + '</span>' : '') + '</p>'; }).join('') + '</div>';
-    var lg = d.langs.filter(function (l) { return l.name; });
-    if (lg.length) extra += '<div style="display:flex;flex-direction:column;gap:10px"><p class="micro mono" style="margin:0">Languages</p>' + lg.map(function (l) { var lv = l.level === '' || l.level == null ? '' : (th ? LEVELS_TH : LEVELS)[Number(l.level)]; return '<p style="margin:0"><strong>' + esc(l.name) + '</strong>' + (lv ? ' — ' + esc(lv) : '') + '</p>'; }).join('') + '</div>';
-    if (extra) html += '<section class="panel pf-sec pf-2">' + extra + '</section>';
-    root.innerHTML = html;
+    /* ---- geometric card design (Rubytious colours): diagonal bands, thin lines, soft rose glass ---- */
+    var RUBY = '#B9232B', DEEP = '#6D1720', ROSE = '#F7DCD6', INK = '#292526';
+    function poly(g, pts, fill, alpha) {
+      g.save(); g.globalAlpha = alpha == null ? 1 : alpha; g.fillStyle = fill; g.beginPath();
+      pts.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+      g.closePath(); g.fill(); g.restore();
+    }
+    function strokePoly(g, pts, color, alpha, w, close) {
+      g.save(); g.globalAlpha = alpha; g.strokeStyle = color; g.lineWidth = w || 2.5; g.lineJoin = 'round'; g.beginPath();
+      pts.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+      if (close) g.closePath();
+      g.stroke(); g.restore();
+    }
+    function grad(g, x0, y0, x1, y1, c0, c1) { var gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, c0); gr.addColorStop(1, c1); return gr; }
+    function spaced(g, text, x, y, spacing, align) {       // letter-spaced text (works in every browser)
+      var w = 0, chars = String(text).split('');
+      chars.forEach(function (c) { w += g.measureText(c).width + spacing; }); w -= spacing;
+      var cx = align === 'center' ? x - w / 2 : x;
+      chars.forEach(function (c) { g.fillText(c, cx, y); cx += g.measureText(c).width + spacing; });
+    }
+    function latin(t) { return /^[\x00-\x7F]*$/.test(t || ''); }
+    var TITLES = { CEO: 'Chief Executive Officer', CTO: 'Chief Technology Officer', CFO: 'Chief Financial Officer', CMO: 'Chief Marketing Officer',
+      CDO: 'Chief Design Officer', COO: 'Chief Operating Officer', CPO: 'Chief Product Officer', CHRO: 'Chief Human Resources Officer', OPS: 'Operations Team' };
+    function fullTitle(t) { var k = String(t || '').trim().toUpperCase(); return TITLES[k] || t; }
+
+    function drawFront() {
+      var g = $('#bc-front').getContext('2d');
+      g.clearRect(0, 0, W, H); g.textAlign = 'left';
+      if (style === 'ruby') {
+        g.fillStyle = grad(g, 0, 0, W, H, '#C42B33', '#6D1720'); g.fillRect(0, 0, W, H);
+        poly(g, [[0, 250], [360, 120], [420, 175], [0, 380]], '#fff', .08);
+        poly(g, [[W - 170, 110], [W, 70], [W, 560], [W - 240, 600]], '#fff', .07);
+        strokePoly(g, [[30, 150], [360, 80]], '#fff', .25, 2.5);
+        strokePoly(g, [[0, 420], [300, 60]], '#fff', .18, 2.5);
+        poly(g, [[0, H * .84], [W, H * .7], [W, H], [0, H]], '#000', .16);
+      } else {
+        g.fillStyle = '#FFFDFA'; g.fillRect(0, 0, W, H);
+        // soft rose glass, top left + right
+        poly(g, [[0, 250], [360, 120], [420, 175], [0, 400]], grad(g, 0, 250, 420, 175, 'rgba(247,220,214,.9)', 'rgba(247,220,214,.25)'));
+        poly(g, [[W - 170, 120], [W, 80], [W, 560], [W - 250, 600]], grad(g, W - 250, 100, W, 560, 'rgba(232,164,170,.18)', 'rgba(232,164,170,.45)'));
+        // thin ruby lines
+        strokePoly(g, [[30, 150], [360, 80]], RUBY, .35, 2.5);
+        strokePoly(g, [[0, 430], [300, 60]], RUBY, .22, 2.5);
+        strokePoly(g, [[W - 250, 600], [W - 170, 120], [W, 100]], RUBY, .32, 2.5);
+        strokePoly(g, [[W - 330, H * .72], [W - 40, H * .66], [W - 80, H]], RUBY, .28, 2.5);
+        // ruby band along the bottom
+        poly(g, [[0, H * .82], [W, H * .68], [W, H], [0, H]], grad(g, 0, H, W, H * .7, '#D8434A', RUBY), .92);
+        poly(g, [[W * .72, H * .72], [W, H * .66], [W, H], [W * .8, H]], DEEP, .35);
+        poly(g, [[0, H * .9], [W * .45, H * .82], [W * .5, H], [0, H]], '#fff', .08);
+      }
+      if (logo.naturalWidth) {
+        var lh = 250, lw = lh * logo.naturalWidth / logo.naturalHeight;
+        g.drawImage(style === 'ruby' ? tinted(logo, '#FFFCF5') : logo, (W - lw) / 2, 70, lw, lh);
+      }
+      g.font = 'italic 500 27px ' + BODY; g.fillStyle = style === 'ruby' ? 'rgba(255,252,245,.85)' : '#7A7072';
+      spaced(g, 'IDEAS INTO PRODUCTS', W / 2, 372, 5, 'center');
+    }
+    function icon(g, kind, x, y) {
+      g.save(); g.fillStyle = '#E58E94'; g.beginPath(); g.arc(x, y, 22, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 2.8; g.lineJoin = 'round'; g.lineCap = 'round';
+      if (kind === 'phone') { g.beginPath(); g.roundRect ? g.roundRect(x - 6.5, y - 11, 13, 22, 3) : g.rect(x - 6.5, y - 11, 13, 22); g.stroke(); g.beginPath(); g.arc(x, y + 6.5, 1.5, 0, 7); g.fill(); }
+      if (kind === 'email') { g.strokeRect(x - 11, y - 8, 22, 16); g.beginPath(); g.moveTo(x - 11, y - 7); g.lineTo(x, y + 2); g.lineTo(x + 11, y - 7); g.stroke(); }
+      if (kind === 'line') { g.beginPath(); g.ellipse(x, y - 1, 11, 8, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(x - 3, y + 6.5); g.lineTo(x - 5, y + 11); g.lineTo(x + 1, y + 7); g.fill(); }
+      if (kind === 'web') { g.beginPath(); g.arc(x, y, 10.5, 0, 7); g.moveTo(x - 10.5, y); g.lineTo(x + 10.5, y); g.stroke(); g.beginPath(); g.ellipse(x, y, 4.6, 10.5, 0, 0, 7); g.stroke(); }
+      g.restore();
+    }
+    function drawBack() {
+      var g = $('#bc-back').getContext('2d');
+      g.clearRect(0, 0, W, H); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      g.fillStyle = '#FFFDFA'; g.fillRect(0, 0, W, H);
+      // diagonal shapes on the right (like the reference), in ruby / rose
+      poly(g, [[W * .7, 0], [W, 0], [W, H * .62]], grad(g, W * .7, 0, W, H * .6, 'rgba(247,220,214,.85)', 'rgba(247,220,214,.2)'));
+      poly(g, [[W * .55, 0], [W * .64, 0], [W * .8, H], [W * .7, H]], grad(g, W * .55, 0, W * .8, H, '#D8434A', RUBY), .82);
+      poly(g, [[W * .66, 0], [W * .7, 0], [W * .9, H], [W * .86, H]], RUBY, .28);
+      poly(g, [[W * .5, H * .12], [W * .55, H * .1], [W * .6, H * .5], [W * .55, H * .55]], 'rgba(232,164,170,.45)');
+      strokePoly(g, [[W * .6, 0], [W * .76, H]], DEEP, .5, 2.5);
+      strokePoly(g, [[W * .74, 0], [W, H * .42]], RUBY, .35, 2.5);
+      strokePoly(g, [[W * .82, H], [W * .95, H * .55], [W, H * .5]], RUBY, .3, 2.5);
+      var x = 80, maxW = W * .5 - x;
+      // name block
+      var nameTxt = latin(data.name) ? String(data.name || '').toUpperCase() : (data.name || '');
+      g.fillStyle = DEEP;
+      var nsz = fit(g, nameTxt || ' ', '800 {s}px ' + HEAD, maxW, 58, 32); g.font = '800 ' + nsz + 'px ' + HEAD;
+      if (latin(nameTxt)) spaced(g, nameTxt, x, 150, 2); else g.fillText(nameTxt, x, 150);
+      var y = 150;
+      if (data.name2) { y += 38; g.font = '600 ' + fit(g, data.name2, '600 {s}px ' + BODY, maxW, 26, 16) + 'px ' + BODY; g.fillStyle = '#5E5557'; g.fillText(data.name2 + (data.nick ? '  (' + data.nick + ')' : ''), x, y); }
+      else if (data.nick) { y += 38; g.font = '500 26px ' + BODY; g.fillStyle = '#7A7072'; g.fillText('(' + data.nick + ')', x, y); }
+      if (data.position) {
+        y += 44; var pos = latin(data.position) ? data.position.toUpperCase() : data.position;
+        g.font = 'italic 500 ' + fit(g, pos, 'italic 500 {s}px ' + BODY, maxW, 28, 18) + 'px ' + BODY; g.fillStyle = INK;
+        if (latin(pos)) spaced(g, pos, x, y, 2); else g.fillText(pos, x, y);
+      }
+      // contacts
+      var rows = [['phone', data.phone], ['email', data.email], ['line', data.line ? 'LINE: ' + data.line.replace(/^LINE:\s*/i, '') : ''], ['web', data.web]].filter(function (r) { return r[1]; });
+      var step = rows.length > 3 ? 58 : 68, cy = H - 70 - (rows.length - 1) * step;
+      rows.forEach(function (r) {
+        icon(g, r[0], x + 22, cy);
+        g.font = '700 ' + fit(g, r[1], '700 {s}px ' + BODY, maxW - 60, 23, 15) + 'px ' + BODY; g.fillStyle = INK;
+        g.fillText(r[1], x + 62, cy + 8);
+        cy += step;
+      });
+      // QR code (white tile) or the Rubytious mark
+      if (qrMode !== 'none') {
+        var qs = 170, qx = W - qs - 46, qy = H - qs - 46;
+        g.save(); g.shadowColor = 'rgba(41,37,38,.18)'; g.shadowBlur = 16; g.fillStyle = '#fff';
+        g.fillRect(qx - 12, qy - 12, qs + 24, qs + 24); g.restore();
+        if (!drawQr(g, qrUrl(), qx, qy, qs)) { g.fillStyle = '#F1E8DD'; g.fillRect(qx, qy, qs, qs); }
+      } else if (mark.naturalWidth) {
+        var m = 150; g.save(); g.fillStyle = '#fff'; g.beginPath(); g.arc(W - 46 - m / 2, H - 46 - m / 2, m / 2 + 14, 0, 7); g.fill(); g.restore();
+        g.drawImage(mark, W - 46 - m, H - 46 - m, m, m);
+      }
+    }
+    function draw() { drawFront(); drawBack(); }
+    function paintForm() {
+      $$('[data-bc]').forEach(function (i) { i.value = data[i.getAttribute('data-bc')] || ''; });
+      $$('.bc-qr [data-qr]').forEach(function (b) {
+        var on = b.getAttribute('data-qr') === qrMode; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on));
+        if (b.getAttribute('data-qr') === 'member') { b.disabled = !publicId; b.title = publicId ? '' : RubyPrefs.t('Ask an administrator to link your website card first.'); }
+      });
+      $('#bc-qr-url').textContent = qrMode === 'none' ? '' : qrUrl();
+      $$('.bc-style [data-style]').forEach(function (b) { var on = b.getAttribute('data-style') === style; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+    }
+    function save() { store(key, data); store(key + '.style', style); store(key + '.qr', qrMode); }
+    function png(canvas, side) {
+      var a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = ((data.name || 'business-card').trim().replace(/\s+/g, '_')) + '_card_' + side + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    $$('[data-bc]').forEach(function (i) { i.addEventListener('input', function () { data[i.getAttribute('data-bc')] = i.value; save(); draw(); }); });
+    $('.bc-qr').addEventListener('click', function (e) { var b = e.target.closest('[data-qr]'); if (!b || b.disabled) return; qrMode = b.getAttribute('data-qr'); save(); paintForm(); drawBack(); });
+    loadQr().then(drawBack, function () { if (window.console) console.warn('[Rubytious] QR library could not load'); });
+    $('.bc-style').addEventListener('click', function (e) { var b = e.target.closest('[data-style]'); if (!b) return; style = b.getAttribute('data-style'); save(); paintForm(); drawFront(); });
+    var flip = $('#bc-flip');
+    function side(back) { flip.classList.toggle('is-back', back); flip.setAttribute('aria-pressed', String(back)); $$('.bc-thumb').forEach(function (t) { t.classList.toggle('on', (t.getAttribute('data-side') === 'back') === back); }); }
+    flip.addEventListener('click', function () { side(!flip.classList.contains('is-back')); });
+    $$('.bc-thumb').forEach(function (t) { t.addEventListener('click', function () { side(t.getAttribute('data-side') === 'back'); }); });
+    $('#bc-dl-front').addEventListener('click', function () { png($('#bc-front'), 'front'); });
+    $('#bc-dl-back').addEventListener('click', function () { png($('#bc-back'), 'back'); });
+    $('#bc-print').addEventListener('click', function () {
+      $('#bc-print-front').src = $('#bc-front').toDataURL('image/png'); $('#bc-print-back').src = $('#bc-back').toDataURL('image/png');
+      setTimeout(function () { window.print(); }, 100);
+    });
+    $('#bc-reset').addEventListener('click', function () { data = Object.assign({}, base); try { localStorage.removeItem(key); } catch (e) {} paintForm(); draw(); });
+
+    paintForm();
+    [logo, mark].forEach(function (im) { im.onload = draw; });
+    var fonts = document.fonts ? Promise.all(['700 64px "Plus Jakarta Sans"', '650 32px "Plus Jakarta Sans"', '500 28px "Inter"', '700 64px "IBM Plex Sans Thai"', '500 28px "IBM Plex Sans Thai"'].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    fonts.then(draw); draw();
+
+    // fill the blanks from the profile and CV in Firestore (only fields the member hasn't changed here)
+    if (window.RubyAuth && window.RubyAuth.cvLoad) {
+      Promise.all([window.RubyAuth.loadProfile().catch(function () { return null; }), window.RubyAuth.cvLoad().catch(function () { return null; })]).then(function (r) {
+        var pd = (r[0] && r[0].data) || {}, cv = (r[1] && r[1].cv) || {}, p = cv.p || {};
+        publicId = pd.publicId || (r[1] && r[1].publicId) || '';
+        var fresh = { name: p.name || pd.name || base.name, name2: '', line: '', nick: pd.nickname || '', position: fullTitle(pd.position || base.position), department: pd.department || base.department,
+          phone: p.phone || pd.phone || '', email: p.email || pd.email || base.email, web: p.web || p.link || '' };
+        base = fresh;
+        var saved = store(key) || {};
+        Object.keys(fresh).forEach(function (k) { if (!(k in saved)) data[k] = fresh[k]; });
+        // a short title saved earlier ("CEO") becomes the full one
+        if (saved.position) data.position = fullTitle(saved.position);
+        paintForm(); draw();
+      });
+    }
   }
 
   /* ================================================================== ADMIN (Firestore: team_members, audit) */
@@ -1389,6 +1568,7 @@
     var main = $('#admin-main'), tpl = $('#admin-template').innerHTML;
     var members = [], me = (session() || {});
     function paintMatrix() {
+      if (!$('#mx-body')) return;
       $('#mx-body').innerHTML = GROUPS.map(function (g) {
         return '<tr><th colspan="5" scope="colgroup" style="background:var(--beige-2);font-size:12px;letter-spacing:.06em;text-transform:uppercase">' + esc(RubyPrefs.t(g[0])) + '</th></tr>' +
           g[1].map(function (p) {
@@ -1396,25 +1576,62 @@
           }).join('');
       }).join('');
     }
-    function rowHTML(m) {
-      var self = m.docId === me.uid || m.email === me.email;
-      var opt = ROLE_KEYS.map(function (r) { return '<option value="' + r + '"' + ((m.role || 'member') === r ? ' selected' : '') + '>' + esc(RubyPrefs.t(ROLES[r])) + '</option>'; }).join('');
-      return '<tr data-doc="' + esc(m.docId) + '">' +
-        '<td><span style="display:flex;gap:10px;align-items:center"><span class="avatar" style="width:32px;height:32px;font-size:11px">' + esc(initials(m.name || m.email)) + '</span><span class="uc-txt" data-no-i18n><strong>' + esc(m.name || '—') + '</strong><span>' + esc(m.email || '') + '</span></span></span></td>' +
-        '<td><input class="r-input mm" data-f="position" value="' + esc(m.position || '') + '" aria-label="Position" data-no-i18n></td>' +
-        '<td><input class="r-input mm" data-f="department" value="' + esc(m.department || '') + '" aria-label="Department" data-no-i18n></td>' +
-        '<td><select class="r-input mm" data-f="role" aria-label="Role"' + (self ? ' disabled title="You can’t change your own role"' : '') + '>' + opt + '</select></td>' +
-        '<td><input class="r-input mm" data-f="publicId" value="' + esc(m.publicId || '') + '" placeholder="e.g. ops-1" aria-label="Website card ID" style="width:110px" data-no-i18n></td>' +
-        '<td><label class="chk"><input type="checkbox" data-f="active"' + (m.active === true ? ' checked' : '') + (self ? ' disabled' : '') + '> ' + esc(RubyPrefs.t('Active')) + '</label></td>' +
-        '<td><button type="button" class="btn btn-ghost btn-sm" data-save-mem disabled>' + esc(RubyPrefs.t('Save')) + '</button></td></tr>';
+    var roleFilter = 'all', openDoc = '';
+    var RB = { admin: 'b-ruby', exec: 'b-info', finance: 'b-warn', member: 'b-mute' };
+    function cardHTML(m, pending) {
+      var self = m.docId === me.uid || m.email === me.email, r = m.role || 'member';
+      var opt = ROLE_KEYS.map(function (k) { return '<option value="' + k + '"' + (r === k ? ' selected' : '') + '>' + esc(RubyPrefs.t(ROLES[k])) + '</option>'; }).join('');
+      var boss = members.filter(function (o) { return o.docId === m.reportsTo; })[0];
+      var open = pending || openDoc === m.docId;
+      var f = function (id, label, ctl) { return '<div class="field"><label class="label" for="' + id + '">' + esc(RubyPrefs.t(label)) + '</label>' + ctl + '</div>'; };
+      var idp = 'm-' + esc(m.docId);
+      return '<article class="tm-card' + (open ? ' open' : '') + (pending ? ' is-pending' : '') + '" data-doc="' + esc(m.docId) + '">' +
+        '<div class="tm-row">' + avatarHTML(m.name || m.email, m.photo, 'tm-av') +
+          '<div class="tm-who" data-no-i18n><strong>' + esc(m.name || '—') + (self ? ' <em>' + esc(RubyPrefs.t('You')) + '</em>' : '') + '</strong><span>' + esc(m.email || '') + '</span></div>' +
+          '<div class="tm-tags">' +
+            (pending ? '<span class="badge b-warn">' + esc(RubyPrefs.t('Waiting for approval')) + '</span>' : '<span class="badge ' + RB[r] + '">' + esc(RubyPrefs.t(ROLES[r])) + '</span>') +
+            (m.position ? '<span class="tm-tag" data-no-i18n>' + esc(m.position) + '</span>' : '') +
+            (m.department ? '<span class="tm-tag" data-no-i18n>' + esc(m.department) + '</span>' : '') +
+            (boss ? '<span class="tm-tag tm-tag-soft" data-no-i18n>↑ ' + esc(boss.name || boss.email) + '</span>' : '') +
+            (m.publicId ? '<span class="tm-tag tm-tag-web" data-no-i18n>🌐 ' + esc(m.publicId) + '</span>' : '') +
+          '</div>' +
+          (pending ? '' : '<button type="button" class="btn btn-ghost btn-sm tm-edit" data-toggle aria-expanded="' + open + '">' + esc(RubyPrefs.t(open ? 'Close' : 'Edit')) + '</button>') +
+        '</div>' +
+        '<div class="tm-editor"' + (open ? '' : ' hidden') + '>' +
+          '<div class="tm-grid">' +
+            f(idp + '-pos', 'Position', '<input id="' + idp + '-pos" class="r-input" data-f="position" value="' + esc(m.position || '') + '" data-no-i18n>') +
+            f(idp + '-dep', 'Department', '<input id="' + idp + '-dep" class="r-input" data-f="department" value="' + esc(m.department || '') + '" data-no-i18n>') +
+            f(idp + '-role', 'Role', '<select id="' + idp + '-role" class="r-input" data-f="role"' + (self ? ' disabled title="' + esc(RubyPrefs.t('You can’t change your own role')) + '"' : '') + '>' + opt + '</select>') +
+            f(idp + '-boss', 'Reports to', '<select id="' + idp + '-boss" class="r-input" data-f="reportsTo" data-no-i18n><option value="">—</option>' +
+              members.filter(function (o) { return o.docId !== m.docId && o.active === true; }).map(function (o) {
+                return '<option value="' + esc(o.docId) + '"' + (m.reportsTo === o.docId ? ' selected' : '') + '>' + esc(o.name || o.email) + '</option>';
+              }).join('') + '</select>') +
+            f(idp + '-web', 'Website card', '<input id="' + idp + '-web" class="r-input" data-f="publicId" value="' + esc(m.publicId || '') + '" placeholder="ceo, cto, ops-1 …" data-no-i18n>') +
+          '</div>' +
+          '<div class="tm-actions">' +
+            '<label class="switch"><input type="checkbox" data-f="active"' + (m.active === true || pending ? ' checked' : '') + (self ? ' disabled' : '') + '><span class="sw" aria-hidden="true"></span> ' + esc(RubyPrefs.t('Active')) + '</label>' +
+            '<span style="flex:1"></span>' +
+            (pending ? '' : '<button type="button" class="btn btn-ghost btn-sm" data-toggle>' + esc(RubyPrefs.t('Cancel')) + '</button>') +
+            '<button type="button" class="btn btn-primary btn-sm" data-save-mem' + (pending ? '' : ' disabled') + '>' + esc(RubyPrefs.t(pending ? 'Approve' : 'Save')) + '</button>' +
+          '</div>' +
+        '</div></article>';
     }
     function paintMembers() {
       var pending = members.filter(function (m) { return m.active !== true; });
       var active = members.filter(function (m) { return m.active === true; });
+      var t = ($('#tm-q').value || '').trim().toLowerCase();
+      var shown = active.filter(function (m) {
+        return (roleFilter === 'all' || (m.role || 'member') === roleFilter) &&
+          (!t || [m.name, m.email, m.position, m.department, m.publicId].join(' ').toLowerCase().indexOf(t) > -1);
+      });
+      $('#tm-stats').innerHTML = [[members.length, 'accounts'], [active.length, 'active'], [pending.length, 'waiting'], [active.filter(function (m) { return m.role === 'admin'; }).length, 'admins']]
+        .map(function (x, i) { return '<span class="org-stat' + (i === 2 && x[0] ? ' warn' : '') + '"><b>' + x[0] + '</b>' + esc(RubyPrefs.t(x[1])) + '</span>'; }).join('');
       $('#pending-count').textContent = pending.length;
       $('#pending-wrap').hidden = !pending.length;
-      $('#pending-body').innerHTML = pending.map(rowHTML).join('');
-      $('#mem-body').innerHTML = active.map(rowHTML).join('') || '<tr><td colspan="7" class="small" style="text-align:center;padding:24px">—</td></tr>';
+      $('#pending-body').innerHTML = pending.map(function (m) { return cardHTML(m, true); }).join('');
+      $('#mem-count').textContent = shown.length;
+      $('#mem-body').innerHTML = shown.map(function (m) { return cardHTML(m, false); }).join('') || '<p class="small tm-empty">' + esc(RubyPrefs.t('No members match.')) + '</p>';
+      $$('[data-rf]').forEach(function (bt) { var on = bt.getAttribute('data-rf') === roleFilter; bt.classList.toggle('on', on); bt.setAttribute('aria-pressed', String(on)); });
     }
     function loadMembers() {
       window.RubyAuth.members().then(function (list) {
@@ -1435,11 +1652,17 @@
       }, function () { $('#log-list').innerHTML = '<p class="small" style="margin:0">' + esc(RubyPrefs.t('Could not load the audit log.')) + '</p>'; });
     }
     function bind() {
-      main.addEventListener('input', function (e) { var tr = e.target.closest('tr[data-doc]'); if (tr) $('[data-save-mem]', tr).disabled = false; });
-      main.addEventListener('change', function (e) { var tr = e.target.closest('tr[data-doc]'); if (tr) $('[data-save-mem]', tr).disabled = false; });
+      main.addEventListener('input', function (e) {
+        if (e.target.id === 'tm-q') { paintMembers(); return; }
+        var tr = e.target.closest('[data-doc]'); if (tr) $('[data-save-mem]', tr).disabled = false;
+      });
+      main.addEventListener('change', function (e) { var tr = e.target.closest('[data-doc]'); if (tr) $('[data-save-mem]', tr).disabled = false; });
       main.addEventListener('click', function (e) {
+        var rf = e.target.closest('[data-rf]'); if (rf) { roleFilter = rf.getAttribute('data-rf'); paintMembers(); return; }
+        var tg = e.target.closest('[data-toggle]');
+        if (tg) { var c = tg.closest('[data-doc]'), id0 = c.getAttribute('data-doc'); openDoc = openDoc === id0 ? '' : id0; paintMembers(); var again = $('[data-doc="' + id0 + '"] ' + (openDoc ? 'input,select' : '[data-toggle]'), main); if (again) again.focus(); return; }
         var b = e.target.closest('[data-save-mem]'); if (!b) return;
-        var tr = b.closest('tr'), id = tr.getAttribute('data-doc');
+        var tr = b.closest('[data-doc]'), id = tr.getAttribute('data-doc');
         var m = members.filter(function (x) { return x.docId === id; })[0] || {};
         var f = {}; $$('[data-f]', tr).forEach(function (i) { f[i.getAttribute('data-f')] = i.type === 'checkbox' ? i.checked : i.value; });
         b.disabled = true; b.textContent = RubyPrefs.t('Saving…');
@@ -1447,9 +1670,9 @@
           var changes = [];
           if ((m.role || 'member') !== f.role) changes.push('role → ' + f.role);
           if ((m.active === true) !== f.active) changes.push(f.active ? 'approved / activated' : 'deactivated');
-          ['position', 'department', 'publicId'].forEach(function (k) { if (String(m[k] || '') !== String(f[k] || '').trim()) changes.push(k + ' → ' + (String(f[k] || '').trim() || '—')); });
+          ['position', 'department', 'publicId', 'reportsTo'].forEach(function (k) { if (String(m[k] || '') !== String(f[k] || '').trim()) changes.push(k + ' → ' + (String(f[k] || '').trim() || '—')); });
           audit('updated ' + (m.name || m.email) + ': ' + (changes.join(', ') || 'no change'), changes.some(function (c) { return c.indexOf('role') === 0; }) ? 'Roles' : 'Members');
-          loadMembers(); loadAudit();
+          openDoc = ''; loadMembers(); loadAudit();
         }, function (err) {
           b.disabled = false; b.textContent = RubyPrefs.t('Save');
           alert(RubyPrefs.t('Could not save. Check that your role is admin and the Firestore rules are published.'));
@@ -1506,7 +1729,11 @@
         var v = k === 'email' ? (d.email || res.user.email) : d[k];
         el.textContent = v ? String(v) : '—';
       });
-      $('#pf-avatar').textContent = initials(d.name || res.user.email);
+      var av = $('#pf-avatar'), ph = typeof d.photo === 'string' && d.photo.indexOf('data:image/') === 0 ? d.photo : '';
+      av.textContent = ph ? '' : initials(d.name || res.user.email);
+      av.classList.toggle('has-photo', !!ph); av.style.backgroundImage = ph ? 'url(' + ph + ')' : '';
+      $('#pf-photo-rm').hidden = !ph;
+      $('#pf-photo-btn').textContent = RubyPrefs.t(ph ? 'Change photo' : 'Upload photo');
       $('#pf-created').textContent = fmtDate(d.createdAt);
       $('#pf-updated').textContent = fmtDate(d.updatedAt);
       $('#pf-docid').textContent = res.docId;
@@ -1563,6 +1790,276 @@
       });
     });
     window.addEventListener('beforeunload', function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+    /* ---------- profile photo (square, 320 px JPEG stored with the profile) ---------- */
+    var pmsg = $('#pf-photo-msg');
+    function savePhoto(dataUrl, done) {
+      pmsg.textContent = RubyPrefs.t('Saving…');
+      window.RubyAuth.saveProfile({ photo: dataUrl }).then(function () {
+        return window.RubyAuth.loadProfile();
+      }).then(function (res) { paint(res); pmsg.textContent = RubyPrefs.t(done); }, function (err) {
+        pmsg.textContent = PROFILE_ERR[err && err.code] || PROFILE_ERR.other;
+        if (window.console) console.warn('[Rubytious] photo:', err && err.code, err);
+      });
+    }
+    /* crop dialog: drag to move, slider / wheel / keys to zoom; output 320 × 320 JPEG */
+    var dlg = $('#crop-dlg'), cv = $('#crop-cv'), cg = cv.getContext('2d'), zoomIn = $('#crop-z');
+    var C = cv.width, crop = { img: null, base: 1, zoom: 1, x: 0, y: 0 };
+    function clamp() {
+      var sc = crop.base * crop.zoom, w = crop.img.width * sc, h = crop.img.height * sc;
+      var mx = Math.max(0, (w - C) / 2), my = Math.max(0, (h - C) / 2);
+      crop.x = Math.min(mx, Math.max(-mx, crop.x)); crop.y = Math.min(my, Math.max(-my, crop.y));
+    }
+    function drawCrop(ctx, size) {
+      var k = size / C, sc = crop.base * crop.zoom * k, w = crop.img.width * sc, h = crop.img.height * sc;
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(crop.img, size / 2 - w / 2 + crop.x * k, size / 2 - h / 2 + crop.y * k, w, h);
+    }
+    function redraw() { clamp(); drawCrop(cg, C); }
+    function setZoom(z, keepCenter) { crop.zoom = Math.min(4, Math.max(1, z)); zoomIn.value = crop.zoom; redraw(); }
+    function openCrop(img) {
+      crop.img = img; crop.base = Math.max(C / img.width, C / img.height); crop.zoom = 1; crop.x = 0; crop.y = 0; zoomIn.value = 1;
+      redraw();
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+      cv.focus();
+    }
+    function closeCrop() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); crop.img = null; }
+    var drag = null;
+    cv.addEventListener('pointerdown', function (e) {
+      if (!crop.img) return;
+      var r = cv.getBoundingClientRect(); drag = { x: e.clientX, y: e.clientY, k: C / r.width, ox: crop.x, oy: crop.y };
+      cv.setPointerCapture(e.pointerId); cv.classList.add('grabbing');
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      crop.x = drag.ox + (e.clientX - drag.x) * drag.k; crop.y = drag.oy + (e.clientY - drag.y) * drag.k; redraw();
+    });
+    ['pointerup', 'pointercancel'].forEach(function (ev) { cv.addEventListener(ev, function () { drag = null; cv.classList.remove('grabbing'); }); });
+    cv.addEventListener('wheel', function (e) { if (!crop.img) return; e.preventDefault(); setZoom(crop.zoom * (e.deltaY < 0 ? 1.06 : 1 / 1.06)); }, { passive: false });
+    cv.addEventListener('keydown', function (e) {
+      if (!crop.img) return;
+      var step = 20, map = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+      if (map[e.key]) { e.preventDefault(); crop.x += map[e.key][0]; crop.y += map[e.key][1]; redraw(); }
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); setZoom(crop.zoom + .1); }
+      if (e.key === '-') { e.preventDefault(); setZoom(crop.zoom - .1); }
+    });
+    zoomIn.addEventListener('input', function () { setZoom(Number(zoomIn.value)); });
+    $('#crop-reset').addEventListener('click', function () { crop.zoom = 1; crop.x = 0; crop.y = 0; zoomIn.value = 1; redraw(); });
+    $('#crop-cancel').addEventListener('click', closeCrop);
+    dlg.addEventListener('cancel', function () { crop.img = null; });
+    $('#crop-save').addEventListener('click', function () {
+      if (!crop.img) return;
+      var out = document.createElement('canvas'); out.width = 320; out.height = 320;
+      drawCrop(out.getContext('2d'), 320);
+      var data = out.toDataURL('image/jpeg', 0.86);
+      closeCrop();
+      savePhoto(data, 'Photo saved');
+    });
+    $('#pf-photo-in').addEventListener('change', function () {
+      var f = this.files[0], input = this; if (!f) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 5 * 1024 * 1024) { pmsg.textContent = RubyPrefs.t('Use a JPG, PNG or WebP under 5 MB.'); input.value = ''; return; }
+      var img = new Image(), url = URL.createObjectURL(f);
+      img.onload = function () { input.value = ''; openCrop(img); setTimeout(function () { URL.revokeObjectURL(url); }, 1000); };
+      img.onerror = function () { pmsg.textContent = RubyPrefs.t('This image could not be read.'); input.value = ''; };
+      img.src = url;
+    });
+    $('#pf-photo-rm').addEventListener('click', function () { if (confirm(RubyPrefs.t('Remove your profile photo?'))) savePhoto('', 'Photo removed'); });
+  }
+
+  /* ================================================================== ORGANIZATION CHART (Firestore: directory) */
+  function initOrg() {
+    /* People come only from directory/{uid} — each member's own profile (name, position, department,
+       photo, about, reporting line), copied there every time they sign in. Edit the profile and the chart follows. */
+    var nodes = [], byKey = {}, me0 = session() || {}, depColor = {}, focusDep = '';
+    var box = $('#org'), q = $('#org-q'), dlg = $('#org-dlg');
+    var PALETTE = ['#B9232B', '#2D4E7A', '#2F6B4F', '#8A5A12', '#6B3FA0', '#1F7A8C', '#9C3D6B'];
+    var CEO_RE = /\bceo\b|chief executive|ประธานเจ้าหน้าที่บริหาร/i, CORE_RE = /core/i, ADV_RE = /advis|ที่ปรึกษา/i, ADV = 'Advisory Team';
+    function dc(n) { return depColor[n.department || ''] || '#7A7072'; }
+    function nm(n) { return TH() ? (n.name_th || n.name_en || n.name) : (n.name_en || n.name_th || n.name); }
+    function nick(n) { return TH() ? (n.nick_th || n.nick_en || n.nickname) : (n.nick_en || n.nick_th || n.nickname); }
+
+    function roster() {
+      return fetch('../team.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (html) {
+        var dom = new DOMParser().parseFromString(html, 'text/html');
+        return $$('.ts-thumb[data-member-id]', dom).map(function (b) {
+          var g = function (a) { return b.getAttribute(a) || ''; }, av = $('.ts-av img', b);
+          return { id: g('data-member-id'), name_th: g('data-name-th'), name_en: g('data-name-en'), nick_th: g('data-nick-th'), nick_en: g('data-nick-en'),
+            abbr: g('data-abbr'), position: g('data-title'), department: g('data-group'), avatar: av ? '../' + av.getAttribute('src') : '' };
+        });
+      }).catch(function () { return []; });
+    }
+
+    function build(list, pubs, dir) {
+      nodes = []; byKey = {};
+      var acctByPub = {}, uidKey = {};
+      dir.forEach(function (a) { if (a.publicId) acctByPub[a.publicId] = a; });
+      list.forEach(function (r) {
+        var pub = pubs[r.id] || {}, acct = acctByPub[r.id];
+        if (pub.active === false) return;
+        var n = Object.assign({}, r, {
+          key: 'p:' + r.id, publicId: r.id,
+          name_th: pub.name_th || r.name_th, name_en: pub.name_en || r.name_en,
+          position: pub.position || r.position, department: pub.department || r.department,
+          photo: (acct && acct.photo) || pub.photo || r.avatar,
+          email: acct ? acct.email : '', bio: (acct && acct.bio) || pub.bio || '', uid: acct ? acct.uid : '', reportsTo: acct ? acct.reportsTo : '',
+          hasAccount: !!acct
+        });
+        nodes.push(n); if (n.uid) uidKey[n.uid] = n.key;
+      });
+      dir.forEach(function (a) {
+        if (a.publicId && acctByPub[a.publicId] && nodes.some(function (n) { return n.publicId === a.publicId; })) return;
+        var n = { key: 'u:' + a.uid, uid: a.uid, name: a.name, nickname: a.nickname, position: a.position, department: a.department || '',
+          photo: a.photo, email: a.email, bio: a.bio, reportsTo: a.reportsTo, publicId: a.publicId || '', hasAccount: true };
+        nodes.push(n); uidKey[a.uid] = n.key;
+      });
+      nodes.forEach(function (n) { byKey[n.key] = n; });
+      // advisors belong to the advisory team, not "Other"
+      nodes.forEach(function (n) { if (ADV_RE.test(n.position || '') && (!n.department || ADV_RE.test(n.department))) n.department = ADV; });
+
+      // parents: real reporting lines first, otherwise CEO → core team; other teams grouped under the CEO
+      var ceo = nodes.filter(function (n) { return n.abbr === 'CEO' || CEO_RE.test(n.position || ''); })[0];
+      var groups = {};
+      nodes.slice().forEach(function (n) {
+        if (n.reportsTo && uidKey[n.reportsTo] && uidKey[n.reportsTo] !== n.key) { n.parent = uidKey[n.reportsTo]; return; }
+        if (ceo && n === ceo) { n.parent = ''; return; }
+        if (ceo && CORE_RE.test(n.department || '')) { n.parent = ceo.key; return; }
+        var d = n.department || RubyPrefs.t('Other'), gk = 'd:' + d;
+        // the advisory team sits beside the CEO, not under them
+        if (!groups[gk]) { groups[gk] = { key: gk, virtual: true, name: d, department: n.department || '', parent: ceo && d !== ADV ? ceo.key : '' }; }
+        n.parent = gk;
+      });
+      Object.keys(groups).forEach(function (k) { nodes.push(groups[k]); byKey[k] = groups[k]; });
+
+      depColor = {};
+      nodes.filter(function (n) { return !n.virtual; }).map(function (n) { return n.department || ''; })
+        .filter(function (d, i, a) { return a.indexOf(d) === i; }).sort()
+        .forEach(function (d, i) { depColor[d] = PALETTE[i % PALETTE.length]; });
+    }
+
+    function kids(n) { return nodes.filter(function (c) { return c.parent === n.key; }); }
+    function card(n) {
+      var role = n.position || '—';
+      return '<button type="button" class="org-node" data-key="' + esc(n.key) + '" style="--dc:' + dc(n) + '">' + avatarHTML(nm(n), n.photo, 'org-av') +
+        '<span class="org-txt" data-no-i18n><strong>' + esc(nm(n)) + (n.uid && n.uid === me0.uid ? ' <em>' + esc(RubyPrefs.t('You')) + '</em>' : '') + '</strong>' +
+        (nick(n) ? '<span class="org-nick">' + esc(nick(n)) + '</span>' : '') +
+        '<span class="org-pos">' + esc(RubyPrefs.t(role)) + '</span>' + (n.department ? '<span class="org-dep">' + esc(RubyPrefs.t(n.department)) + '</span>' : '') + '</span></button>';
+    }
+    function branch(n) {
+      var ch = kids(n);
+      if (n.virtual) {
+        var leaf = ch.every(function (c) { return !kids(c).length; });
+        return '<li><div class="org-dept" style="--dc:' + (depColor[n.department] || '#7A7072') + '">' + esc(RubyPrefs.t(n.name)) + ' <span>' + ch.length + '</span></div>' +
+          '<ul class="' + (leaf ? 'org-stack' : '') + '">' + ch.map(function (c) { return leaf ? '<li>' + card(c) + '</li>' : branch(c); }).join('') + '</ul></li>';
+      }
+      return '<li>' + card(n) + (ch.length ? '<ul>' + ch.map(branch).join('') + '</ul>' : '') + '</li>';
+    }
+    function paint() {
+      var people = nodes.filter(function (n) { return !n.virtual; });
+      var roots = nodes.filter(function (n) { return !n.parent || !byKey[n.parent]; });
+      var html = roots.length > 1
+        ? '<ul class="org-tree"><li><div class="org-root"><img src="../assets/img/rubytious-mark.png?v=20261209x" alt="" width="40" height="40"><strong>Rubytious</strong></div><ul>' + roots.map(branch).join('') + '</ul></li></ul>'
+        : '<ul class="org-tree">' + roots.map(branch).join('') + '</ul>';
+      box.innerHTML = people.length ? html : '<p class="small" style="padding:24px">' + esc(RubyPrefs.t('No members yet.')) + '</p>';
+      var noAccount = people.filter(function (n) { return !n.hasAccount; }).length;
+      var hint = $('#org-hint');
+      hint.hidden = !can('users.manage') || people.some(function (n) { return n.reportsTo; });
+      hint.textContent = RubyPrefs.t('The chart shows members who have signed in. Set “Reports to” in Team Management to change the reporting lines.');
+      var deps = Object.keys(depColor);
+      $('#org-stats').innerHTML =
+        '<span class="org-stat"><b>' + people.length + '</b>' + esc(RubyPrefs.t('people')) + '</span>' +
+        '<span class="org-stat"><b>' + deps.length + '</b>' + esc(RubyPrefs.t('departments')) + '</span>' +
+        '<span class="org-stat"><b>' + people.filter(function (n) { return kids(n).length; }).length + '</b>' + esc(RubyPrefs.t('team leads')) + '</span>';
+      $('#org-legend').innerHTML = deps.map(function (d) {
+        var c = people.filter(function (n) { return (n.department || '') === d; }).length;
+        return '<button type="button" class="org-chip' + (focusDep === d ? ' on' : '') + '" data-dep="' + esc(d) + '" style="--dc:' + depColor[d] + '" aria-pressed="' + (focusDep === d) + '"><i></i>' + esc(d ? RubyPrefs.t(d) : RubyPrefs.t('Other')) + ' <span>' + c + '</span></button>';
+      }).join('');
+      filter();
+      requestAnimationFrame(fitView);
+    }
+    function filter() {
+      var t = (q.value || '').trim().toLowerCase();
+      $$('.org-node', box).forEach(function (el) {
+        var n = byKey[el.getAttribute('data-key')] || {};
+        var hit = t && [n.name_th, n.name_en, n.name, n.nick_th, n.nick_en, n.nickname, n.position, n.department].join(' ').toLowerCase().indexOf(t) > -1;
+        var inDep = !focusDep || (n.department || '') === focusDep;
+        el.classList.toggle('is-hit', !!hit);
+        el.classList.toggle('is-dim', (!!t && !hit) || !inDep);
+      });
+      var first = $('.org-node.is-hit', box); if (first) first.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    }
+    function open(key) {
+      var n = byKey[key]; if (!n || n.virtual) return;
+      dlg.style.setProperty('--dc', dc(n));
+      $('#org-d-av').innerHTML = avatarHTML(nm(n), n.photo, 'org-d-avatar');
+      $('#org-d-name').textContent = nm(n);
+      $('#org-d-pos').textContent = [RubyPrefs.t(n.position || ''), nick(n) ? '(' + nick(n) + ')' : ''].filter(Boolean).join(' ');
+      $('#org-d-dep').textContent = n.department ? RubyPrefs.t(n.department) : '';
+      var up = byKey[n.parent]; if (up && up.virtual) up = byKey[up.parent];
+      var team = kids(n).reduce(function (acc, c) { return acc.concat(c.virtual ? kids(c) : [c]); }, []);
+      var other = TH() ? (n.name_en || '') : (n.name_th || '');
+      var rows = [['Name in the other language', other && other !== nm(n) ? esc(other) : ''],
+        ['Email', n.email ? '<a href="mailto:' + esc(n.email) + '">' + esc(n.email) + '</a>' : ''],
+        ['Reports to', up ? '<button type="button" class="text-btn" data-go="' + esc(up.key) + '">' + esc(nm(up)) + '</button>' : ''],
+        ['Team', team.map(function (c) { return '<button type="button" class="text-btn" data-go="' + esc(c.key) + '">' + esc(nm(c)) + '</button>'; }).join(', ')],
+        ['About', n.bio ? esc(n.bio) : ''],
+        ['Account', n.hasAccount ? '' : '<span class="badge b-mute">' + esc(RubyPrefs.t('Not signed up yet')) + '</span>']];
+      $('#org-d-list').innerHTML = rows.filter(function (r) { return r[1]; }).map(function (r) {
+        return '<div><dt>' + esc(RubyPrefs.t(r[0])) + '</dt><dd data-no-i18n>' + r[1] + '</dd></div>';
+      }).join('');
+      $('#org-d-actions').innerHTML = (n.publicId ? '<a class="btn btn-primary btn-sm" href="../member.html?id=' + encodeURIComponent(n.publicId) + '" target="_blank" rel="noopener">' + esc(RubyPrefs.t('Open member page')) + '</a>' : '') +
+        (n.uid && n.uid === me0.uid ? '<a class="btn btn-ghost btn-sm" href="profile.html">' + esc(RubyPrefs.t('Edit my profile')) + '</a>' : '');
+      if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+    }
+
+    /* zoom + drag-to-pan */
+    var wrap = $('#org-wrap'), zoomer = $('#org-zoomer'), scale = 1, moved = false;
+    function setScale(z) {
+      scale = Math.min(1.6, Math.max(.35, Math.round(z * 100) / 100));
+      zoomer.style.transform = 'scale(' + scale + ')';
+      zoomer.style.width = box.offsetWidth * scale + 'px'; zoomer.style.height = box.offsetHeight * scale + 'px';
+      $('#org-zv').textContent = Math.round(scale * 100) + '%';
+    }
+    function fitView() {
+      var w = box.offsetWidth, avail = wrap.clientWidth - 8;
+      setScale(w > avail ? avail / w : 1);
+      wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) / 2;
+    }
+    $('#org-zin').addEventListener('click', function () { setScale(scale + .1); });
+    $('#org-zout').addEventListener('click', function () { setScale(scale - .1); });
+    $('#org-zfit').addEventListener('click', fitView);
+    var pan = null;
+    wrap.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch') return;
+      pan = { x: e.clientX, y: e.clientY, l: wrap.scrollLeft, t: wrap.scrollTop }; moved = false;
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!pan) return;
+      var dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; wrap.classList.add('panning'); }
+      wrap.scrollLeft = pan.l - dx; wrap.scrollTop = pan.t - dy;
+    });
+    window.addEventListener('pointerup', function () { pan = null; wrap.classList.remove('panning'); });
+    window.addEventListener('resize', function () { if (nodes.length) fitView(); });
+    $('#org-legend').addEventListener('click', function (e) {
+      var bt = e.target.closest('[data-dep]'); if (!bt) return;
+      var d = bt.getAttribute('data-dep'); focusDep = focusDep === d ? '' : d;
+      $$('#org-legend .org-chip').forEach(function (c) { var on = c.getAttribute('data-dep') === focusDep; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+      filter();
+    });
+    box.addEventListener('click', function (e) { if (moved) { moved = false; return; } var el = e.target.closest('.org-node'); if (el) open(el.getAttribute('data-key')); });
+    dlg.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-go]'); if (g) { open(g.getAttribute('data-go')); return; }
+      if (e.target === dlg) dlg.close();
+    });
+    $('#org-dlg-x').addEventListener('click', function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+    q.addEventListener('input', filter);
+
+    if (!window.RubyAuth || !window.RubyAuth.directoryAll) { box.innerHTML = '<p class="err" style="padding:24px">' + esc(RubyPrefs.t('Could not load Firebase. Reload the page.')) + '</p>'; return; }
+    window.RubyAuth.directoryAll().then(function (dir) { build([], {}, dir); paint(); }, function (e) {
+      box.innerHTML = '<p class="err" style="padding:24px">' + esc(RubyPrefs.t('Could not load the team list. Check the Firestore rules for directory.')) + '</p>';
+      if (window.console) console.warn('[Rubytious] org:', e && e.code, e);
+    });
   }
 
   /* Load my CV from Firestore first, keep a copy in this browser, then build the page. */
@@ -1645,7 +2142,7 @@
     });
     renderSidebar();
     ({ dashboard: initDashboard, attendance: initAttendance, finance: initFinance,
-       resume: function () { cloudFirst(initResume); }, portfolio: function () { cloudFirst(initPortfolio); },
-       admin: initAdmin, profile: initProfile, shared: initShared }[page] || function () {})();
+       resume: function () { cloudFirst(initResume); }, portfolio: initCard,
+       admin: initAdmin, profile: initProfile, shared: initShared, org: initOrg }[page] || function () {})();
   });
 })();

@@ -6,15 +6,15 @@
 <title>My Profile — Rubytious Team Portal</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#B9232B">
-<script src="../assets/js/i18n-th.js?v=20261209m"></script>
-<script src="../assets/js/i18n.js?v=20261209m"></script>
-<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209m">
+<script src="../assets/js/i18n-th.js?v=20261209x"></script>
+<script src="../assets/js/i18n.js?v=20261209x"></script>
+<link rel="icon" href="../assets/img/rubytious-mark.png?v=20261209x">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209m">
-<script src="../assets/js/portal.js?v=20261209m" defer></script>
-<script type="module" src="../assets/js/portal-auth.js?v=20261209m"></script>
+<link rel="stylesheet" href="../assets/css/rubytious.css?v=20261209x">
+<script src="../assets/js/portal.js?v=20261209x" defer></script>
+<script type="module" src="../assets/js/portal-auth.js?v=20261209x"></script>
 </head>
 <body class="portal" data-page="profile">
 <div class="shell">
@@ -28,31 +28,41 @@
       </div>
     </div>
 
-    <div id="pf-loading" class="prof" aria-live="polite"><div class="prof-skel"></div><div class="prof-skel"></div><span class="sr-only">Loading profile…</span></div>
+    <div id="pf-loading" class="pf2" aria-live="polite"><div class="prof-skel"></div><div class="prof-skel"></div><span class="sr-only">Loading profile…</span></div>
     <div id="pf-error" class="alert alert-err" role="alert" hidden style="max-width:980px"></div>
 
-    <div id="pf-body" class="prof" hidden>
-      <section class="panel prof-card" aria-labelledby="pf-name">
-        <span class="avatar" id="pf-avatar" aria-hidden="true" data-no-i18n></span>
-        <h2 id="pf-name" data-show="name" data-no-i18n></h2>
-        <p class="small" style="margin:0" data-no-i18n><span data-show="position"></span> · <span data-show="department"></span></p>
-        <span id="pf-status" class="badge b-ok">Active</span>
-        <dl class="prof-meta">
-          <div><dt>Email</dt><dd data-show="email" data-no-i18n></dd></div>
-          <div><dt>Member since</dt><dd id="pf-created" data-no-i18n></dd></div>
-          <div><dt>Last updated</dt><dd id="pf-updated" data-no-i18n></dd></div>
-          <div><dt>Document ID</dt><dd id="pf-docid" class="mono" style="font-size:12px" data-no-i18n></dd></div>
-        </dl>
+    <div id="pf-body" class="pf2" hidden>
+      <section class="panel pf2-hero" aria-labelledby="pf-name">
+        <div class="pf2-cover" aria-hidden="true"></div>
+        <div class="pf2-id">
+          <label class="pf-photo" for="pf-photo-in" title="Change photo">
+            <span class="avatar" id="pf-avatar" aria-hidden="true" data-no-i18n></span>
+            <span class="pf-photo-cam" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+            <input id="pf-photo-in" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only">
+          </label>
+          <div class="pf2-name">
+            <h2 id="pf-name" data-show="name" data-no-i18n></h2>
+            <p data-no-i18n><span data-show="position"></span> · <span data-show="department"></span></p>
+            <span id="pf-status" class="badge b-ok">Active</span>
+          </div>
+          <div class="pf2-photo">
+            <div class="pf-photo-actions">
+              <label for="pf-photo-in" class="btn btn-ghost btn-sm" style="cursor:pointer" id="pf-photo-btn">Upload photo</label>
+              <button type="button" class="btn btn-ghost btn-sm" id="pf-photo-rm" hidden>Remove photo</button>
+            </div>
+            <p class="micro" id="pf-photo-msg" role="status" aria-live="polite">JPG, PNG or WebP up to 5 MB. You can crop it before saving.</p>
+          </div>
+        </div>
       </section>
 
-      <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      <div class="pf2-grid">
         <form id="profile-form" class="panel prof-form" novalidate aria-labelledby="pf-edit-h">
           <div><h2 id="pf-edit-h" class="h4" style="margin:0">Edit profile</h2><p class="small" style="margin:4px 0 0">You can change these details yourself.</p></div>
           <div class="fgrid">
             <div class="field"><label class="label" for="pf-f-name">Display name</label><input id="pf-f-name" data-f="name" class="r-input" maxlength="80" autocomplete="name" required></div>
             <div class="field"><label class="label" for="pf-f-nick">Nickname</label><input id="pf-f-nick" data-f="nickname" class="r-input" maxlength="40" autocomplete="nickname"></div>
             <div class="field full"><label class="label" for="pf-f-phone">Phone</label><input id="pf-f-phone" data-f="phone" type="tel" class="r-input" maxlength="20" autocomplete="tel" placeholder="+66 81 234 5678"></div>
-            <div class="field full"><label class="label" for="pf-f-bio">About me</label><textarea id="pf-f-bio" data-f="bio" class="r-input" maxlength="500" rows="4" placeholder="A short introduction for your teammates."></textarea></div>
+            <div class="field full"><label class="label" for="pf-f-bio">About me</label><textarea id="pf-f-bio" data-f="bio" class="r-input" maxlength="500" rows="5" placeholder="A short introduction for your teammates."></textarea></div>
           </div>
           <div class="prof-actions">
             <button type="submit" id="pf-save" class="btn btn-primary btn-sm" disabled>Save changes</button>
@@ -61,24 +71,50 @@
           </div>
         </form>
 
-        <section class="panel prof-form" aria-labelledby="pf-work-h">
-          <div><h2 id="pf-work-h" class="h4" style="margin:0">Work details</h2><p class="small" style="margin:4px 0 0">Only an administrator can change these.</p></div>
-          <div class="fgrid">
-            <div class="field"><span class="label">Position</span><div class="ro" data-show="position" data-no-i18n></div></div>
-            <div class="field"><span class="label">Department</span><div class="ro" data-show="department" data-no-i18n></div></div>
-            <div class="field full"><span class="label">Sign-in email</span><div class="ro" data-show="email" data-no-i18n></div></div>
-          </div>
-        </section>
-
-        <section class="panel prof-form" aria-labelledby="pf-sec-h">
-          <div><h2 id="pf-sec-h" class="h4" style="margin:0">Password</h2><p class="small" style="margin:4px 0 0">We’ll email you a secure link to set a new password.</p></div>
-          <div class="prof-actions">
-            <button type="button" id="pf-pw" class="btn btn-ghost btn-sm">Send password reset link</button>
-            <p id="pf-pw-msg" class="pf-msg" role="status" aria-live="polite"></p>
-          </div>
-        </section>
+        <div class="pf2-side">
+          <section class="panel prof-form" aria-labelledby="pf-work-h">
+            <div><h2 id="pf-work-h" class="h4" style="margin:0">Work details</h2><p class="small" style="margin:4px 0 0">Only an administrator can change these.</p></div>
+            <dl class="pf2-dl">
+              <div><dt>Position</dt><dd data-show="position" data-no-i18n></dd></div>
+              <div><dt>Department</dt><dd data-show="department" data-no-i18n></dd></div>
+              <div><dt>Sign-in email</dt><dd data-show="email" data-no-i18n></dd></div>
+            </dl>
+          </section>
+          <section class="panel prof-form" aria-labelledby="pf-sec-h">
+            <div><h2 id="pf-sec-h" class="h4" style="margin:0">Account</h2></div>
+            <dl class="pf2-dl">
+              <div><dt>Member since</dt><dd id="pf-created" data-no-i18n></dd></div>
+              <div><dt>Last updated</dt><dd id="pf-updated" data-no-i18n></dd></div>
+              <div><dt>Document ID</dt><dd id="pf-docid" class="mono" style="font-size:12px" data-no-i18n></dd></div>
+            </dl>
+            <div class="prof-actions">
+              <button type="button" id="pf-pw" class="btn btn-ghost btn-sm">Send password reset link</button>
+              <p id="pf-pw-msg" class="pf-msg" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
+
+    <dialog class="crop-dlg" id="crop-dlg" aria-labelledby="crop-h">
+      <h2 class="h4" id="crop-h" style="margin:0">Crop your photo</h2>
+      <p class="small" style="margin:0">Drag to move · use the slider or scroll to zoom</p>
+      <div class="crop-stage" id="crop-stage">
+        <canvas id="crop-cv" width="640" height="640" tabindex="0" aria-label="Photo crop area. Use arrow keys to move, plus and minus to zoom."></canvas>
+        <span class="crop-mask" aria-hidden="true"></span>
+      </div>
+      <div class="crop-zoom">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8 11h6"/></svg>
+        <input type="range" id="crop-z" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8 11h6M11 8v6"/></svg>
+      </div>
+      <div class="crop-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="crop-reset">Reset</button>
+        <span style="flex:1"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="crop-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="crop-save">Save photo</button>
+      </div>
+    </dialog>
   </main>
 </div>
 </body>

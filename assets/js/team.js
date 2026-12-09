@@ -14,7 +14,7 @@ import {
   query,
   where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { db } from "./firebase.js?v=20261209m";
+import { db } from "./firebase.js?v=20261209x";
 
 const ALLOWED_MEMBER_IDS = new Set([
   "ceo",
