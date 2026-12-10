@@ -41,6 +41,11 @@
     member: 'Team Member'
   };
   var ROLE_KEYS = ['admin', 'exec', 'finance', 'member'];
+  /* Departments offered in Team Management. Add the company's departments here, one per item.
+     Departments already given to a member are offered too, and an admin can add a new one from the list. */
+  var DEPARTMENTS = ['Core Team', 'Operation Team', 'Advisory Team'];
+  // Positions suggested when typing (any other title can still be typed)
+  var POSITIONS = ['CEO', 'CFO', 'CTO', 'CDO', 'CMO', 'Operation', 'Advisor'];
   // Who can do what. These match the Firestore Security Rules — the rules are what actually protect the data.
   // Order of each array: [admin, exec, finance, member]
   var DEFAULT_PERMS = {
@@ -107,7 +112,7 @@
     var html =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 8px 12px">' +
         '<a href="dashboard.html" aria-label="Rubytious Team Portal — dashboard" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">' +
-          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261210d" alt="" width="40" height="40">' +
+          '<img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261210f" alt="" width="40" height="40">' +
           '<span style="display:flex;flex-direction:column;line-height:1.15"><span style="font-family:var(--f-head);font-weight:800;font-size:15px">Rubytious</span><span style="font-size:12px;color:var(--ink-2);font-weight:550">Team Portal</span></span>' +
         '</a>' +
         '<button type="button" class="icon-btn side-toggle" aria-label="Toggle menu" aria-expanded="true" style="width:40px;height:40px">' + I.menu + '</button>' +
@@ -184,7 +189,7 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) toggleSheet(false); });
     }
     top.innerHTML =
-      '<a href="dashboard.html" class="m-brand" aria-label="Rubytious Team Portal — dashboard"><img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261210d" alt="" width="34" height="34"></a>' +
+      '<a href="dashboard.html" class="m-brand" aria-label="Rubytious Team Portal — dashboard"><img class="logo-blend" src="../assets/img/rubytious-mark.png?v=20261210f" alt="" width="34" height="34"></a>' +
       '<p class="m-title">' + esc(RubyPrefs.t(TITLES[active] || 'Team Portal')) + '</p>' +
       '<a href="dashboard.html#notifications" class="m-icon" aria-label="Notifications">' + I.bell + (unread ? '<span class="m-dot">' + unread + '</span>' : '') + '</a>' +
       '<a href="profile.html" class="m-me" aria-label="My profile">' + avatarHTML(s0.name, s0.photo) + '</a>';
@@ -1595,7 +1600,7 @@
       return true;
     }
     var logo = new Image(), mark = new Image(), ready = 0;
-    logo.src = '../assets/img/rubytious-logo.png?v=20261210d'; mark.src = '../assets/img/rubytious-mark.png?v=20261210d';
+    logo.src = '../assets/img/rubytious-logo.png?v=20261210f'; mark.src = '../assets/img/rubytious-mark.png?v=20261210f';
     var HEAD = '"Plus Jakarta Sans","IBM Plex Sans Thai",sans-serif', BODY = '"Inter","IBM Plex Sans Thai",sans-serif';
 
     function tinted(img, color) {                // logo recoloured (white logo on the ruby card)
@@ -1812,6 +1817,23 @@
     }
     var roleFilter = 'all', openDoc = '';
     var RB = { admin: 'b-ruby', exec: 'b-info', finance: 'b-warn', member: 'b-mute' };
+    function deptList() {
+      var seen = {}, out = [];
+      DEPARTMENTS.concat(members.map(function (o) { return String(o.department || '').trim(); })).forEach(function (d) {
+        var k = d.toLowerCase().replace(/\s+/g, ' ');
+        if (d && !seen[k]) { seen[k] = 1; out.push(d); }
+      });
+      return out.sort(function (a, b) { return a.localeCompare(b); });
+    }
+    function deptSelect(id, cur) {
+      cur = String(cur || '').trim();
+      return '<select id="' + id + '" class="r-input" data-f="department" data-dept>' +
+          '<option value="">' + esc(RubyPrefs.t('— Not set —')) + '</option>' +
+          deptList().map(function (d) { return '<option value="' + esc(d) + '"' + (d === cur ? ' selected' : '') + ' data-no-i18n>' + esc(d) + '</option>'; }).join('') +
+          '<option value="__new">' + esc(RubyPrefs.t('+ Add a new department…')) + '</option>' +
+        '</select>' +
+        '<input class="r-input dept-new" hidden maxlength="60" placeholder="' + esc(RubyPrefs.t('New department name')) + '" aria-label="' + esc(RubyPrefs.t('New department name')) + '" data-no-i18n>';
+    }
     function cardHTML(m, pending) {
       var self = m.docId === me.uid || m.email === me.email, r = m.role || 'member';
       var opt = ROLE_KEYS.map(function (k) { return '<option value="' + k + '"' + (r === k ? ' selected' : '') + '>' + esc(RubyPrefs.t(ROLES[k])) + '</option>'; }).join('');
@@ -1833,8 +1855,8 @@
         '</div>' +
         '<div class="tm-editor"' + (open ? '' : ' hidden') + '>' +
           '<div class="tm-grid">' +
-            f(idp + '-pos', 'Position', '<input id="' + idp + '-pos" class="r-input" data-f="position" value="' + esc(m.position || '') + '" data-no-i18n>') +
-            f(idp + '-dep', 'Department', '<input id="' + idp + '-dep" class="r-input" data-f="department" value="' + esc(m.department || '') + '" data-no-i18n>') +
+            f(idp + '-pos', 'Position', '<input id="' + idp + '-pos" class="r-input" data-f="position" list="pos-list" value="' + esc(m.position || '') + '" data-no-i18n>') +
+            f(idp + '-dep', 'Department', deptSelect(idp + '-dep', m.department)) +
             f(idp + '-role', 'Role', '<select id="' + idp + '-role" class="r-input" data-f="role"' + (self ? ' disabled title="' + esc(RubyPrefs.t('You can’t change your own role')) + '"' : '') + '>' + opt + '</select>') +
             f(idp + '-boss', 'Reports to', '<select id="' + idp + '-boss" class="r-input" data-f="reportsTo" data-no-i18n><option value="">—</option>' +
               members.filter(function (o) { return o.docId !== m.docId && o.active === true; }).map(function (o) {
@@ -1864,6 +1886,7 @@
       $('#pending-wrap').hidden = !pending.length;
       $('#pending-body').innerHTML = pending.map(function (m) { return cardHTML(m, true); }).join('');
       $('#mem-count').textContent = shown.length;
+      if (!$('#pos-list')) { var dl = document.createElement('datalist'); dl.id = 'pos-list'; dl.innerHTML = POSITIONS.map(function (x) { return '<option value="' + esc(x) + '">'; }).join(''); main.appendChild(dl); }
       $('#mem-body').innerHTML = shown.map(function (m) { return cardHTML(m, false); }).join('') || '<p class="small tm-empty">' + esc(RubyPrefs.t('No members match.')) + '</p>';
       $$('[data-rf]').forEach(function (bt) { var on = bt.getAttribute('data-rf') === roleFilter; bt.classList.toggle('on', on); bt.setAttribute('aria-pressed', String(on)); });
     }
@@ -1890,7 +1913,15 @@
         if (e.target.id === 'tm-q') { paintMembers(); return; }
         var tr = e.target.closest('[data-doc]'); if (tr) $('[data-save-mem]', tr).disabled = false;
       });
-      main.addEventListener('change', function (e) { var tr = e.target.closest('[data-doc]'); if (tr) $('[data-save-mem]', tr).disabled = false; });
+      main.addEventListener('change', function (e) {
+        var tr = e.target.closest('[data-doc]'); if (tr) $('[data-save-mem]', tr).disabled = false;
+        var sel = e.target.closest('[data-dept]');
+        if (sel && sel.value === '__new') {   // swap the list for a text box; the text box is what gets saved
+          var box = sel.nextElementSibling;
+          sel.removeAttribute('data-f'); sel.hidden = true;
+          box.setAttribute('data-f', 'department'); box.hidden = false; box.focus();
+        }
+      });
       main.addEventListener('click', function (e) {
         var rf = e.target.closest('[data-rf]'); if (rf) { roleFilter = rf.getAttribute('data-rf'); paintMembers(); return; }
         var tg = e.target.closest('[data-toggle]');
@@ -1899,6 +1930,9 @@
         var tr = b.closest('[data-doc]'), id = tr.getAttribute('data-doc');
         var m = members.filter(function (x) { return x.docId === id; })[0] || {};
         var f = {}; $$('[data-f]', tr).forEach(function (i) { f[i.getAttribute('data-f')] = i.type === 'checkbox' ? i.checked : i.value; });
+        // a typed department that differs only in capitals or spaces uses the existing spelling
+        f.department = String(f.department || '').replace(/\s+/g, ' ').trim();
+        deptList().forEach(function (d) { if (d.toLowerCase() === f.department.toLowerCase()) f.department = d; });
         b.disabled = true; b.textContent = RubyPrefs.t('Saving…');
         window.RubyAuth.memberUpdate(id, f).then(function () {
           var changes = [];
@@ -2192,7 +2226,7 @@
       var people = nodes.filter(function (n) { return !n.virtual; });
       var roots = nodes.filter(function (n) { return !n.parent || !byKey[n.parent]; });
       var html = roots.length > 1
-        ? '<ul class="org-tree"><li><div class="org-root"><img src="../assets/img/rubytious-mark.png?v=20261210d" alt="" width="40" height="40"><strong>Rubytious</strong></div><ul>' + roots.map(branch).join('') + '</ul></li></ul>'
+        ? '<ul class="org-tree"><li><div class="org-root"><img src="../assets/img/rubytious-mark.png?v=20261210f" alt="" width="40" height="40"><strong>Rubytious</strong></div><ul>' + roots.map(branch).join('') + '</ul></li></ul>'
         : '<ul class="org-tree">' + roots.map(branch).join('') + '</ul>';
       box.innerHTML = people.length ? html : '<p class="small" style="padding:24px">' + esc(RubyPrefs.t('No members yet.')) + '</p>';
       var noAccount = people.filter(function (n) { return !n.hasAccount; }).length;

@@ -9,7 +9,7 @@
  *    activity photos stored in the member's Google Drive. They fill the slideshow.
  */
 import { doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { db } from "./firebase.js?v=20261210d";
+import { db } from "./firebase.js?v=20261210f";
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

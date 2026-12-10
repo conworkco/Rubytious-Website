@@ -1467,3 +1467,8 @@ Object.assign(window.RUBY_TH, {
   "Status (optional)": "สถานะ (ถ้ามี)",
   "Add certificate": "เพิ่มใบรับรอง"
 });
+Object.assign(window.RUBY_TH, {
+  "— Not set —": "— ยังไม่ระบุ —",
+  "+ Add a new department…": "+ เพิ่มแผนกใหม่…",
+  "New department name": "ชื่อแผนกใหม่"
+});
